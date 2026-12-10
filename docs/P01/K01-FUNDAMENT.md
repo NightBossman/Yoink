@@ -15,7 +15,7 @@ W tej kategorii bramka etapu obowiązuje stopniowo: każda jej część działa 
 **Pułapki:** `.gitattributes` dodany po pierwszym `git add` nie poprawia plików już zapisanych w indeksie i repo zostaje z CRLF (WAR-010). Pliki wzorcowe w `tests/fixtures/` muszą wejść do repo bajt w bajt (FM-07): sprawdzasz ich sumy SHA-256 przed commitem i po nim. Prywatny adres zastępczy GitHuba w tożsamości, inaczej push zostanie odrzucony (WAR-021). Zapis plików wyłącznie narzędziami edycji, nigdy przekierowaniem w PowerShellu (SR-05, WAR-001).
 **Gotowe, gdy:** `git ls-files --eol` pokazuje LF w repo i w kopii roboczej dla wszystkich niepustych plików tekstowych, sumy plików wzorcowych są identyczne z paczką, a repo na GitHubie ma opis, tematy i licencję MIT.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Założono publiczne repo z samymi LF i wzorcami bajt w bajt, także w świeżym klonie; opis, tematy, MIT i zabezpieczenia ustawione.
 
 ---
 

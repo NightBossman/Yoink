@@ -33,7 +33,7 @@ Od pierwszego commita są w repo i GitHub pokazuje je w osobnych miejscach stron
 - `.github/ISSUE_TEMPLATE/`: formularze zgłoszeń po polsku (błąd, propozycja), bez pustych zgłoszeń i z odesłaniem luk do prywatnego zgłoszenia,
 - `CHANGELOG.md` i `AUTORZY.md` (z licencjami cudzych składników, w tym słownika PoliMorf).
 
-Kompletność sprawdzasz przez profil społeczności repo: `gh api repos/{owner}/{repo}/community/profile`. Kodeks postępowania i przewodnik dla współtwórców nie są potrzebne w projekcie jednej osoby.
+Kompletność sprawdzasz przez profil społeczności repo: `gh api repos/{owner}/{repo}/community/profile`. Formularzy zgłoszeń ten profil nie widzi; je sprawdzasz na podglądzie pliku na GitHubie (WAR-038). Kodeks postępowania i przewodnik dla współtwórców nie są potrzebne w projekcie jednej osoby.
 
 ## RP-05 Zabezpieczenia repo
 

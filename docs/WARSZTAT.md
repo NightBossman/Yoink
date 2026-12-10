@@ -244,7 +244,7 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Mylący trop:** błąd w eksporcie.
 - **Przyczyna:** Git for Windows z `core.autocrlf=true` (ustawienie z instalatora) zamienia przy pobraniu LF na CRLF w plikach uznanych za tekstowe, także we wzorcach.
 - **Rozwiązanie:** wzorce oznaczone w `.gitattributes` jako nietekstowe (`-text`), więc git ich nie rusza, a reszta repo z `eol=lf`; sprawdzenie przez `git ls-files --eol tests/fixtures` i sumy SHA-256 (P01-K01, FM-07). Zasada ogólna: GT-07, WAR-010.
-- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka · **Potwierdzono:** P01-K01-E01, świeży klon przy systemowym `core.autocrlf=true`: same LF, sumy wzorców zgodne
 
 ## WAR-035 [PDF] Podręcznik nie drukuje się do PDF
 - **Komunikat:** błąd `page.pdf` mówiący, że generowanie PDF działa tylko w Chromium.
@@ -266,3 +266,10 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Rozwiązanie:** nazwy sprawdzasz w `gh secret list` (pokazuje nazwy, nigdy wartości) razem z warunkami uruchomienia workflow (CI-08); zegar runnera jest pewny, lokalny sprawdzasz. Nowe klucze wkłada wyłącznie właściciel, według instrukcji PA-04; wartości nigdy nie trafiają do czatu, plików ani logów (GT-10).
 - **Nie działa:** wypisanie sekretu w logu „na chwilę”, żeby sprawdzić.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-038 [GitHub] Profil społeczności nie widzi formularzy zgłoszeń
+- **Komunikat:** `gh api repos/{owner}/{repo}/community/profile` zwraca `"issue_template": null`, a GraphQL `issueTemplates` pustą listę, choć `.github/ISSUE_TEMPLATE/` ma formularze YAML.
+- **Mylący trop:** formularze są błędne albo w złym folderze. Do tego GraphQL `isBlankIssuesEnabled` zwraca `true` mimo `blank_issues_enabled: false`: to widok osoby z prawem zapisu, która puste zgłoszenie założyć może zawsze.
+- **Przyczyna:** prawdopodobnie oba pola liczą tylko stare szablony Markdown (`.md`), a nie formularze YAML; `contactLinks` z `config.yml` GraphQL odczytuje poprawnie.
+- **Obejście:** formularz sprawdzasz na podglądzie pliku na GitHubie (`/blob/main/.github/ISSUE_TEMPLATE/<plik>.yml`, działa bez logowania): poprawny pokazuje tabelę „Name, About, Labels” i pola, błędny komunikat o błędzie. Linki kontaktowe: GraphQL `contactLinks`.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E01, Claude
