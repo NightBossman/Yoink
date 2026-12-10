@@ -37,7 +37,7 @@ Wynik (2026-12-10): Moduł `src/i18n/` z formami, liczbami, rzędami wielkości 
 **Pułapki:** `await` czegokolwiek spoza bazy w środku transakcji kończy się błędem „transakcja nieaktywna” (DN-07). Migracja w transakcji zmiany wersji jest atomowa, ale tylko wtedy, gdy nie robi nic asynchronicznego poza bazą. Baza dostępna wyłącznie z kontekstów dodatku: w skrypcie na stronie `indexedDB` to baza strony (RZ-03). Mechanizm migracji sprawdzasz na sztucznej, testowej wersji schematu, która nie trafia do kodu produkcyjnego.
 **Gotowe, gdy:** test otwiera bazę od zera, przechodzi testową migrację z poprzedniej wersji bez utraty rekordów, a druga otwarta „karta” nie blokuje migracji, tylko zamyka połączenie po `versionchange`.
 
-Wynik (2026-12-10): Warstwa danych w `src/data/` z bazą `yoink` w wersji 1, migracjami krokami i pomocnikiem transakcji; 23 testy na `fake-indexeddb`, w tym sztuczna migracja, jej cofnięcie i druga karta (D-0052).
+Wynik (2026-12-10): Warstwa danych w `src/data/` z bazą `yoink` w wersji 1, migracjami krokami i pomocnikiem transakcji; 24 testy na `fake-indexeddb`, w tym sztuczna migracja, jej cofnięcie i druga karta (D-0052).
 
 ---
 

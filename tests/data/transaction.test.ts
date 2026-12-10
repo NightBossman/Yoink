@@ -19,8 +19,6 @@ afterEach(() => {
   connection.close();
 });
 
-const outsideTheDatabase = () => new Promise((resolve) => setTimeout(resolve, 0));
-
 describe('inTransaction', () => {
   it('zapisuje do kilku magazynów naraz i zwraca wynik pracy dopiero po zatwierdzeniu', async () => {
     const snippet = sampleSnippet(1);
@@ -72,10 +70,11 @@ describe('inTransaction', () => {
     expect(await db.count('snippets')).toBe(0);
   });
 
+  // Odczyt przez `db`, a nie `tx`, to osobna transakcja, która rusza dopiero po zatwierdzeniu tej (WAR-062).
   it('żądanie po czekaniu na coś spoza bazy daje transactionInactive', async () => {
     const failing = inTransaction(db, ['snippets'], 'readwrite', async (tx) => {
       await tx.store.put(sampleSnippet(1));
-      await outsideTheDatabase();
+      await db.get('snippets', sampleSnippet(1).id);
       await tx.store.put(sampleSnippet(2));
     });
 
@@ -85,7 +84,6 @@ describe('inTransaction', () => {
   it('praca, która skończyła się po zatwierdzeniu transakcji, daje transactionInactive zamiast sukcesu', async () => {
     const finishedLate = inTransaction(db, ['snippets'], 'readwrite', async (tx) => {
       await tx.store.put(sampleSnippet(1));
-      // Odczyt przez `db`, a nie `tx`, to osobna transakcja, która rusza dopiero po zatwierdzeniu tej (WAR-062).
       await db.get('snippets', sampleSnippet(1).id);
       return 'za późno';
     });

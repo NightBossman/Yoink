@@ -58,8 +58,8 @@ export async function inTransaction<const Stores extends StoreList, Mode extends
     working = false;
     abortQuietly(tx);
     const end = await ended;
-    // Żądanie w zakończonej transakcji daje `InvalidStateError` albo `TransactionInactiveError`; przyczyna jest jedna.
-    if (end.committed && end.early) throw new DataError(PREMATURE_COMMIT, { cause: error });
+    // Zatwierdzona mimo przerwania: praca czekała poza bazą, a błąd żądania bywa wtedy różny (HAK-048).
+    if (end.committed) throw new DataError(PREMATURE_COMMIT, { cause: error });
     throw toDataError(error, 'operationFailed');
   }
   working = false;

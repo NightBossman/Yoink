@@ -203,11 +203,15 @@ describe('migracje', () => {
     expect(await dumpDatabase()).toEqual(before);
   });
 
-  it('krok, który czeka na coś spoza bazy, kończy się błędem transactionInactive, a nie cichym sukcesem', async () => {
+  // Krok czeka na koniec własnej transakcji, bo licznik czasu w fake-indexeddb wraca raz przed nim, raz po nim (WAR-062).
+  it.each([
+    ['zapisem', true],
+    ['zakończeniem', false],
+  ])('krok, który czeka poza bazą, przed %s kończy się błędem transactionInactive', async (_name, writesAfter) => {
     await seedVersion1();
     const waitsOutside: MigrationStep = async (_db, tx) => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      await tx.objectStore('meta').put(1, 'testKey');
+      await tx.done;
+      if (writesAfter) await tx.objectStore('meta').put(1, 'testKey');
     };
 
     await expect(connect({ migrations: [...MIGRATIONS, waitsOutside] }).open()).rejects.toMatchObject({

@@ -109,9 +109,10 @@ async function openDatabase(
   } catch (error) {
     throw openError(error, run);
   }
-  if (run.committedEarly) {
+  // Krok padł, a transakcja i tak się zatwierdziła: przerwanie przyszło za późno, bo krok czekał poza bazą.
+  if (run.committedEarly || run.failed) {
     db.close();
-    throw new DataError(PREMATURE_COMMIT);
+    throw new DataError(PREMATURE_COMMIT, { cause: run.error });
   }
   if (run.fromVersion > 0 && run.fromVersion < version) {
     options.onMigrated?.({ kind: 'databaseMigrated', at: now().at, fromVersion: run.fromVersion, toVersion: version });

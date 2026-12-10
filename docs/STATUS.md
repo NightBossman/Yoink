@@ -6,7 +6,7 @@
 **Wersja:** 0.1.0 · **Wersja bazy:** 1 (`SCHEMA_VERSION`, P01-K02-E03)
 **Pętla:** P01 · **Kategoria:** P01-K02 Dane, czas i teksty (K01 Fundament zamknięta)
 **Etap w toku:** brak
-**Poprzedni commit:** `P01-K02-E03: Poprawiono test transakcji zatwierdzonej w trakcie pracy`
+**Poprzedni commit:** `P01-K02-E03: Poprawiono wykrywanie transakcji zatwierdzonej mimo błędu`
 **Aktualizacja:** 2026-12-10
 
 ## Stan bieżący
@@ -33,7 +33,7 @@ transakcji (DN-05), przebudowa od zera w paczkach, przeliczenie dni po zmianie g
 
 ## Ostatnio ukończone
 
-- `P01-K02-E03` Warstwa danych i schemat bazy (2026-12-10): baza w wersji 1, migracje krokami, 23 testy na `fake-indexeddb` (D-0052).
+- `P01-K02-E03` Warstwa danych i schemat bazy (2026-12-10): baza w wersji 1, migracje krokami, 24 testy na `fake-indexeddb` (D-0052).
 - `P01-K02-E02` Teksty, liczby i odmiana (2026-12-10): 15 rzeczowników przy 10 liczbach, kalendarz z przyimkami, opisy skrótów z `src/i18n/`.
 
 ## Sprawy właściciela

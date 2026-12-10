@@ -433,8 +433,9 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Stan:** otwarte (jedno wystąpienie, przyczyna nieznana) · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E02, Claude
 
 ## WAR-062 [fake-indexeddb, Vitest] Test czekania poza transakcją przechodzi na Windowsie, a w CI nie
-- **Komunikat:** `AssertionError: promise resolved "'za późno'" instead of rejecting` w teście, w którym praca w transakcji czeka na `setTimeout(0)`.
+- **Komunikat:** `AssertionError: promise resolved "'za późno'" instead of rejecting` albo `promise resolved "IDBDatabase{ … }" instead of rejecting` w teście, w którym praca w transakcji albo krok migracji czeka na `setTimeout(0)`.
 - **Mylący trop:** pomocnik transakcji nie wykrywa przedwczesnego zatwierdzenia na Linuksie.
-- **Przyczyna:** `fake-indexeddb` planuje zatwierdzenie transakcji przez `setImmediate`, a kolejność `setImmediate` i `setTimeout(0)` w Node zależy od chwili wywołania. Gdy licznik czasu wróci pierwszy, praca kończy się przed zatwierdzeniem, więc nie ma czego wykrywać.
-- **Rozwiązanie:** test czeka na coś, co na pewno przychodzi po zatwierdzeniu: odczyt przez `db` zamiast `tx` to osobna transakcja, która rusza dopiero po zakończeniu tej z zapisem (`tests/data/transaction.test.ts`). Liczniki czasu w testach bazy tylko tam, gdzie wynik nie zależy od kolejności.
+- **Przyczyna:** `fake-indexeddb` prowadzi transakcje zadaniami `setImmediate` i trzyma transakcję aktywną aż do swojego następnego zadania, a nie do końca bieżącego, jak przeglądarka. Kolejność `setImmediate` i `setTimeout(0)` w Node zależy od chwili wywołania, więc licznik czasu wraca raz przed zakończeniem transakcji (zapis po nim się udaje), raz po nim. Do tego `abort()` na transakcji nieaktywnej, która czeka na swoje zadanie, potrafi dać i `complete`, i `abort`.
+- **Rozwiązanie:** test czeka na coś, co na pewno przychodzi po zatwierdzeniu: odczyt przez `db` zamiast `tx` (osobna transakcja rusza dopiero po zakończeniu tej z zapisem) albo `tx.done` w kroku migracji (`tests/data/`). Liczniki czasu w testach bazy tylko tam, gdzie wynik nie zależy od kolejności.
+- **Nie działa:** `setImmediate` zamiast `setTimeout(0)`: na Windowsie przechodzi, ale kolejność wobec zadań biblioteki dalej zależy od tego, kiedy padło wywołanie.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E03, Claude
