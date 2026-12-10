@@ -140,7 +140,8 @@ function parseDayKey(day: DayKey): { year: number; month: number; date: number }
   return parsed;
 }
 
-function assertDayStartHour(hour: number): void {
+/** Sprawdza granicę dnia: pełna godzina od 0 do 23, inaczej `RangeError`. */
+export function assertDayStartHour(hour: number): void {
   if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
     throw new RangeError(`Granica dnia poza zakresem 0-23: ${String(hour)}`);
   }

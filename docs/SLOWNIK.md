@@ -37,6 +37,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Warsztat | `docs/WARSZTAT.md` | Zbiór pułapek procesu produkcji, pisany przez agentów dla agentów: objaw, mylący trop, przyczyna, co zadziałało. |
 | Zadanie poboczne | gałąź `poboczne/…` | Samodzielne usprawnienie spoza planu dodatku, proponowane właścicielowi do akceptacji (PA-06). |
 | Ogranicznik obciążenia | `scripts/load-limiter.mjs` | Skrypt, przez który idzie każde ciężkie polecenie: niższy priorytet i część rdzeni, żeby właściciel mógł pracować obok (SR-13). |
+| Generator danych testowych | `generateLibrary` (`tests/support/generator/`) | Narzędzie testów, które z ziarna tworzy zawsze te same wycinki i fakty, aż po skalę testową. (P01-K02-E04) |
 
 ## Wycinki i katalog
 
@@ -75,6 +76,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Ikona strony | `siteIcon` | Ikona strony zapisana przy zgarnięciu, jeśli dało się ją zapisać bez nowego żądania sieciowego. |
 | Nie podświetlaj tego | `highlightDisabled` | Wyłączenie podświetlania jednego wycinka. |
 | Słowo | `wordUnit` | Jednostka długości tekstu, w której liczy się próg słówka; nie mylić ze słówkiem (`word`). (P01-K02-E02) |
+| Przywrócić, przywrócenie | `restoreSnippet` | Powrót usuniętego wycinka przez „Cofnij”, z tym samym identyfikatorem; w dzienniku wpis `restore`. (P01-K02-E04) |
 
 ## Magazyn
 
@@ -127,6 +129,10 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Wersja bazy | `SCHEMA_VERSION` | Numer schematu bazy, równy liczbie kroków migracji. (P01-K02-E03) |
 | Migracja bazy | `MigrationStep` | Krok, który przenosi bazę z jednej wersji do następnej w transakcji zmiany wersji. (P01-K02-E03) |
 | Problem z danymi | `DataProblem` | Błąd bazy zamieniony na rodzaj z opisem dla wskaźnika stanu i diagnostyki. (P01-K02-E03) |
+| Podsumowanie dnia | `DailySummaryRecord` (magazyn `dailySummaries`) | Liczby zgarnięć, usunięć i przywróceń jednego dnia z sumą znaków, w grupach według strony, rodzaju i języka. (P01-K02-E04) |
+| Suma „Od początku” | `allTime` (w `meta`) | Liczby wszystkich faktów od początku, aktualizowane razem z podsumowaniem dnia. (P01-K02-E04) |
+| Przebudowa podsumowań | `continueRebuild` | Policzenie podsumowań od nowa z dziennika, w paczkach, ze wznowieniem po przerwie. (P01-K02-E04) |
+| Przeliczenie dni | `changeDayStartHour` | Ponowne wyliczenie dnia wycinków i wpisów dziennika po zmianie granicy dnia, zakończone przebudową podsumowań. (P01-K02-E04) |
 
 ## Odmiany i podświetlanie
 

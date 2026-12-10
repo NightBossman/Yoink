@@ -23,7 +23,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[cudze strony]` | HAK-005, HAK-008, HAK-013 |
 | `[podświetlanie]` | HAK-033, HAK-034, HAK-036, HAK-037, HAK-038 |
 | `[prywatność]` | HAK-035 |
-| `[dane]` | HAK-009, HAK-047, HAK-048, HAK-049, HAK-050, HAK-075, HAK-076 |
+| `[dane]` | HAK-009, HAK-047, HAK-048, HAK-049, HAK-050, HAK-075, HAK-076, HAK-077, HAK-078 |
 | `[kopie]` | HAK-052 |
 | `[eksport]` | HAK-053, HAK-054 |
 | `[formaty]` | HAK-055, HAK-056 |
@@ -502,3 +502,15 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Przyczyna:** `openDB` z biblioteki `idb` nie czeka na obietnicę zwróconą z `upgrade`. Wyjątek w asynchronicznym kroku nie przerywa transakcji zmiany wersji, więc ta zatwierdza się z tym, co zdążyło się zapisać.
 - **Rozwiązanie:** kroki idą w `runMigration` w `src/data/connection.ts`, który łapie wyjątek i woła `abort()` na transakcji; otwarcie kończy się problemem `migrationFailed`, a baza zostaje w starej wersji, nietknięta (DN-09). Test bez tego przerwania nie przechodzi.
 - **Odkryto:** P01-K02-E03, `src/data/connection.ts`.
+
+## HAK-077 [dane] Przebudowa w paczkach czyta cały magazyn naraz i nie kończy się
+- **Objaw:** pierwsza paczka przebudowy trwa tyle co cała przebudowa, a potem pętla paczek kręci się bez końca, choć baza się nie zmienia.
+- **Przyczyna:** w IndexedDB `getAll(zakres, 0)` i `getAllKeys(zakres, 0)` znaczą „bez limitu”, a nie „nic”. Rozmiar paczki równy zero (z dzielenia, z ustawienia, z pomyłki) czyta wszystko, a warunek końca „paczka krótsza niż jej rozmiar” nigdy nie zachodzi.
+- **Rozwiązanie:** rozmiar paczki co najmniej 1, ustalany w jednym miejscu, w `continueRebuild` w `src/data/rebuild.ts`; każda kolejna przebudowa w paczkach (formy w P01-K07) robi tak samo.
+- **Odkryto:** P01-K02-E04, `src/data/rebuild.ts`.
+
+## HAK-078 [dane] Po przebudowie podsumowań dzień ma za mało albo za dużo faktów
+- **Objaw:** po przebudowie w paczkach liczby jednego dnia nie zgadzają się z dziennikiem: brakuje części faktów albo zgarnięcie z czasu przebudowy jest liczone dwa razy.
+- **Przyczyna:** paczka urwała dzień w połowie i następna nadpisała jego podsumowanie samą resztą, albo przebudowa liczyła do osobnego miejsca, a fakty zapisane w tym czasie trafiały i do starego podsumowania, i do nowego.
+- **Rozwiązanie:** paczka bierze zawsze całe dni i w tej samej transakcji zastępuje wszystkie podsumowania w swoim zakresie dni, a stan przebudowy zmienia się w tej transakcji (D-0053). Test przebudowy zapisuje fakty w trakcie, przed miejscem przebudowy i za nim; bez dociągnięcia reszty ostatniego dnia nie przechodzi.
+- **Odkryto:** P01-K02-E04, `src/data/rebuild.ts`.

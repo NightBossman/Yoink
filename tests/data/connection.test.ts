@@ -6,6 +6,7 @@ import { createConnection, type Connection } from '@/data/connection';
 import { MIGRATIONS, SCHEMA_VERSION, type MigrationStep } from '@/data/migrations';
 import type { DataProblem } from '@/data/problems';
 import { DB_NAME, type SnippetRecord } from '@/data/schema';
+import { addTally, emptyTally, summarize } from '@/data/summaries';
 import { installFakeClock, restoreSystemClock } from '../support/clock';
 import {
   dumpDatabase,
@@ -56,13 +57,16 @@ async function seedVersion1(): Promise<DatabaseDump> {
   const db = await connection.open();
   const tx = db.transaction(['snippets', 'journal', 'dailySummaries', 'viewState', 'meta'], 'readwrite');
   const snippets = [sampleSnippet(1), sampleSnippet(2, { toExplore: 1 }), sampleSnippet(12, { kind: 'fragment' })];
-  for (const [i, snippet] of snippets.entries()) {
-    await tx.objectStore('snippets').put(snippet);
-    await tx.objectStore('journal').put(sampleJournalEntry(i, snippet));
+  const entries = snippets.map((snippet, i) => sampleJournalEntry(i, snippet));
+  for (const snippet of snippets) await tx.objectStore('snippets').put(snippet);
+  for (const entry of entries) await tx.objectStore('journal').put(entry);
+  const allTime = emptyTally();
+  for (const summary of summarize(entries)) {
+    await tx.objectStore('dailySummaries').put(summary);
+    addTally(allTime, summary);
   }
-  await tx.objectStore('dailySummaries').put({ day: '2026-12-02' });
   await tx.objectStore('viewState').put('bag', 'lastView');
-  await tx.objectStore('meta').put(3, 'capturesTotal');
+  await tx.objectStore('meta').put(allTime, 'allTime');
   await tx.done;
   connection.close();
   return dumpDatabase();

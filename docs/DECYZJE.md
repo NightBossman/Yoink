@@ -1134,3 +1134,56 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: kolejna funkcja zapisu to praca podana do `inTransaction`, a nowa wersja schematu to jeden krok na końcu `MIGRATIONS` i test na przykładzie poprzedniej wersji. Koszt: rekord wycinka w bazie różni się od rekordu w kopii jednym polem, więc kopia i import muszą tę flagę zamieniać; wykrycie czekania poza bazą działa dopiero przy uruchomieniu, więc chroni tylko kod objęty testem; rekordy bez `lang` (`null`) nie trafiają do indeksu języka, więc filtr „bez języka” przejdzie po całym magazynie.
 
 **Warunki rewizji.** Wrócić, gdy magazyn będzie potrzebował stronicowania stron albo dni w kolejności zapisu (indeksy złożone w rodzaju `[site, savedAt]`), gdy pojawi się druga flaga z indeksem albo gdy wykrycie przedwczesnego zatwierdzenia zgłosi błąd poza testami.
+
+---
+
+## D-0053 · Dziennik i podsumowania: fakty w warstwie danych, grupy w podsumowaniu, przebudowa całymi dniami
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K02-E04 · **Dotknięte reguły:** DN-01, DN-04, DN-05, DN-06, DN-07, DN-11, WD-08, D-0048, D-0052
+
+**Kontekst.** Etap zakłada dziennik z wpisami `capture`, `delete` i `restore`, podsumowania dzienne i sumę „Od początku” w transakcji wpisu, przebudowę od zera w paczkach ze wznowieniem, przeliczenie dni po zmianie granicy i odczyt trzech liczników. Wpis dziennika powstaje zawsze razem ze zmianą wycinka, więc sam dziennik bez funkcji faktów nie dałby się sprawdzić, a scenariusz zamknięcia kategorii zapisuje fakty „przez warstwę danych”. Przebudowa w paczkach trwa sekundy, a w tym czasie właściciel może dalej zgarniać.
+
+**Decyzja.**
+- Fakty to funkcje warstwy danych w `src/data/snippets.ts`: `capture`, `deleteSnippet` i `restoreSnippet`, każda w jednej transakcji na `snippets`, `journal`, `dailySummaries` i `meta`. Identyfikator (`src/data/ids.ts`), dzień i `updatedAt` nadaje warstwa danych; na zewnątrz wycinek to `Snippet` z `toExplore` jako prawdą albo fałszem (D-0052). Przywrócenie przez „Cofnij” nazywa się w kodzie `restoreSnippet`, bo `restore` to w SLOWNIKU import kopii; rodzaj wpisu zostaje `restore`, jak w FORMATACH. Usunięcie zwraca usunięty wycinek do „Cofnij”, a nieistniejący daje `null` bez wpisu. P01-K03 dokłada odczyt ze strony, przełącznik i pasek, a nie drugi zapis.
+- Wpis dopisuje się przez `add`, więc identyfikator już obecny cofa cały fakt. Jedyna zmiana wpisu to jego `day` przy przeliczeniu dni (DN-11).
+- Podsumowanie dnia ma liczby całego dnia (`captures`, `deletes`, `restores`, `chars` jako suma znaków zgarnięć) i grupy po jednej na stronę, rodzinę, rodzaj i język, w stałej kolejności. Z grup da się złożyć każdy filtr i każde przecięcie filtrów statystyk, a dzień ma ich zwykle kilka. Suma „Od początku” leży w `meta` pod kluczem `allTime` z tymi samymi liczbami. Ta sama funkcja dolicza wpis przy fakcie i przy przebudowie, a stała kolejność grup sprawia, że przebudowa daje rekord identyczny co do pola.
+- Przebudowa ma stan w `meta` pod kluczem `rebuild` (powód, etap, ostatni klucz, postęp, zmiana granicy) i trzy etapy: dni wycinków i dni wpisów po kluczach głównych, potem podsumowania po indeksie `day`. Każda paczka czyta stan, robi swoje i zapisuje nowy stan w jednej transakcji, więc przerwanie, zamknięcie karty albo dwie części dodatku naraz nie przerabiają paczki dwa razy. Paczka podsumowań bierze zawsze całe dni i zastępuje wszystkie podsumowania w swoim zakresie dni, więc fakt zapisany w trakcie trafia do wyniku dokładnie raz: przed miejscem przebudowy dolicza się do gotowego podsumowania, za nim zostaje policzony przez paczkę. Ostatnia paczka liczy sumę „Od początku” z podsumowań i usuwa stan.
+- `changeDayStartHour(db, from, to)` dostaje obie granice od wołającego (moduł ustawień zna starą wartość). Do końca przebudowy liczniki liczą „dziś” i miesiąc według granicy sprzed pierwszej niedokończonej zmiany i mówią `rebuilding: true` (DN-11), a fakty dostają dzień według nowej granicy, nawet gdy wołający podał jeszcze starą. Zlecenie przebudowy podsumowań w trakcie przeliczania dni nic nie zmienia, bo dni i tak kończą się podsumowaniami.
+- `continueRebuild` prowadzi przebudowę do końca albo do przerwania sygnałem, woła `onProgress` po każdej paczce i zwraca zdarzenie `summariesRebuilt`; do jednej drogi rozsyłania zdarzeń podłącza je P01-K03-E01, jak `databaseMigrated`. Postęp to rekordy przerobione ze wszystkich etapów, więc jeden pasek obejmuje całą przebudowę. Paczka ma domyślnie 500 rekordów (WD-08: „po kilkaset”).
+- Podsumowania i suma „Od początku” są pochodne, więc ich kształt może rosnąć bez migracji bazy: wystarczy przebudowa. Magazyn `dailySummaries` był w każdej istniejącej bazie pusty, więc nowy kształt rekordu nie wymaga kroku migracji (D-0052).
+- `charCount` powstaje już teraz w `src/catalog/charCount.ts` (D-0048: katalog to metadane wycinka), bo potrzebuje go generator; tekst z samych liter łacińskich, w tym polskich w postaci złożonej, liczy się bez dzielenia na grafemy, a reszta przez `Intl.Segmenter`.
+
+**Rozważane alternatywy.**
+- Podsumowanie z osobnymi rozkładami według strony, rodzaju i języka: odrzucone, bo filtr „słówka z jednej strony” wymaga przecięcia, którego z osobnych rozkładów nie da się odtworzyć.
+- Przebudowa do osobnego miejsca i podmiana na końcu: odrzucone, bo fakty zapisane w trakcie trzeba by doliczać drugi raz, a paczka całych dni w jednej transakcji daje poprawny wynik bez tego.
+- Granica dnia danych zapisana w `meta` i czytana przez fakty zamiast argumentu: odrzucone, bo świeża baza nie miałaby jej skąd wziąć bez drugiej wartości domyślnej obok magazynu ustawień.
+- `capture` przyjmujące dzień od wołającego: odrzucone, bo dzień to pochodna momentu i granicy, a tylko warstwa danych wie, czy trwa zmiana granicy.
+
+**Konsekwencje.** Łatwiej: K03 zapisuje zgarnięcie jednym wywołaniem, okienko czyta liczniki jedną krótką transakcją, statystyki (K10) mają gotowe przecięcia filtrów, a import (K06) i samosprawdzenie (K09) zlecają przebudowę jednym wywołaniem. Koszt: zmiana granicy dnia, której tło nie zdążyło zlecić (np. tło zamknięte między zapisem ustawienia a zleceniem), zostaje niewykryta do samosprawdzenia; przebudowa po imporcie trzyma przez chwilę wszystkie podsumowania dnia w pamięci, co przy jednym dniu z tysiącami wpisów oznacza dłuższą paczkę.
+
+**Warunki rewizji.** Wrócić, gdy statystyki będą potrzebowały liczb, których nie ma w grupach (godziny, długości), gdy pomiar w Ścinaniu I pokaże paczkę dłuższą niż budżet albo gdy samosprawdzenie zacznie wykrywać niezgodność granicy dnia z danymi.
+
+---
+
+## D-0054 · Generator danych testowych: SFC32 z ziarnem, przypadki po nazwie, odtworzenie przez warstwę danych
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K02-E04 · **Dotknięte reguły:** TE-01, TE-06, TE-14, DN-12, D-0041
+
+**Kontekst.** TE-06 wymaga generatora z ziarnem, który daje skalę testową z KONCEPCJI (50 000 wycinków, 250 000 wpisów) zawsze tak samo, a TE-14 danych skrajnych w każdym przebiegu. ESLint dopuszcza losowanie tylko w `tests/support/generator/` (D-0041). Generator ma służyć testom i pomiarom, nie dodatkowi.
+
+**Decyzja.**
+- `tests/support/generator/`: `random.ts` (SFC32, ziarno 32-bitowe, identyfikatory w kształcie UUID w wersji 4), `sources.ts` (prawdziwe strony z rodzinami i językami, słowa polskie, angielskie i niemieckie), `cases.ts` (przypadki szczególne), `index.ts` (`generateLibrary`, `TEST_SCALE`) i `replay.ts` (`replayFacts`).
+- Nadwyżka wpisów ponad wycinki to pary: zgarnięcie usunięte później (co czwarte w ciągu minuty, jako szybka poprawka) albo usunięcie cofnięte przywróceniem; przy skali testowej daje to 130 000 zgarnięć, 100 000 usunięć i 20 000 przywróceń. Nieparzysta nadwyżka jest błędem, bo żadnego faktu nie da się dołożyć pojedynczo bez zmiany liczby wycinków.
+- Przypadki szczególne mają nazwy i zostają w magazynie: dane skrajne z TE-14 (najdłuższa nazwa strony i tytuł, wycinek na 50 000 znaków, słowo zaznaczone ze spacją z zachowanym zaznaczeniem Firefoksa, polskie litery w obu postaciach Unicode, emoji, pismo od prawej do lewej, twarde spacje, strona bez tytułu i języka) oraz chwile z TE-05 (obie noce zmiany czasu, 1:30, sylwester, 29 lutego, przełom miesiąca, wyjazd). Do tego trzy wyjazdy w innych strefach w losowych miejscach.
+- `replayFacts` zapisuje fakty funkcjami warstwy danych, z zegarem testów ustawionym na chwilę i strefę faktu i z identyfikatorami z generatora, więc baza po odtworzeniu jest równa danym generatora, a podsumowania są policzone przyrostowo. Momenty powstają przez `momentAt` z `tests/support/clock.ts`, czyli przez moduł czasu, bez drugiego formatowania znaczników.
+- Test generatora sprawdza pełną skalę co do rekordu, spójność faktów z magazynem, dni z granicą i przypadki; równość przebudowy z zapisem przyrostowym sprawdza test przebudowy na mniejszej skali, bo `fake-indexeddb` przy 250 000 wpisów liczy minutami.
+
+**Rozważane alternatywy.**
+- `Math.random` z zapisanym ziarnem przez bibliotekę: odrzucone, bo wymagałoby nowej zależności, a SFC32 to kilkanaście linii.
+- Ładowanie danych z generatora prosto do magazynów: odrzucone dla testów poprawności, bo pomijałoby sprawdzany kod; zostaje do rozważenia przy pomiarach w Ścinaniu I.
+
+**Konsekwencje.** Łatwiej: każdy etap ma powtarzalne dane w dowolnej skali i przypadki szczególne po nazwie. Koszt: pełna skala to kilka sekund generowania w teście; nowy przypadek szczególny zmienia dane dla tego samego ziarna, więc testy nie mogą zakładać konkretnych wartości poza przypadkami po nazwie.
+
+**Warunki rewizji.** Wrócić, gdy pomiar będzie potrzebował danych w Firefoksie (generator w paczce testowej dodatku) albo gdy generowanie pełnej skali przekroczy kilkanaście sekund.
