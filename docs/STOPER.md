@@ -10,3 +10,4 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 |---|---|---|---|---|
 | 2026-12-10 | 04:22 | 04:30 | 0:08:35 | P01-K01-E01: Założono repozytorium z paczki startowej |
 | 2026-12-10 | 04:37 | 05:02 | 0:25:19 | P01-K01-E02: Dodano stos Vite i web-ext z manifestem dodatku |
+| 2026-12-10 | 05:12 | 05:38 | 0:26:09 | P01-K01-E03: Dodano narzędzia jakości: svelte-check, ESLint, Stylelint, Oxfmt, knip i Vitest |
