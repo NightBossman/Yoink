@@ -26,6 +26,7 @@
 - Odnośniki przypisów rozpoznajesz po budowie (indeks górny z samym numerem w nawiasie i linkiem do kotwicy na tej samej stronie), a nie po tekście: „[2020]” w zdaniu to treść, nie przypis.
 - Komórka tabeli z kilkoma akapitami nie ma odpowiednika w Markdownie; łączysz je, zamiast wstawiać HTML.
 - Blok kodu zawierający potrójne lewe apostrofy potrzebuje dłuższego ogrodzenia.
+- Skrypt wstrzykiwany budujesz osobno jako IIFE z jawnym wynikiem dla `executeScript` (WAR-033, sprawdzone w próbie); ustawienia czyta przez `liveSettings()`, jedną kopię na stronę (D-0055).
 - Zaznaczenie w polu formularza (`<textarea>`, `<input>`) jest niewidoczne dla odczytu struktury: zapisujesz tekst z danych menu, bez formatowania, ale bez stanu ostrzeżenia, bo strona działa normalnie.
 - Skrypt działa w piaskownicy Xray (RZ-05) i zwraca zwykłe dane, bez odwołań do elementów strony.
 - Surowy HTML ze strony nigdy nie trafia do stron dodatku (AGENTS); renderer Markdowna ma wyłączony HTML w treści, a test podaje mu fragment ze `<script>`, `onerror` i linkiem `javascript:`.

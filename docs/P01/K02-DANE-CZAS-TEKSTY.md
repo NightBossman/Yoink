@@ -59,7 +59,7 @@ Wynik (2026-12-10): Fakty, dziennik, podsumowania z grupami i przebudowa całymi
 **Pułapki:** wartości domyślne istnieją w jednym pliku; komponent, który ma własną „wartość na wszelki wypadek”, to druga prawda (AGENTS, „Jedno źródło prawdy”). Ustawienie nieznane (np. z kopii z nowszej wersji) jest pomijane, a brakujące dostaje wartość domyślną (DN-10). Zapis przez `storage` jest asynchroniczny: interfejs pokazuje nową wartość od razu, ale nie zakłada, że zapis się udał, dopóki nie przyjdzie potwierdzenie.
 **Gotowe, gdy:** zmiana ustawienia na jednej stronie dodatku dociera do drugiej i do tła bez odświeżania (test na poziomie dodatku wczytanego do Firefoksa), a test porównuje plik wartości domyślnych z listą wartości z KONCEPCJI.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-11): Moduł `src/data/settings/` z 25 ustawieniami z KONCEPCJI, wersją, migracjami i żywą kopią w tle i w karcie ustawień; 45 testów logiki i 3 w Firefoksie, w tym zmiana z jednej karty do drugiej i do tła, także uśpionego (D-0055, D-0056).
 
 ---
 
