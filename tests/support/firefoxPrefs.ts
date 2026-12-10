@@ -1,4 +1,4 @@
-// Ustawienia Firefoksa do testów, w jednym miejscu (P01-K01-E04, RZ-12): trafiają do user.js świeżego profilu
+// Ustawienia Firefoksa do testów, w jednym miejscu (D-0039, RZ-12): trafiają do user.js świeżego profilu
 // drugiego poziomu, a ustawienia hostów także do Firefoksa Playwrighta. Resztę ustawień automatyzacji Firefox
 // nadaje sam, gdy słucha poleceń WebDriver BiDi (remote.prefs.recommended).
 import manifest from '@/manifest.json' with { type: 'json' };

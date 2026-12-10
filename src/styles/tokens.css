@@ -1,9 +1,8 @@
+/* Jedyne źródło kolorów, odstępów, kształtu, krojów i ruchu: każdy styl w dodatku bierze wartości stąd. Zasady: WG-01. */
+/* Wartości pochodzą z wariantu „C · Matówka” wybranego w pokazie stylów: matowe szkło na kolorowym rozmyciu. */
+/* Rodziny barw interfejsu: turkus (przewodni), koral (akcent), fiolet atramentowy (tekst i podbarwienie), biel szkła. */
 :root {
-  /* Jedyne źródło kolorów, odstępów, kształtu, krojów i ruchu: każdy styl w dodatku bierze wartości stąd. Zasady: WG-01. */
-  /* Wartości pochodzą z wariantu „C · Matówka” wybranego w pokazie stylów: matowe szkło na kolorowym rozmyciu. */
-  /* Rodziny barw interfejsu: turkus (przewodni), koral (akcent), fiolet atramentowy (tekst i podbarwienie), biel szkła. */
-
-  /* Tło: szarość i kolorowe plamy rozmycia dozwolone, bo to scenografia, a nie powierzchnia */
+  /* Tło:szarość i kolorowe plamy rozmycia dozwolone, bo to scenografia, a nie powierzchnia */
   --color-bg: #DCE2F4;
   --color-bg-blob-1: #8FE3D2;
   --color-bg-blob-2: #C3B8FA;

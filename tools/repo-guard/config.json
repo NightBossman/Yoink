@@ -1,0 +1,52 @@
+{
+  "textExtensions": [
+    "md",
+    "ts",
+    "js",
+    "mjs",
+    "cjs",
+    "json",
+    "jsonc",
+    "svelte",
+    "css",
+    "html",
+    "rs",
+    "toml",
+    "lock",
+    "yml",
+    "yaml",
+    "txt",
+    "svg",
+    "sh",
+    "xml",
+    "csv"
+  ],
+  "textFiles": [".gitattributes", ".gitignore", ".editorconfig", ".nvmrc", ".npmrc", "LICENSE", ".githooks/"],
+  "exceptions": {
+    "ST-10": ["tests/lint-fixtures/"],
+    "ST-16": [],
+    "ST-22": ["docs/ZASADY-STRAZNIK.md"],
+    "ST-23": ["src/icons/", ".github/media/zrodla/", "docs/wzorce/"],
+    "ST-24": ["docs/szablony/", "docs/ZASADY-STRAZNIK.md"],
+    "ST-27": ["tests/lint-fixtures/"]
+  },
+  "dictionaryFiles": [],
+  "manifest": {
+    "path": "src/manifest.json",
+    "id": "yoink@nightbossman",
+    "dataCollection": "none",
+    "updateUrl": "https://nightbossman.github.io/Yoink/updates.json",
+    "defaultArea": "navbar",
+    "strictMinVersion": "140.0",
+    "allowedPermissions": [
+      "<all_urls>",
+      "menus",
+      "activeTab",
+      "scripting",
+      "storage",
+      "unlimitedStorage",
+      "alarms",
+      "downloads"
+    ]
+  }
+}

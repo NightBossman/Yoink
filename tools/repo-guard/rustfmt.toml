@@ -1,0 +1,3 @@
+# Formatowanie Rusta w strażniku: szerokość linii taka jak w Oxfmt dla reszty kodu (D-0038).
+max_width = 120
+use_small_heuristics = "Max"

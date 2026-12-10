@@ -180,4 +180,8 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 | `npm run shots` | zrzuty widoków z `tests/support/views.ts` w profilach TE-11, w wersji zwykłej, rozmytej i szarej, do `.cache/zrzuty/` (WG-15); `-- --grep <widok>` wybiera widoki zmienione w etapie | `P01-K01` |
 | `npm run ci:minutes` | zużycie minut CI w bieżącym miesiącu, prognoza i przebiegi dłuższe niż 8 minut (CI-12) | `P01-K01` |
 | `node scripts/load-limiter.mjs --mode gentle` | tryb oszczędny ogranicznika obciążenia na całą sesję; `--mode auto` przywraca samodzielny wybór trybu (SR-13) | `P01-K01` |
+| `npm run check` | bramka etapu przez ogranicznik: strażnik, format, typy, lint, Stylelint, knip, Rust strażnika (gdy zmieniony), testy logiki zależne od zmian od `origin/main`, build i `web-ext lint`; staje na pierwszym błędzie, logi w `.cache/bramka/`, na końcu stoper; `-- --od <krok>` wznawia (D-0044) | `P01-K01` |
+| `npm run check:category` | bramka kategorii: te same kroki w całości oraz `test:pages` i `test:firefox`; `-- --od <krok>` wznawia | `P01-K01` |
+| `npm run guard` | strażnik repo na kopii roboczej (pliki śledzone i nowe), budowany przez ogranicznik, gdy źródła są nowsze; hak uruchamia `node scripts/repo-guard.mjs --staged` z ESLintem na plikach z indeksu | `P01-K01` |
+| `npm run guard:test` / `guard:lint` / `guard:format` | testy strażnika, clippy z błędem na ostrzeżeniach i sprawdzenie rustfmt, przez ogranicznik | `P01-K01` |
 | — | pozostałe komendy dopisuje etap, który je tworzy | — |

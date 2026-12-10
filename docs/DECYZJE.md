@@ -873,3 +873,52 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: komentarze w kodzie rozpoznaje prawdziwy parser, a strażnik liczy linie tylko w CSS i Ruście. Koszt: zasada ST-10 ma dwóch wykonawców, a hak musi uruchamiać ESLinta, co wydłuża commit.
 
 **Warunki rewizji.** Wrócić, gdy ESLint w haku zacznie wyraźnie spowalniać commit albo gdy strażnik dostanie parser z rodziny Oxc, który rozumie te pliki równie dobrze.
+
+---
+
+## D-0043 · Strażnik repo: własny tokenizer, jedna zależność i konfiguracja w JSON-ie
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E06 · **Dotknięte reguły:** ST-01, ST-02, ST-10, ST-22, ST-23, ST-27, ST-28
+
+**Kontekst.** ST-01 każe wybrać sposób rozpoznawania komentarzy (parser z rodziny Oxc albo własny tokenizer) i mieści pełny przebieg w sekundzie. Po D-0042 strażnik potrzebuje komentarzy w CSS, stylach Svelte i Ruście do ST-10 oraz wszystkich komentarzy do ST-27 (opis pliku, identyfikatory etapów, znak paragrafu). Kontrole czytają też JSON (manifest, `package.json`, `updates.json`), a ST-22 wymienia nazwy sieci, których z samego repo nie widać. Komputer właściciela kompiluje Rusta na dwóch rdzeniach.
+
+**Decyzja.**
+- Własny tokenizer w `tools/repo-guard/src/comments.rs`: napisy, szablony tekstowe z zagnieżdżonymi `${}`, wyrażenia regularne rozpoznawane po poprzednim słowie albo znaku, napisy surowe Rusta, znaki i czasy życia, zagnieżdżone komentarze blokowe; Svelte dzielony na znaczniki, skrypt i style. W CSS kolejne jednoliniowe komentarze w sąsiednich liniach tworzą jeden blok, bo CSS nie ma komentarzy liniowych.
+- Jedyna zależność to `serde_json`. Wzorce (identyfikatory, adresy IP, ścieżki profilu, pola szablonów) są krótkimi funkcjami bez biblioteki wyrażeń regularnych.
+- Konfiguracja w `tools/repo-guard/config.json`, czytana przy każdym przebiegu z tego samego źródła co pliki (w `--staged` z indeksu): rozszerzenia plików tekstowych, wyjątki jako przedrostki ścieżek przy identyfikatorze kontroli (także zasoby zrobione w projekcie dla ST-23), wartości manifestu dla ST-28. Test w `tools/repo-guard/tests/permissions.rs` porównuje listę uprawnień z tabelą w KONCEPCJI.
+- Pełny przebieg sprawdza pliki śledzone i nowe, nieignorowane, żeby bramka widziała plik, zanim trafi do indeksu.
+- ST-22: skrypt `scripts/repo-guard.mjs` podaje strażnikowi nazwę komputera i nazwy sieci Wi-Fi (`netsh`, zapamiętane na dobę w `.cache/`), ale tylko nazwy o kształcie identyfikatora: z cyfrą, `-`, `_` albo wielką literą w środku. Nazwa tego komputera to zwykłe słowo „Komputer”, które trafiało w prozę w dwudziestu plikach, a samo niczego nie zdradza.
+
+**Rozważane alternatywy.**
+- `oxc_parser`: odrzucony, bo kompilacja dziesiątek pakietów na dwóch rdzeniach trwa minuty przy każdej zmianie wersji, a strażnikowi wystarczy wiedza, gdzie są komentarze; Svelte i tak trzeba by dzielić samemu.
+- Biblioteka `regex`: odrzucona dla pięciu prostych wzorców, które jako funkcje mają po kilkanaście linii i własne testy.
+- Konfiguracja wkompilowana w program (`include_str!`): odrzucona, bo zmiana minimalnej wersji Firefoksa razem z manifestem w jednym commicie (ST-28) wymagałaby przebudowy strażnika w haku.
+- Dowolna nazwa komputera jako słowo prywatne: odrzucona z powodu fałszywych alarmów opisanych wyżej.
+
+**Konsekwencje.** Łatwiej: pełny przebieg trwa około 0,3 s, a `--staged` około 0,25 s; pierwsza kompilacja kilkanaście sekund. Koszt: tokenizer to heurystyka do utrzymania (ukośnik po `}` albo po `a++` może zostać wzięty za początek wyrażenia regularnego); słowo prywatne w zwykłej postaci (sieć „Dom”) nie jest pilnowane; nazwy sieci z polskimi znakami mogą dojść z `netsh` przekłamane.
+
+**Warunki rewizji.** Wrócić, gdy tokenizer pomyli się w prawdziwym pliku projektu, gdy strażnik będzie potrzebował drzewa składni (np. do sprawdzania importów) albo gdy pełny przebieg przekroczy pół sekundy.
+
+---
+
+## D-0044 · Bramki: zmiany od origin/main w bramce etapu, całość w bramce kategorii
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E06 · **Dotknięte reguły:** TE-03, TE-10, PA-09, SR-13, ST-02, GT-08
+
+**Kontekst.** `npm run check` ma przechodzić w każdym etapie i wznawiać się od kroku, który zawiódł, a TE-03 zabrania pełnego zestawu testów w zwykłym etapie. Kroki to już istniejące skrypty npm, każdy przez ogranicznik. Hak z paczki startowej wywołuje `node scripts/repo-guard.mjs --staged`, a D-0042 wymaga w nim ESLinta na plikach z indeksu.
+
+**Decyzja.**
+- `scripts/check.mjs` czyta polecenia kroków z `package.json` i uruchamia je sam, z `node_modules/.bin` w ścieżce, zamiast `npm run` dla każdego kroku. Kolejność: `guard`, `format`, `typecheck`, `lint`, `lint:css`, `knip`, `rust` (rustfmt, clippy, testy strażnika), `test`, `build`, `lint:addon`, `test:pages`, `test:firefox`. Staje na pierwszym błędzie, na ekran daje 30 ostatnich linii, pełne logi zapisuje w `.cache/bramka/`, na końcu woła `stoper.mjs status`.
+- Bramka etapu: testy logiki tylko zależne od zmian od `origin/main` (`vitest --changed`), krok `rust` tylko po zmianie w `tools/repo-guard/` albo w KONCEPCJI, bez obu poziomów testów w Firefoksie, które etap uruchamia sam dla tego, co zmienił. Bramka kategorii (`--kategoria`): wszystkie kroki w całości. Bez `origin/main` bramka etapu też idzie w całości.
+- Hak: strażnik w trybie `--staged`, a potem ESLint przez jego API (`lintText`) na treści plików z indeksu, nie z dysku, żeby niedodana poprawka nie przepuściła commita. Ostrzeżenia też odrzucają commit, jak `--max-warnings 0` w `npm run lint`.
+
+**Rozważane alternatywy.**
+- `npm run <krok>` w bramce: odrzucone, bo npm na Windowsie dokłada około sekundy na każde wywołanie, a bramka idzie wiele razy w etapie.
+- Testy w Firefoksie w bramce etapu: odrzucone, bo każdy przebieg sam buduje dodatek i trwa dziesiątki sekund, a pełny zestaw idzie w CI przy każdym pushu.
+- ESLint na plikach z dysku w haku: odrzucone, bo sprawdza co innego, niż trafia do commita.
+
+**Konsekwencje.** Łatwiej: bramka etapu na czystym repo trwa około pół minuty, wznowienie po poprawce zaczyna od zepsutego kroku. Koszt: bramka etapu nie widzi zepsutego widoku, dopóki nikt nie uruchomi testów w Firefoksie; zmiana `package.json` albo konfiguracji Vitest uruchamia wszystkie testy logiki; hak z ESLintem z typami trwa kilka sekund przy commicie z kodem.
+
+**Warunki rewizji.** Wrócić, gdy bramka etapu przekroczy dwie minuty, gdy CI zacznie łapać błędy widoków, których nie łapie bramka etapu, albo gdy commit z kodem będzie trwał ponad 15 sekund.

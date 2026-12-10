@@ -7,13 +7,14 @@ Strażnik repo (`repo-guard`) to mały program, który automatycznie pilnuje zas
 - Program w Ruście, w folderze `tools/repo-guard/`, jako samodzielny pakiet z własnym `Cargo.toml`. Rust jest wybrany ze względu na szybkość.
 - **Wymagania wydajności:** pełny przebieg poniżej 1 sekundy, tryb `--staged` poniżej 0,5 sekundy (na buildzie release, na sprzęcie właściciela).
 - Hak i skrypty npm uruchamiają **zbudowany plik wykonywalny**, a nie `cargo run`, które przy każdym wywołaniu sprawdza, czy trzeba coś przekompilować. Jeśli pliku wykonywalnego brakuje albo źródła są nowsze, skrypt najpierw go buduje.
-- Do rozpoznawania komentarzy w plikach `.ts`, `.js` i `.svelte` potrzebne jest rozumienie napisów, szablonów tekstowych i wyrażeń regularnych, inaczej `https://` w napisie zostanie wzięte za komentarz. Wybór sposobu (parser z rodziny Oxc albo własny, prosty tokenizer) należy do Ciebie i trafia do DECYZJI.
+- Do rozpoznawania komentarzy w plikach `.ts`, `.js` i `.svelte` potrzebne jest rozumienie napisów, szablonów tekstowych i wyrażeń regularnych, inaczej `https://` w napisie zostanie wzięte za komentarz. Wybór sposobu (parser z rodziny Oxc albo własny, prosty tokenizer) należy do Ciebie i trafia do DECYZJI. Wybrany: własny tokenizer (D-0043).
+- Konfiguracja jest w `tools/repo-guard/config.json`: rozszerzenia plików tekstowych, wartości manifestu (ST-28) i wyjątki od kontroli jako przedrostki ścieżek przy identyfikatorze kontroli; przedrostek z ukośnikiem na końcu obejmuje cały folder.
 - Każda kontrola ma własne testy w pakiecie strażnika.
 
 ## ST-02 Tryby i wynik
 
-- `repo-guard`: sprawdza wszystkie pliki śledzone przez gita.
-- `repo-guard --staged`: sprawdza dokładną zawartość przygotowaną do commita. Uruchamia go hak przed commitem (GT-08).
+- `repo-guard`: sprawdza wszystkie pliki śledzone przez gita oraz nowe, nieignorowane, w stanie z kopii roboczej, żeby bramka widziała plik, zanim trafi do indeksu.
+- `repo-guard --staged`: sprawdza dokładną zawartość przygotowaną do commita. Uruchamia go hak przed commitem (GT-08) przez `scripts/repo-guard.mjs --staged`, który potem uruchamia ESLinta na treści plików z indeksu (D-0042, D-0044).
 - Każde naruszenie jest zgłaszane z identyfikatorem kontroli, ścieżką pliku i numerem linii, np. `ST-10 src/engine/clock.ts:42: komentarz ma 5 linii (limit 3)`.
 - Kod wyjścia różny od zera, gdy jest choć jedno naruszenie.
 - **Strażnik niczego nie poprawia ani nie usuwa.** Tylko zgłasza.
@@ -27,7 +28,7 @@ Komunikat „repo-guard OK” oznacza przejście **tych konkretnych kontroli** i
 
 ### ST-10 Komentarze
 
-Blok komentarza ma najwyżej 3 linie treści, łącznie z komentarzami dokumentującymi. Jedyny wyjątek to opis pliku na jego początku (ST-26, ST-27), który może mieć do 6 linii. Linie, na których są wyłącznie znaczniki komentarza (`/**`, `*/`, `<!--`, `<!-- @component`, `-->`), nie liczą się do limitu. Dotyczy plików `.ts`, `.js`, `.mjs`, `.svelte`, `.css` i `.rs` (sam strażnik). W plikach `.svelte` obowiązują trzy składnie naraz: `<!-- -->` w znacznikach, `//` i `/* */` w skrypcie oraz `/* */` w stylach.
+Blok komentarza ma najwyżej 3 linie treści, łącznie z komentarzami dokumentującymi. Jedyny wyjątek to opis pliku na jego początku (ST-26, ST-27), który może mieć do 6 linii. Linie, na których są wyłącznie znaczniki komentarza (`/**`, `*/`, `<!--`, `<!-- @component`, `-->`), nie liczą się do limitu. Dotyczy plików `.ts`, `.js`, `.mjs`, `.svelte`, `.css` i `.rs` (sam strażnik). W plikach `.svelte` obowiązują trzy składnie naraz: `<!-- -->` w znacznikach, `//` i `/* */` w skrypcie oraz `/* */` w stylach. Blokiem są też kolejne komentarze liniowe w sąsiednich liniach, a w CSS kolejne jednoliniowe komentarze `/* */` w sąsiednich liniach.
 
 **Podział z ESLintem (D-0042).** W plikach, które lintuje ESLint (`.ts`, `.js`, `.mjs` i `.svelte` poza stylami), ten limit i zakaz zakomentowanego kodu egzekwuje reguła `yoink/comment-limits`. Strażnik sprawdza ST-10 w `.css`, w stylach plików `.svelte` i w `.rs`, żeby nie dublować ESLinta (ST-03).
 
@@ -78,7 +79,7 @@ Numer wersji w `package.json` jest zgodny z najnowszym wydaniem w `CHANGELOG.md`
 
 ### ST-22 Prywatność
 
-W śledzonych plikach tekstowych nie ma ścieżek z profilu użytkownika Windows (np. `C:\Users\` albo `/c/Users/` z nazwą użytkownika), adresów IP z sieci lokalnej ani nazw sieci. Wyjątki (np. testy samego strażnika i ten plik, który opisuje wzorce) są wymienione w konfiguracji strażnika.
+W śledzonych plikach tekstowych nie ma ścieżek z profilu użytkownika Windows (np. `C:\Users\` albo `/c/Users/` z nazwą użytkownika), adresów IP z sieci lokalnej ani nazw sieci. Wyjątki (np. testy samego strażnika i ten plik, który opisuje wzorce) są wymienione w konfiguracji strażnika. Nazwę komputera i nazwy sieci Wi-Fi podaje strażnikowi `scripts/repo-guard.mjs`, tylko nazwy o kształcie identyfikatora (z cyfrą, `-`, `_` albo wielką literą w środku), bo zwykłe słowo niczego nie zdradza i myliłoby się z prozą (D-0043). Testy strażnika składają przykładowe ścieżki i adresy w czasie działania, więc wyjątku nie potrzebują.
 
 ### ST-23 Licencje zasobów
 

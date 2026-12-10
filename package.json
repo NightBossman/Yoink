@@ -7,6 +7,13 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || exit 0",
+    "check": "node scripts/load-limiter.mjs node scripts/check.mjs",
+    "check:category": "node scripts/load-limiter.mjs node scripts/check.mjs --kategoria",
+    "guard": "node scripts/repo-guard.mjs",
+    "guard:test": "node scripts/load-limiter.mjs cargo test --release --quiet --manifest-path tools/repo-guard/Cargo.toml",
+    "guard:lint": "node scripts/load-limiter.mjs cargo clippy --release --quiet --all-targets --manifest-path tools/repo-guard/Cargo.toml -- -D warnings",
+    "guard:format": "node scripts/load-limiter.mjs cargo fmt --check --manifest-path tools/repo-guard/Cargo.toml",
+    "ci:minutes": "node scripts/ci-minutes.mjs",
     "build": "node scripts/load-limiter.mjs vite build",
     "format": "node scripts/load-limiter.mjs oxfmt",
     "format:check": "node scripts/load-limiter.mjs oxfmt --check",
