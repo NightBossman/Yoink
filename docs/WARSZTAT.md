@@ -405,9 +405,9 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E07, Claude, typescript-eslint 8.75
 
 
-## WAR-058 [Claude Code, Windows] Nowy plik z narzędzia zapisu ma końce linii CRLF
-- **Objaw:** `grep -c $'\r'` pokazuje CR w każdej linii pliku utworzonego narzędziem Write, choć reszta drzewa roboczego ma LF; `format:check` zgłasza ten plik.
-- **Mylący trop:** `core.autocrlf=true` (WAR-034); plik jest nowy i nieśledzony, więc git go nie dotykał. Narzędzie Edit w istniejącym pliku z LF zachowuje LF.
-- **Przyczyna:** narzędzie Write na Windowsie zapisuje nowy plik z końcami linii systemu.
-- **Rozwiązanie:** po utworzeniu plików `npm run format -- <ścieżki>`: Oxfmt zapisuje LF. Pliki spoza formatera (np. `.md`) przepisać skryptem Node; commit i tak zapisze LF dzięki `eol=lf` (GT-07).
-- **Stan:** obejście · **Dotyczy:** Claude Code · **Ogólne:** tak · **Odkryto:** P01-K02-E01, Claude
+## WAR-058 [Git Bash] Fałszywy alarm CRLF: `grep -c $'\r'` w `"$(…)"` liczy wszystkie linie
+- **Objaw:** `echo "CR=$(grep -c $'\r' plik)"` podaje liczbę równą liczbie linii pliku, choć plik ma same LF; samo `grep -c $'\r' plik` poza cudzysłowami daje 0.
+- **Mylący trop:** narzędzie zapisu albo `core.autocrlf=true` (WAR-034) zapisuje CRLF; sprawdzone `od -c`: narzędzie Write zapisuje LF, a `git ls-files --eol` pokazuje `w/lf`.
+- **Przyczyna:** w Git Bash 5.3 `$'\r'` wewnątrz podstawienia polecenia w cudzysłowach podwójnych rozwija się do pustego napisu, a pusty wzorzec pasuje do każdej linii.
+- **Rozwiązanie:** końce linii sprawdza `git ls-files --eol <ścieżki>` (kolumna `w/`) albo `od -c`; `grep -c $'\r'` tylko poza cudzysłowami.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E01, Claude

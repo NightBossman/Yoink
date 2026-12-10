@@ -15,7 +15,7 @@ Ta kategoria jest w większości infrastrukturalna, ale nie cała: kończy się 
 **Pułapki:** komputer właściciela ma czas polski, a CI zwykle UTC: strefa w testach ustawiona jawnie (TE-05). Noc zmiany na czas letni nie ma godziny 2:30, a noc zmiany na zimowy ma ją dwa razy; dzień liczony z czasu lokalnego zapisanego razem z przesunięciem przechodzi przez obie bez wyjątków w kodzie. Nie liczysz dni dzieleniem milisekund przez 86 400 000: doba przy zmianie czasu ma 23 albo 25 godzin.
 **Gotowe, gdy:** testy z listy TE-05 przechodzą w strefie `Europe/Warsaw` i w UTC: obie noce zmiany czasu, zgarnięcie o 1:30 przy granicy 4:00 w poprzednim dniu, sylwester, 29 lutego, przełom miesiąca i moment zapisany w innej strefie niż bieżąca.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Moduł czasu w `src/time/` i zegar testów; 166 testów z listy TE-05 przechodzi przy strefie procesu Warszawy i UTC (D-0050).
 
 ---
 
