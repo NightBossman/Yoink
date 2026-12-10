@@ -173,7 +173,9 @@ if (command === 'start') {
   const pauses = state.pauses.length > 0 ? `, pauzy: ${state.pauses.length}` : '';
   console.log(`Stoper: ${formatDuration(worked)} pracy od startu${pauses}${state.pausedAt ? ', teraz pauza' : ''}.`);
   if (!state.pausedAt && worked >= CHECKPOINT_AFTER_MS && at.getTime() - lastResume >= CHECKPOINT_AFTER_MS) {
-    console.log('Stoper: ponad godzina pracy bez punktu kontrolnego. Jeśli zostało ponad kwadrans pracy, zrób punkt kontrolny (PA-09).');
+    console.log(
+      'Stoper: ponad godzina pracy bez punktu kontrolnego. Jeśli zostało ponad kwadrans pracy, zrób punkt kontrolny (PA-09).',
+    );
   }
 } else if (command === 'pauza' && argument) {
   const state = requireState();

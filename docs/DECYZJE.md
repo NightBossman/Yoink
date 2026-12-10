@@ -771,3 +771,24 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: manifest jest w jednym pliku JSON bez wersji i bez tekstów (wpisuje je build, który przerywa pracę, gdy źródło je ma albo wskazuje plik, którego nie wytworzył); tło jest modułem (`background.type: module`), więc dzieli kod ze stronami bez kopiowania. Koszt: wtyczkę budowania i budowanie skryptów na strony (K03) utrzymuje projekt; `web-ext run` przeładowuje cały dodatek, a jego otwarte karty nie wczytały się w próbie same od nowa, więc przeładowanie stron w locie jest tylko na serwerze deweloperskim, bez prawdziwego `browser.*`.
 
 **Warunki rewizji.** Wrócić, gdy wtyczka budowania urośnie ponad około 150 linii albo gdy WXT wyda wersję 1.0 z manifestem i środowiskiem pod pełną kontrolą projektu.
+
+---
+
+## D-0038 · Narzędzia jakości i ich ustawienia
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E03 · **Dotknięte reguły:** WG-01, FM-07, TE-01, TE-05, TE-07, TE-13, SR-13
+
+**Kontekst.** Etap wymaga automatu na każdą klasę błędów: typy w komponentach Svelte (WAR-012), lint z regułami opartymi na typach, tokeny w stylach, format, martwy kod i testy jednorazowe. Najnowszy Stylelint 18 i jego zestawy reguł wymagają Node 24.15, a projekt stoi na systemowym Node 24.14 (D-0036). Wszystkie narzędzia idą przez ogranicznik obciążenia, którego argumentów knip nie czyta.
+
+**Decyzja.** Bramkę jakości tworzą svelte-check 4, ESLint 10 z `typescript-eslint` w zestawie `strictTypeChecked`, `eslint-plugin-svelte` i `@vitest/eslint-plugin` (z błędem dla `.only` i `.skip`), Stylelint 17 z `stylelint-config-recommended`, `postcss-html` i `stylelint-declaration-strict-value`, Oxfmt (szerokość 120, apostrofy, Svelte), knip 6 i Vitest 5, a do tego `globals` i `@types/node` 24 zgodne z wersją Node.
+
+**Rozważane alternatywy.**
+- Stylelint 18: odrzucony, bo wymaga Node 24.15 (D-0036 nie zmienia systemowego Node); linia 17 dostaje poprawki i ma te same reguły, których Yoink używa.
+- `stylelint-config-standard`: odrzucony, bo jego reguły konwencji (zapis `rgb()` zamiast `rgba()`, skrócone kolory) przepisywałyby tokeny z paczki, a nie łapią błędów; błędy łapie zestaw `recommended`.
+- `recommendedTypeChecked` zamiast `strictTypeChecked`: odrzucony, bo projekt zaczyna od zera, a łagodniejszy zestaw przepuszcza zbędne warunki i niebezpieczne rzutowania, które później trudno wyplenić.
+- Druga lista punktów wejścia w konfiguracji knipa: odrzucona, bo knip sam czyta `build.rolldownOptions.input` z `vite.config.ts`, czyli `ENTRIES`.
+
+**Konsekwencje.** Łatwiej: błąd typu w komponencie, wartość spoza tokenów, zawężony test, martwy plik i nieużywana zależność wychodzą przed commitem. Koszt: piętnaście bezpośrednich zależności więcej (około 270 pakietów w `node_modules`); `strictTypeChecked` wymusza jawne rzutowania tam, gdzie wcześniej wystarczał parametr typu; Oxfmt w wersji 0.x może zmieniać formatowanie między wydaniami; Oxfmt pomija `tokens.css` (zamieniłby `#1E1E1E` na małe litery, niezgodne z dokumentacją) i tablicę nazw liczb z paczki; `oxfmt` i `svelte-check` są w `ignoreDependencies` knipa, więc ich zbędność nie wyjdzie sama.
+
+**Warunki rewizji.** Wrócić przy zmianie Node na 24.15 lub nowszy (Stylelint 18), przy wersji 1.0 Oxfmt albo gdy któryś pakiet przestanie wspierać TypeScript 6.

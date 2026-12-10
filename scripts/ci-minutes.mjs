@@ -47,7 +47,9 @@ try {
   visibility = execFileSync('gh', ['repo', 'view', '--json', 'visibility', '--jq', '.visibility'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim().toLowerCase();
+  })
+    .trim()
+    .toLowerCase();
 } catch {
   // Widoczność jest tylko informacją dodatkową; bez niej liczenie działa dalej.
 }
@@ -84,7 +86,9 @@ try {
     if (last - first > RUN_LIMIT_MINUTES * 60_000) slow.push([id, last - first]);
   }
 } catch (error) {
-  const details = String(error.stderr ?? error.message).trim().split('\n')[0];
+  const details = String(error.stderr ?? error.message)
+    .trim()
+    .split('\n')[0];
   console.error(`Nie udało się pobrać danych z GitHuba przez gh: ${details}`);
   console.error('Zanim uznasz, że to token: WAR-016 w docs/WARSZTAT.md.');
   process.exit(1);

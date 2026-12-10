@@ -1,7 +1,7 @@
 # Formularz zgłoszenia błędu, po polsku (RP-04).
 name: Błąd
 description: Yoink działa inaczej, niż powinien.
-labels: ["błąd"]
+labels: ['błąd']
 body:
   - type: markdown
     attributes:

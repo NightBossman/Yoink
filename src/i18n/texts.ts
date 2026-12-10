@@ -3,7 +3,8 @@
 /** Teksty dodatku według miejsca, w którym się pojawiają. */
 export const TEXTS = {
   /** Opis dodatku w panelu dodatków Firefoksa, wpisywany do manifestu przy budowaniu. */
-  addonDescription: 'Zgarnia zaznaczony tekst z menu kontekstowego i odkłada wycinki w jednym magazynie, według stron i dni.',
+  addonDescription:
+    'Zgarnia zaznaczony tekst z menu kontekstowego i odkłada wycinki w jednym magazynie, według stron i dni.',
   /** Tytuł karty ustawień i jej nagłówek. */
   settingsTitle: 'Ustawienia',
 } as const;

@@ -162,6 +162,12 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 | `npm run build` | dodatek w `dist/` przez ogranicznik: manifest z wersją z `package.json` i tekstami z `src/i18n/` (D-0037) | `P01-K01` |
 | `npm run lint:addon` | `web-ext lint` na `dist/`, z `--self-hosted` z `web-ext-config.mjs`; dwa stałe ostrzeżenia opisuje WAR-039 | `P01-K01` |
 | `npm run firefox` | `web-ext run`: zbudowany dodatek w Firefoksie Beta na tymczasowym profilu, przeładowany po każdym `npm run build`; bez ogranicznika, bo trwa do zamknięcia; zamykanie: WAR-040 | `P01-K01` |
+| `npm run typecheck` | svelte-check: typy w plikach `.ts` i `.svelte` z `tsconfig.json`, ostrzeżenia też przerywają (WAR-012) | `P01-K01` |
+| `npm run lint` | ESLint z regułami opartymi na typach, wtyczkami Svelte i Vitest, bez tolerancji ostrzeżeń; pomija `docs/`, `tests/fixtures/` i `tests/lint-fixtures/` | `P01-K01` |
+| `npm run lint:css` | Stylelint dla `src/**/*.{css,svelte}`: błędy stylów i wartości spoza `tokens.css` (WG-01) | `P01-K01` |
+| `npm run format` / `format:check` | Oxfmt: formatuje albo tylko sprawdza kod i konfigurację; pomija `.md`, `docs/`, `tests/fixtures/`, `tokens.css` i tablicę nazw liczb | `P01-K01` |
+| `npm run knip` | martwe pliki, eksporty i zależności; punkty wejścia dodatku z `ENTRIES` w `vite.config.ts`, skrypty z `scripts/` | `P01-K01` |
+| `npm run test` / `test:related -- <pliki>` | Vitest jednorazowo: wszystkie testy albo tylko te, które zależą od podanych plików (TE-03); `-t "nazwa"` wybiera test | `P01-K01` |
 | `node scripts/stoper.mjs start` / `stop "temat commita"` | stoper czasu produkcji: pierwsza i ostatnia akcja sesji; `--zamyka` przy etapie zamykającym kategorię (PA-07) | `P01-K01` |
 | `node scripts/stoper.mjs status` / `pauza PXX-KYY-EZZ` / `wznow` | czas pracy od startu oraz pauza i wznowienie w punkcie kontrolnym (PA-09) | `P01-K01` |
 | `npm run shots` | zrzuty ekranów zmienionych w etapie, w profilach TE-11, w wersji zwykłej, rozmytej i szarej, do `.cache/zrzuty/` (WG-15) | `P01-K01` |

@@ -1,6 +1,6 @@
 // Budowanie Yoinka (D-0037): Vite składa tło i strony dodatku w dist/, a wtyczka addon zapisuje manifest.json.
 // Manifest powstaje z src/manifest.json, wersji z package.json i tekstów z src/i18n/ (RZ-01, GT-03, PL-01).
-// Punkty wejścia są tylko w ENTRIES; wynik budowania nie zależy od daty ani ścieżek na dysku (RZ-10).
+// Punkty wejścia są tylko w ENTRIES (knip czyta je stąd sam); wynik budowania nie zależy od daty ani ścieżek na dysku (RZ-10).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -29,8 +29,8 @@ type SourceManifest = {
   [key: string]: unknown;
 };
 
-function readJson<T>(path: string): T {
-  return JSON.parse(readFileSync(path, 'utf8')) as T;
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(path, 'utf8'));
 }
 
 /** Wtyczka zapisująca manifest.json i ikony z manifestu; działa po stronach HTML, żeby sprawdzić, że istnieją. */
@@ -41,10 +41,11 @@ function addon(): Plugin {
     generateBundle: {
       order: 'post', // strony HTML powstają w tym samym kroku, patrz HAK-073
       handler(_options, bundle) {
-        const source = readJson<SourceManifest>(resolve(SRC, 'manifest.json'));
-        const { version } = readJson<{ version: string }>(resolve(import.meta.dirname, 'package.json'));
+        const source = readJson(resolve(SRC, 'manifest.json')) as SourceManifest;
+        const { version } = readJson(resolve(import.meta.dirname, 'package.json')) as { version: string };
         const foreign = BUILD_KEYS.filter((key) => key in source);
-        if (foreign.length > 0) this.error(`src/manifest.json nie może mieć kluczy, które wpisuje build: ${foreign.join(', ')}`);
+        if (foreign.length > 0)
+          this.error(`src/manifest.json nie może mieć kluczy, które wpisuje build: ${foreign.join(', ')}`);
 
         const manifest = {
           manifest_version: source.manifest_version,
@@ -61,10 +62,12 @@ function addon(): Plugin {
           source.action.default_icon,
           ...source.action.theme_icons.flatMap((icon) => [icon.dark, icon.light]),
         ]);
-        for (const icon of icons) this.emitFile({ type: 'asset', fileName: icon, source: readFileSync(resolve(SRC, icon)) });
+        for (const icon of icons)
+          this.emitFile({ type: 'asset', fileName: icon, source: readFileSync(resolve(SRC, icon)) });
 
         const missing = [...source.background.scripts, source.options_ui.page].filter((file) => !(file in bundle));
-        if (missing.length > 0) this.error(`Manifest wskazuje pliki, których build nie wytworzył: ${missing.join(', ')}`);
+        if (missing.length > 0)
+          this.error(`Manifest wskazuje pliki, których build nie wytworzył: ${missing.join(', ')}`);
       },
     },
   };

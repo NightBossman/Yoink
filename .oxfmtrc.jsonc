@@ -1,0 +1,19 @@
+// Formatowanie kodu przez Oxfmt (D-0038): jeden styl dla kodu dodatku, testów, skryptów i konfiguracji.
+// Dokumentacja (.md, docs/, źródła grafik repo) i pliki wzorcowe zostają nietknięte (FM-07).
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "singleQuote": true,
+  "svelte": true,
+  "ignorePatterns": [
+    "**/*.md",
+    "docs/",
+    ".github/media/",
+    "tests/fixtures/",
+    "package-lock.json",
+    // Tablica danych z paczki startowej: jeden wiersz na liczbę, czytelny jako tabela (PL-03).
+    "src/i18n/number-names.ts",
+    // Wartości w tej samej pisowni co we wzorcu stylu i w DECYZJACH (#1E1E1E), żeby dało się je wyszukać (WG-01).
+    "src/styles/tokens.css",
+  ],
+}

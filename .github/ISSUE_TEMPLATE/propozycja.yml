@@ -1,7 +1,7 @@
 # Formularz propozycji zmiany albo nowej funkcji, po polsku (RP-04).
 name: Propozycja
 description: Pomysł na zmianę albo nową funkcję Yoinka.
-labels: ["propozycja"]
+labels: ['propozycja']
 body:
   - type: markdown
     attributes:

@@ -98,7 +98,9 @@ async function acquireLock(label) {
   let announced = false;
   for (;;) {
     try {
-      writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, since: new Date().toISOString(), command: label }), { flag: 'wx' });
+      writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, since: new Date().toISOString(), command: label }), {
+        flag: 'wx',
+      });
       return;
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
@@ -109,11 +111,15 @@ async function acquireLock(label) {
       continue;
     }
     if (!announced) {
-      console.log(`Ogranicznik: czekam, aż skończy się poprzednie ciężkie polecenie (${holder?.command ?? 'nieznane'}).`);
+      console.log(
+        `Ogranicznik: czekam, aż skończy się poprzednie ciężkie polecenie (${holder?.command ?? 'nieznane'}).`,
+      );
       announced = true;
     }
     if (Date.now() - waitingSince > WAIT_LIMIT_MS) {
-      console.error('Ogranicznik: poprzednie ciężkie polecenie trwa ponad 30 minut. Sprawdź, czy to nie zapomniany proces (WAR-020).');
+      console.error(
+        'Ogranicznik: poprzednie ciężkie polecenie trwa ponad 30 minut. Sprawdź, czy to nie zapomniany proces (WAR-020).',
+      );
       process.exit(1);
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
@@ -161,9 +167,15 @@ if (!nested && !process.env.CI) {
   }
 }
 
+// Argument ze spacją albo wzorcem plików trafia do polecenia w całości, a nie rozbity czy rozwinięty przez powłokę.
+function quote(arg) {
+  if (/^[\w@%+=:,./\\-]+$/.test(arg)) return arg;
+  return process.platform === 'win32' ? `"${arg.replaceAll('"', '\\"')}"` : `'${arg.replaceAll("'", "'\\''")}'`;
+}
+
 const env = { ...process.env, LIMIT_CORES: String(cores), CARGO_BUILD_JOBS: String(cores) };
 if (!nested) env.LOAD_LIMITER_PID = String(process.pid);
-const child = spawn(command.join(' '), { stdio: 'inherit', env, shell: true });
+const child = spawn(command.map(quote).join(' '), { stdio: 'inherit', env, shell: true });
 child.on('error', (error) => {
   console.error(`Ogranicznik: nie udało się uruchomić polecenia: ${error.message}`);
   releaseLock();

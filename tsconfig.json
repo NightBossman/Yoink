@@ -14,7 +14,9 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "types": ["vite/client"],
+    "paths": { "@/*": ["./src/*"] },
     "noEmit": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "tests", "*.config.ts"],
+  "exclude": ["tests/fixtures", "tests/lint-fixtures"]
 }

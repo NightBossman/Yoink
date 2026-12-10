@@ -302,3 +302,36 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** prawdopodobnie zapis do `user.js`: `web-ext` zostawia taką wartość jako napis (`coerceCLICustomPreference`), ale cudzysłowy wewnątrz niej nie dostają znaku ucieczki, więc linia ma błędną składnię. Skutek pewny: preferencja nie działa, a dodatek dostaje losowy identyfikator `moz-extension://`.
 - **Obejście:** nie sprawdzone. Do sprawdzenia przy testach z wczytanym dodatkiem (P01-K01-E04): profil przygotowany z gotowym `user.js` albo ustawienie preferencji przez narzędzie testów.
 - **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude
+
+## WAR-043 [knip] Narzędzie z `package.json` zgłoszone jako nieużywana zależność
+- **Komunikat:** `Unused devDependencies` z pakietem, który skrypt npm uruchamia, np. `oxfmt` albo `svelte-check`.
+- **Mylący trop:** pakiet jest zbędny i można go usunąć.
+- **Przyczyna:** skrypt woła narzędzie przez ogranicznik obciążenia (`node scripts/load-limiter.mjs oxfmt`), a knip przy `node <skrypt>` nie czyta dalszych argumentów. Pakiety z własną wtyczką knipa (ESLint, Stylelint, Vitest, Vite) przechodzą, bo knip widzi ich pliki konfiguracji.
+- **Rozwiązanie:** pakiet w `ignoreDependencies` w `knip.config.ts`, z komentarzem; przy usuwaniu skryptu usuwasz też wpis.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E03, Claude, knip 6.55
+
+## WAR-044 [Stylelint] `CssSyntaxError` w plikach `.ts`, `.json` i `.svg`
+- **Komunikat:** `Unknown word …  CssSyntaxError` dla każdego pliku w folderze, np. `src/background/index.ts`.
+- **Mylący trop:** zła składnia CSS albo brak `customSyntax` dla tych plików.
+- **Przyczyna:** Stylelint 17 z folderem jako argumentem (`stylelint src`) bierze wszystkie pliki w folderze i czyta je jako CSS.
+- **Rozwiązanie:** wzorzec plików zamiast folderu: `stylelint "src/**/*.{css,svelte}"`, tak jak w `npm run lint:css`.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E03, Claude, Stylelint 17.16
+
+## WAR-045 [ogranicznik] Argument ze spacją rozbity albo polecenie w cudzysłowie nie startuje
+- **Objaw:** do P01-K01-E03 `npm run test -- -t "zapis wycinka"` filtrował po samym „zapis”, a wzorzec plików mógł rozwinąć powłoka Linuksa w CI. Teraz `node scripts/load-limiter.mjs "vite build"` kończy się błędem `'"vite build"' is not recognized as an internal or external command`.
+- **Przyczyna:** ogranicznik uruchamia polecenie przez powłokę; kiedyś sklejał argumenty spacjami, a od E03 bierze każdy argument w cudzysłów, jeśli ma spację albo znak wzorca.
+- **Rozwiązanie:** polecenie i jego argumenty podajesz ogranicznikowi jako osobne słowa (`node scripts/load-limiter.mjs vite build`), nigdy jako jeden napis. Test: `tests/scripts/load-limiter.test.ts`.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** nie · **Odkryto:** P01-K01-E03, Claude
+
+## WAR-046 [Oxfmt] Formatowanie zmienia wielkość liter w kolorach CSS
+- **Objaw:** `oxfmt` zamienia `#DCE2F4` na `#dce2f4`, a w YAML cudzysłowy podwójne na apostrofy (przy `singleQuote`).
+- **Przyczyna:** Oxfmt formatuje CSS jak Prettier, który zapisuje kolory szesnastkowe małymi literami.
+- **Rozwiązanie:** `src/styles/tokens.css` jest w `ignorePatterns` w `.oxfmtrc.jsonc`, bo dokumentacja i wzorce zapisują kolory wielkimi literami (`#1E1E1E`) i ma się dać je wyszukać. Poza tokenami kolorów w stylach nie ma (WG-01), więc różnica nie wychodzi gdzie indziej.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E03, Claude, Oxfmt 0.82
+
+## WAR-047 [knip] „Remove redundant pattern” dla punktów wejścia z Vite
+- **Komunikat:** `Configuration hints … src/background/index.ts  Remove redundant pattern from knip.config.ts → entry`.
+- **Mylący trop:** punkty wejścia dodatku trzeba knipowi podać osobno, bo dodatek nie ma `index.html` w korzeniu.
+- **Przyczyna:** wtyczka Vite w knipie ładuje `vite.config.ts` i sama bierze `build.rolldownOptions.input` (albo `rollupOptions.input`), a strony HTML śledzi przez ich skrypty.
+- **Rozwiązanie:** w `knip.config.ts` tylko to, czego Vite nie zna (`scripts/*.mjs`). Nowy punkt wejścia dodatku dopisujesz wyłącznie do `ENTRIES` w `vite.config.ts`.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E03, Claude, knip 6.55
