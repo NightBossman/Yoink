@@ -92,6 +92,6 @@ Plany, zasady i decyzje żyją w `docs/` i są nadrzędne wobec kodu. Mapa całe
 
 <div align="center">
 
-© 2026 NightBossman · cudza praca użyta w Yoinku: [AUTORZY.md](AUTORZY.md)
+© 2026 NightBossman & [AUTORZY.md](AUTORZY.md)
 
 </div>
