@@ -24,3 +24,4 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 |---|---|---|---|---|
 | 2026-12-10 | 11:07 | 11:23 | 0:15:38 | P01-K02-E01: Dodano moduł czasu z granicą dnia i podstawiany zegar |
 | 2026-12-10 | 11:23 | 11:24 | 0:01:45 | SKR-001: Zmieniono stopkę README |
+| 2026-12-10 | 11:41 | 12:03 | 0:22:05 | P01-K02-E02: Dodano teksty, liczby i odmianę po polsku |
