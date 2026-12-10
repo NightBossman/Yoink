@@ -51,4 +51,6 @@ Brak.
 - E04: stały identyfikator `moz-extension://` przez preferencję z JSON nie działa z `--pref` (WAR-042).
 - Skrypty na strony (K03): osobne budowanie IIFE i jawny wynik dla `executeScript` (WAR-033, sprawdzone w próbie).
 - CI jeszcze nie ma (workflow w E07), więc warunek „CI zielone” obowiązuje od E07.
+- Trzy umiarkowane alerty Dependabota (css-what 6.2, minimatch 10.2) siedzą w zależnościach `web-ext`, poza paczką dodatku:
+  ocena w audycie przy zamknięciu kategorii (CI-11, E07).
 - Przełączniki sekcji strony repo dochodzą do instrukcji dla właściciela przy 1.0.0 (D-0035, RP-08).
