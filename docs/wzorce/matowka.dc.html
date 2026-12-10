@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Yoink – Matówka</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.fine{font:500 12.5px/1.35 Inter,system-ui,sans-serif;color:#4B4870}
+.frost{background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(22px);box-shadow:0 10px 30px -18px rgba(30,27,58,.35)}
+.disp{font-family:Manrope,system-ui,sans-serif}
+.num{font-family:Manrope,system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;line-height:1;color:#1E1B3A}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #0B7A6E;outline-offset:3px}
+.lamp svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .2s ease-out}
+</style>
+</helmet>
+<div style="width:1360px;height:860px;box-sizing:border-box;padding:48px;background:radial-gradient(520px 380px at 12% 20%,#8FE3D2,transparent 70%),radial-gradient(560px 420px at 62% 30%,#C3B8FA,transparent 70%),radial-gradient(520px 400px at 92% 88%,#FFC2B8,transparent 70%),radial-gradient(480px 360px at 30% 92%,#A9C8FF,transparent 70%),#DCE2F4;display:flex;flex-direction:column;gap:40px;font-family:Inter,system-ui,sans-serif;color:#1E1B3A">
+
+<div style="display:flex;gap:40px;height:420px">
+
+<div style="width:560px;height:420px;flex:none;border-radius:20px;overflow:hidden;position:relative;background:#EEF1FA;box-shadow:0 30px 60px -26px rgba(30,27,58,.45),0 0 0 1px rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(240px 200px at 14% 16%,rgba(127,224,207,.75),transparent 70%),radial-gradient(260px 220px at 88% 22%,rgba(182,168,247,.7),transparent 70%),radial-gradient(280px 200px at 70% 96%,rgba(255,179,167,.7),transparent 70%)"></div>
+<div class="disp" style="position:relative;font-weight:800;font-size:46px;letter-spacing:-.035em;line-height:1;color:#1E1B3A">Yo<span style="display:inline-grid;vertical-align:baseline"><span style="grid-area:1/1;align-self:baseline">ı</span><span style="grid-area:1/1;align-self:baseline;justify-self:center;display:block;width:0;height:0;position:relative"><span class="lamp" role="img" aria-label="{{statusLabel}}" style="position:absolute;left:0;bottom:calc(1ex + .07em);width:.28em;height:.28em;transform:translateX(-50%)"><svg viewBox="0 0 24 24" style="opacity:{{oOk}}"><circle cx="12" cy="12" r="10.5" fill="#12B886"></circle></svg><svg viewBox="0 0 24 24" style="opacity:{{oPaused}}"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#8E8BA8" stroke-width="4"></circle></svg><svg viewBox="0 0 24 24" style="opacity:{{oWarn}}"><path d="M12 1.5 22.5 20.5H1.5Z" fill="#F59F00" stroke="#F59F00" stroke-width="2" stroke-linejoin="round"></path></svg><svg viewBox="0 0 24 24" style="opacity:{{oError}}"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15" stroke="#E03131" stroke-width="5" stroke-linecap="round"></path></svg><svg viewBox="0 0 24 24" style="opacity:{{oInfo}}"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="#4C6EF5"></path></svg></span></span></span>nk</div>
+<div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:508px">
+<div class="frost" style="border-radius:18px;padding:18px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:8px"><span class="fine">Dziś</span><span class="num" style="font-size:40px">7</span><span style="font-size:14px;color:#3B3760">wycinków</span></div>
+<div class="frost" style="border-radius:18px;padding:18px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:8px"><span class="fine">W grudniu</span><span class="num" style="font-size:40px">142</span><span style="font-size:14px;color:#3B3760">wycinki</span></div>
+<div class="frost" style="border-radius:18px;padding:18px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:8px"><span class="fine">Od początku</span><span class="num" style="font-size:40px">12&nbsp;384</span><span style="font-size:14px;color:#3B3760">wycinki</span></div>
+</div>
+<div style="position:relative;display:flex;gap:12px">
+<button style="height:44px;padding:0 20px;display:flex;align-items:center;gap:8px;background:#0B7A6E;color:#FFFFFF;border:0;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 8px 18px -10px rgba(11,122,110,.8)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"></path></svg>Otwórz magazyn</button>
+<button class="frost" style="height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;color:#1E1B3A;border-radius:12px;font-weight:500;font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg>Ustawienia</button>
+</div>
+</div>
+
+<div class="frost" style="width:664px;height:420px;flex:none;border-radius:20px;overflow:hidden;display:flex;flex-direction:column">
+<div style="height:58px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;border-bottom:1px solid rgba(30,27,58,.1)">
+<span class="disp" style="font-weight:800;font-size:21px;letter-spacing:-.02em">Magazyn</span>
+<div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(30,27,58,.06)"><button aria-pressed="true" style="height:30px;padding:0 14px;border:0;border-radius:9px;background:#FFFFFF;color:#0B7A6E;font-weight:600;font-size:13.5px;box-shadow:0 2px 6px -2px rgba(30,27,58,.25)">Worek</button><button aria-pressed="false" style="height:30px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#4B4870;font-weight:500;font-size:13.5px">Strony</button><button aria-pressed="false" style="height:30px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#4B4870;font-weight:500;font-size:13.5px">Dni</button></div>
+<div style="justify-self:end;display:flex;align-items:center;gap:6px"><span class="fine" style="font-variant-numeric:tabular-nums">1–20 z 734</span><button aria-label="Poprzednie" style="width:28px;height:28px;border:0;border-radius:8px;background:rgba(255,255,255,.5);color:#A09DBB;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><button aria-label="Następne" style="width:28px;height:28px;border:0;border-radius:8px;background:#FFFFFF;color:#1E1B3A;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button></div>
+</div>
+<div style="padding:14px 20px 12px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(30,27,58,.08)">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:18px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/18px Inter,sans-serif;text-align:center">G</span><span style="font-size:13px">gemini.google.com</span><span class="fine">Dziś, 21:47</span><span style="font:600 10.5px Inter,sans-serif;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.75);color:#4B4870">PL</span><svg style="margin-left:auto" width="16" height="16" viewBox="0 0 24 24" fill="#FF6B6B" role="img" aria-label="Do zgłębienia"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg></div>
+<p style="margin:0;font-size:15px;line-height:1.5">Różowy kolor jeziora Retba to zasługa mikroalgi <b>Dunaliella salina</b>, która w silnie zasolonej wodzie wytwarza karotenoidy, czyli czerwone barwniki.</p>
+</div>
+<div style="padding:14px 20px 12px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(30,27,58,.08)">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:18px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/18px Inter,sans-serif;text-align:center">W</span><span style="font-size:13px">pl.wikipedia.org</span><span class="fine">Dziś, 20:15</span><span style="font:600 10.5px Inter,sans-serif;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.75);color:#4B4870">PL</span></div>
+<span class="disp" style="font-weight:800;font-size:19px;letter-spacing:-.02em">Palimpsest</span>
+<span class="fine">W kontekście: „…rękopis, z którego zeskrobano pierwotny tekst, by zapisać na nim nowy…”</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 20px"><span style="flex:1;height:1.5px;border-radius:2px;background:rgba(255,107,107,.55)"></span><span style="font-size:12px;font-weight:600;color:#C2384A">Od ostatniej wizyty</span><span style="flex:1;height:1.5px;border-radius:2px;background:rgba(255,107,107,.55)"></span></div>
+<div style="padding:10px 20px 12px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(30,27,58,.08)">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:18px;height:18px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/18px Inter,sans-serif;text-align:center">W</span><span style="font-size:13px">en.wikipedia.org</span><span class="fine">5 grudnia, 22:48</span><span style="font:600 10.5px Inter,sans-serif;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.75);color:#4B4870">EN</span></div>
+<p style="margin:0;font-size:15px;line-height:1.5">Lake Natron is so alkaline that its water can reach a pH of 10.5.</p>
+</div>
+</div>
+</div>
+
+<div style="display:flex;gap:40px;height:300px">
+<div style="display:flex;gap:24px;width:560px;flex:none">
+
+<div class="frost" style="width:300px;flex:none;border-radius:18px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="disp" style="font-weight:800;font-size:17px;letter-spacing:-.02em">Strony</span><span class="fine">wg aktywności</span></div>
+<span class="fine" style="margin-top:2px">wikipedia.org</span>
+<div style="display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:2px solid rgba(11,122,110,.35)">
+<div style="display:flex;align-items:center;gap:10px;height:44px"><span style="width:20px;height:20px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/20px Inter,sans-serif;text-align:center;flex:none">W</span><span style="display:flex;flex-direction:column;flex:1"><span style="font-size:14px">pl.wikipedia.org</span><span class="fine">48 wycinków</span></span><span style="font:700 12px/1 Manrope,sans-serif;padding:5px 8px;border-radius:999px;background:#FF6B6B;color:#1E1B3A;font-variant-numeric:tabular-nums">+3</span></div>
+<div style="display:flex;align-items:center;gap:10px;height:44px"><span style="width:20px;height:20px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/20px Inter,sans-serif;text-align:center;flex:none">W</span><span style="display:flex;flex-direction:column;flex:1"><span style="font-size:14px">en.wikipedia.org</span><span class="fine">12 wycinków</span></span></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;height:44px"><span style="width:20px;height:20px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/20px Inter,sans-serif;text-align:center;flex:none">G</span><span style="display:flex;flex-direction:column;flex:1"><span style="font-size:14px">gemini.google.com</span><span class="fine">31 wycinków</span></span><span style="font:700 12px/1 Manrope,sans-serif;padding:5px 8px;border-radius:999px;background:#FF6B6B;color:#1E1B3A;font-variant-numeric:tabular-nums">+1</span></div>
+<div style="display:flex;align-items:center;gap:10px;height:44px"><span style="width:20px;height:20px;border-radius:50%;background:#FFFFFF;color:#0B7A6E;font:600 10px/20px Inter,sans-serif;text-align:center;flex:none">M</span><span style="display:flex;flex-direction:column;flex:1"><span style="font-size:14px">developer.mozilla.org</span><span class="fine">9 wycinków</span></span></div>
+</div>
+
+<div class="frost" style="width:236px;flex:none;border-radius:18px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px">
+<span class="disp" style="font-weight:800;font-size:17px;letter-spacing:-.02em;margin-bottom:6px">Wskaźnik stanu</span>
+<sc-for list="{{states}}" as="item" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:14px;height:44px"><span class="disp" style="font-weight:800;font-size:28px;letter-spacing:-.035em;line-height:1;width:80px">Yo<span style="display:inline-grid;vertical-align:baseline"><span style="grid-area:1/1;align-self:baseline">ı</span><span style="grid-area:1/1;align-self:baseline;justify-self:center;display:block;width:0;height:0;position:relative"><span class="lamp" style="position:absolute;left:0;bottom:calc(1ex + .07em);width:.28em;height:.28em;transform:translateX(-50%)">
+<sc-if value="{{item.ok}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#12B886"></circle></svg></sc-if>
+<sc-if value="{{item.paused}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#8E8BA8" stroke-width="4"></circle></svg></sc-if>
+<sc-if value="{{item.warn}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 20.5H1.5Z" fill="#F59F00" stroke="#F59F00" stroke-width="2" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{item.error}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15" stroke="#E03131" stroke-width="5" stroke-linecap="round"></path></svg></sc-if>
+<sc-if value="{{item.info}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" fill="#4C6EF5"></path></svg></sc-if>
+</span></span></span>nk</span><span style="font-size:13.5px;color:#3B3760">{{item.label}}</span></div>
+</sc-for>
+</div>
+</div>
+
+<div style="width:664px;flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+<div style="background:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px -22px rgba(30,27,58,.5);display:flex;flex-direction:column;color:#1B1B1B">
+<div style="height:30px;flex:none;background:#EEF0F4;display:flex;align-items:center;padding:0 12px;font:12px/1 Inter,sans-serif;color:#555B66">pl.wikipedia.org/wiki/Jezioro_Retba</div>
+<div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1">
+<span style="font:600 21px/1.2 Georgia,'Times New Roman',serif">Jezioro Retba</span>
+<p style="margin:0;font:14px/1.6 Georgia,'Times New Roman',serif">Retba, nazywane też Lac Rose, leży niedaleko Dakaru. W porze suchej <span style="text-decoration-line:underline;text-decoration-thickness:.62em;text-underline-offset:-.42em;text-decoration-skip-ink:none;text-decoration-color:rgba(255,107,107,.38)">zasolenie dochodzi do 40%</span>, a kolor wody zmienia się od różu po czerwień.</p>
+<div style="margin-top:auto;align-self:center;display:flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:#FFFFFF;border:1px solid rgba(30,27,58,.1);box-shadow:0 12px 26px -14px rgba(30,27,58,.45)"><span style="padding:0 10px;font:500 13px Inter,sans-serif;color:#1E1B3A">Zgarnięto</span><button style="height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(11,122,110,.12);color:#0B7A6E;font-weight:600;font-size:13px">Cofnij</button><button style="height:32px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#4B4870;font-weight:500;font-size:13px">Dodaj notatkę</button></div>
+</div>
+</div>
+<div style="background:#1E1F24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;color:#E3E3E8">
+<div style="height:30px;flex:none;background:#2A2B31;display:flex;align-items:center;padding:0 12px;font:12px/1 Inter,sans-serif;color:#A0A3AD">gemini.google.com/app/rozmowa</div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:1">
+<div style="align-self:flex-end;max-width:80%;padding:8px 12px;border-radius:14px;background:#33343B;font:14px/1.5 Inter,sans-serif">Czemu to jezioro jest różowe?</div>
+<div style="position:relative;font:14px/1.6 Inter,sans-serif;margin-top:34px">Różowy kolor jeziora Retba to zasługa mikroalgi <span style="position:relative;text-decoration-line:underline;text-decoration-thickness:.62em;text-underline-offset:-.42em;text-decoration-skip-ink:none;text-decoration-color:rgba(255,107,107,.5)">Dunaliella salina<span style="position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;padding:6px 10px;border-radius:10px;background:#FFFFFF;font:500 12px/1.3 Inter,sans-serif;color:#1E1B3A;text-decoration:none">Zgarnięte dziś, 21:47 · <span style="color:#0B7A6E">Otwórz w magazynie</span></span></span>, która w silnie zasolonej wodzie wytwarza czerwone barwniki.</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"status":{"editor":"enum","options":["ok","paused","warn","error","info"],"default":"ok","section":"Okienko"},"$preview":{"width":1360,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.props.status ?? 'ok';
+const labels = { ok: 'Stan: działa', paused: 'Stan: wstrzymany', warn: 'Stan: ostrzeżenie', error: 'Stan: nie działa', info: 'Stan: informacja' };
+return {
+statusLabel: labels[s] || labels.ok,
+oOk: s === 'ok' ? 1 : 0, oPaused: s === 'paused' ? 1 : 0, oWarn: s === 'warn' ? 1 : 0, oError: s === 'error' ? 1 : 0, oInfo: s === 'info' ? 1 : 0,
+states: [
+{ label: 'Działa', ok: true },
+{ label: 'Wstrzymany', paused: true },
+{ label: 'Ostrzeżenie', warn: true },
+{ label: 'Nie działa', error: true },
+{ label: 'Informacja', info: true }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Końce linii: w repo zawsze LF, bez względu na ustawienia gita na komputerze (GT-07, WAR-010).
+* text=auto eol=lf
+
+# Pliki wzorcowe porównywane bajt w bajt: git niczego w nich nie zmienia, także na Windowsie z core.autocrlf (WAR-034).
+tests/fixtures/** -text
+
+# Pliki binarne: bez zamiany końców linii i bez diffu tekstowego.
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.wasm binary
+*.bin binary
+*.xpi binary
+*.zip binary
+*.pdf binary
+
+# Pliki generowane: GitHub zwija je w podglądzie zmian, a pasek języków ich nie liczy.
+package-lock.json linguist-generated=true
+Cargo.lock linguist-generated=true
+
+# Wzorce wyglądu i brzmienia to dokumentacja, a nie kod dodatku: bez nich pasek języków na GitHubie pokazałby HTML.
+docs/wzorce/** linguist-documentation=true
+.github/media/zrodla/** linguist-documentation=true

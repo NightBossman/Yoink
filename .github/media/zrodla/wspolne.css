@@ -1,0 +1,86 @@
+/* Wspólne style źródeł grafik pod GitHuba (WG-14). Kolory i kroje z ../../../src/styles/tokens.css, wczytywanego przed tym plikiem. */
+/* Fontów nie ma w tym folderze: dokleja je `npm run media` z pakietów Fontsource. Otwarty wprost plik pokaże krój zastępczy (WAR-008). */
+
+html,
+body {
+  margin: 0;
+  color-scheme: light;
+}
+
+/* Płótno o stałym rozmiarze: skrypt robi zrzut dokładnie tego elementu. */
+.plotno {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  /* Scenografia Matówki: szare tło z czterema kolorowymi plamami, jak we wzorcu docs/wzorce/matowka.dc.html. */
+  background:
+    radial-gradient(42% 120% at 12% 20%, var(--color-bg-blob-1), transparent 70%),
+    radial-gradient(44% 130% at 62% 30%, var(--color-bg-blob-2), transparent 70%),
+    radial-gradient(42% 125% at 92% 88%, var(--color-bg-blob-3), transparent 70%),
+    radial-gradient(38% 112% at 30% 92%, var(--color-bg-blob-4), transparent 70%),
+    var(--color-bg);
+}
+
+/* Matowe szkło: biel z rozmyciem tła, cienka jasna krawędź i miękki cień. */
+.szklo {
+  background: var(--color-surface-glass);
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Nazwa Yoink z kropką nad „i” jako lampką wskaźnika (WG-09). Litera to „ı” bez kropki, a lampka jest zakotwiczona */
+/* do linii bazowej i wysokości małych liter (`ex`), więc zmiana kroju ani rozmiaru nie przesuwa jej z miejsca kropki. */
+.znak {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.znak .i {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+
+.znak .i > * {
+  grid-area: 1 / 1;
+  align-self: baseline;
+}
+
+.znak .kotwica {
+  justify-self: center;
+  display: block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.znak .lampka {
+  position: absolute;
+  left: 0;
+  bottom: calc(1ex + 0.07em);
+  width: 0.28em;
+  height: 0.28em;
+  transform: translateX(-50%);
+}
+
+.znak .lampka svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.haslo {
+  font-family: var(--font-body);
+  font-weight: 500;
+  color: var(--color-text-2);
+  letter-spacing: -0.005em;
+}

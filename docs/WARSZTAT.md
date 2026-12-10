@@ -1,0 +1,268 @@
+# WARSZTAT
+
+Pułapki procesu produkcji: narzędzia, środowisko, piaskownica agenta, git, GitHub, CI, podpis Mozilli, testy jako narzędzie. Wszystko, co nie zależy od tego, co robi dodatek, i powtarza się niezależnie od projektu i od modelu, który pracuje. Pułapki kodu dodatku są w `HACZYKI.md`. Ten plik piszą agenci dla agentów: ma się szybko przeszukiwać, nie musi być ładny.
+
+**Kiedy czytasz:** zanim postawisz diagnozę dziwnego zachowania narzędzia, polecenia albo usługi. Przeszukujesz plik po nazwie narzędzia i po charakterystycznym fragmencie komunikatu (`Select-String`, `rg`); całości nie czytasz.
+
+**Kiedy piszesz:** od razu, gdy pułapkę rozpoznasz, a nie na koniec etapu: w trakcie pamiętasz szczegóły, które godzinę później się zacierają. Także wtedy, gdy problemu nie rozwiązałeś: wpis „otwarte” z tym, co już sprawdziłeś, oszczędza następnej sesji tej samej drogi. Kto rozwiąże pułapkę otwartą, aktualizuje jej wpis. Pomocnicy zgłaszają swoje odkrycia w `DO-KIEROWNIKA.md` pod nagłówkiem „Do warsztatu”, a kierownik przenosi je tutaj (PM-06).
+
+**Format.** Nowy wpis na końcu, z kolejnym numerem `WAR-NNN`; pola, których nie ma czym wypełnić, pomijasz:
+
+```
+## WAR-NNN [narzędzie albo obszar] Objaw w kilku słowach
+- **Komunikat:** dosłowny, charakterystyczny fragment błędu, po którym da się wyszukać wpis.
+- **Mylący trop:** co komunikat sugeruje, a co nie jest prawdą.
+- **Przyczyna:** prawdziwa przyczyna, jeśli jest znana.
+- **Rozwiązanie:** co zadziałało, z poleceniem. Albo **Obejście:**, gdy przyczyna zostaje.
+- **Nie działa:** próby, które zawiodły, żeby nikt ich nie powtarzał.
+- **Stan:** rozwiązane | obejście | otwarte · **Dotyczy:** wszystkich agentów | Claude Code | Codex | Gemini CLI · **Ogólne:** tak | nie · **Odkryto:** PXX-KYY-EZZ albo data, kto
+```
+
+„Ogólne: tak” znaczy, że pułapka nie zależy od tego projektu (PowerShell, `gh`, GitHub Actions, piaskownica, dodatki do Firefoksa). Takie wpisy przydają się w każdym następnym projekcie właściciela. Numery się nie zmieniają; zdublowany wpis zamienia się w odsyłacz do drugiego. Porządki scalają duplikaty i aktualizują stany (PO-02).
+
+Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprzednich projektów właściciela; od WAR-022 to pułapki dodatków do Firefoksa i podpisu Mozilli, ogólne dla każdego jego dodatku. Wszystkie dotyczą wszystkich agentów i są rozwiązane, chyba że wpis mówi inaczej. Wpisy z „Odkryto: planowanie Yoinka” pochodzą z dokumentacji narzędzi i ze zgłoszeń błędów, a nie z własnej porażki, więc pierwszy etap, który ich dotknie, potwierdza je albo poprawia. Kolejne dopisujesz Ty.
+
+---
+
+## WAR-001 [środowisko] Polskie znaki zamieniają się w krzaki
+- **Objaw:** „ą” w pliku wygląda jak „Ä…”, JSON nie parsuje się na pierwszym znaku, plik ma dwa razy większy rozmiar niż powinien.
+- **Przyczyna:** zapis przez PowerShell 5.1 (`>`, `Out-File`, `Set-Content`, here-string) w UTF-16, Windows-1250 albo UTF-8 z BOM.
+- **Rozwiązanie:** pliki zapisujesz narzędziem edycji albo skryptem Node, nigdy przez powłokę. Zasada: SR-05. Strażnik: ST-17.
+
+
+## WAR-002 [środowisko] Polecenie z bash nie działa w PowerShellu
+- **Objaw:** błąd składni przy `&&`, dziwne działanie `rm -rf` albo `curl`.
+- **Przyczyna:** Windows PowerShell 5.1 nie zna `&&` i `||`; `rm` i `curl` to aliasy innych poleceń.
+- **Rozwiązanie:** łączenie przez `;` albo `$?`. Zasada: SR-04.
+
+
+## WAR-003 [środowisko] W katalogu głównym dysku pojawił się folder `c`
+- **Objaw:** folder `C:\c\...` z kopią części ścieżki.
+- **Przyczyna:** ścieżka w stylu uniksowym (`/c/Users/...`) przekazana programowi Windowsa.
+- **Rozwiązanie:** tylko ścieżki windowsowe albo względne wobec repo. Zasada: SR-06.
+
+
+## WAR-004 [środowisko] Na porcie 5173 widać nie ten projekt, co trzeba
+- **Objaw:** właściciel otwiera swój serwer i widzi eksperymenty agenta albo testy trafiają w stan właściciela.
+- **Przyczyna:** Vite bez `--strictPort` po cichu przechodzi na następny wolny port; Playwright ponownie używa działającego serwera.
+- **Rozwiązanie:** 5173 tylko dla właściciela; Ty zaczynasz od 5174 i bierzesz kolejne w górę, zawsze jawnie i z `--strictPort`, a Playwright wskazuje Twój port. Zasada: SR-07.
+
+
+## WAR-005 [wydajność] Pomiar malowania w testach nie zgadza się z dodatkiem
+- **Objaw:** czas klatki w teście bez okna wygląda fatalnie albo podejrzanie dobrze.
+- **Przyczyna:** Firefox bez okna maluje programowo, bez karty graficznej; to samo dotyczy runnerów CI.
+- **Rozwiązanie:** w bramce etapu mierzysz tylko skrypt, style i układ; malowanie i pełny czas klatki w przeglądarce z oknem, przy zamknięciu kategorii. Zasady: WD-09, CI-09.
+
+
+## WAR-006 [testy] Playwright nie wczytuje dodatku do Firefoksa
+- **Objaw:** test z dodatkiem w Playwrighcie z Firefoksem nie widzi menu, tła ani skryptów dodatku; opcje wczytywania rozszerzeń z poradników nic nie robią albo zgłaszają błąd.
+- **Mylący trop:** „trzeba dobrać opcje uruchomienia”: poradniki z wczytywaniem rozszerzeń dotyczą Chromium.
+- **Przyczyna:** Playwright wczytuje rozszerzenia wyłącznie w Chromium. Jego Firefox to w dodatku osobna, łatana kompilacja, a nie Firefox Beta: ma własny numer wersji i bywa w tyle.
+- **Rozwiązanie:** dwa poziomy z TE-10: strony dodatku jako zwykłe strony w Playwrighcie, całość z dodatkiem w prawdziwym Firefoksie narzędziem wybranym w P01-K01. To, czego Firefox Playwrighta może jeszcze nie mieć, sprawdzasz na drugim poziomie; jego wersję podaje `browser.version()`.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+
+## WAR-007 [Svelte] Po `git stash` style przestały działać
+- **Objaw:** po odłożeniu zmian przy działającym serwerze Vite brakuje stylów komponentów.
+- **Przyczyna:** Vite gubi wirtualne moduły CSS Svelte, gdy pliki zmieniają się pod działającym serwerem.
+- **Rozwiązanie:** porównanie z kodem sprzed zmian tylko na świeżo uruchomionym serwerze.
+
+
+## WAR-008 [GitHub] Napis w banerze innym krojem niż w dodatku
+- **Objaw:** baner albo grafika SVG w README pokazuje tekst zwykłym, systemowym krojem.
+- **Przyczyna:** GitHub wyświetla SVG jako obraz, w którym nie ładują się zewnętrzne fonty.
+- **Rozwiązanie:** do README trafiają grafiki wyrenderowane z fontami dodatku (PNG albo WebP), a SVG zostaje jako źródło. Zasada: WG-14.
+
+
+## WAR-009 [przeglądarki] Pod adresem localhost widać inny projekt albo starą wersję
+- **Objaw:** serwer deweloperski działa, a przeglądarka pokazuje inny projekt albo wersję sprzed zmian, nawet po odświeżeniu.
+- **Przyczyna:** service worker jest przypisany do adresu, a nie do projektu. Ten zarejestrowany kiedyś przez inny projekt właściciela z trybem offline (jego gry go mają) na tym samym porcie przechwytuje każdy projekt uruchomiony pod tym adresem, a porty powtarzają się we wszystkich projektach: 5173 u właściciela, 5174 i kolejne u agentów. Yoink nie ma service workera, ale porty dzieli z resztą.
+- **Rozwiązanie:** wyrejestrowanie service workera w przeglądarce (Firefox: `about:serviceworkers`). Przeglądarka testowa zawsze w świeżym kontekście. Przeglądarki właściciela nie dotykasz: jeśli ten objaw trafi jego, dostaje instrukcję według PA-04.
+
+
+## WAR-010 [git] Pliki w repo mają końce linii CRLF mimo `.gitattributes`
+- **Objaw:** `git ls-files --eol` pokazuje `i/crlf` dla plików z pierwszego commita.
+- **Przyczyna:** `.gitattributes` działa na pliki dodawane po nim; pliki dodane wcześniej zostały zapisane w repo tak, jak były.
+- **Rozwiązanie:** w nowym repo najpierw `.gitattributes` i `.editorconfig`, dopiero potem pierwsze `git add`. Odkryto w Grimdark: M42.
+
+
+## WAR-011 [lint] Zakaz `Math.random` w ESLincie nie działa
+- **Objaw:** reguła zakazująca `Math.random` przepuszcza jego wywołania.
+- **Przyczyna:** `no-restricted-globals` zakazuje zmiennych globalnych, a `random` to właściwość obiektu `Math`.
+- **Rozwiązanie:** `no-restricted-properties` z obiektem `Math` i właściwością `random`. Każdy zakaz ma fragment negatywny w `tests/lint-fixtures/` (TE-13), więc taki błąd wychodzi od razu. Ta sama pułapka czyha na każdy zakaz właściwości, np. `indexedDB` poza warstwą danych (HAK-047) czy `fetch` poza wczytywaniem słownika.
+
+
+## WAR-012 [narzędzia] Sprawdzenie typów przechodzi, a komponenty mają błędy
+- **Objaw:** `tsc` nie zgłasza błędów, a w plikach `.svelte` są błędy typów.
+- **Przyczyna:** `tsc` nie rozumie plików `.svelte`.
+- **Rozwiązanie:** sprawdzeniem typów w projekcie jest `svelte-check`, nie samo `tsc`.
+
+
+## WAR-013 [git] Hak przed commitem nie działa na Linuksie albo w WSL
+- **Objaw:** w Windowsie strażnik uruchamia się przy commicie, a w WSL, na Linuksie albo w świeżym klonie commit przechodzi bez niego.
+- **Przyczyna:** plik haka nie ma w repo bitu wykonywalności. Git for Windows uznaje hak za wykonywalny po samym shebangu, inne systemy nie.
+- **Rozwiązanie:** `git update-index --chmod=+x .githooks/pre-commit` i commit; bit zostaje wtedy zapisany w repo i trafia do każdego klonu.
+
+
+## WAR-014 [środowisko] Komputer przestaje odpowiadać, gdy agent pracuje
+- **Objaw:** w trakcie testów, buildu albo kompilacji obciążenie procesora skacze do 80–100%, a właściciel nie może nic robić.
+- **Przyczyna:** narzędzia domyślnie biorą wszystkie rdzenie (Vitest, Playwright, Cargo), a priorytet powłoki ustawiony raz na starcie sesji nie przenosi się na kolejne polecenia.
+- **Rozwiązanie:** każde ciężkie polecenie przez ogranicznik obciążenia, który nadaje priorytet i limit rdzeni całemu drzewu procesów. Zasada: SR-13. Kompilacja słownika odmian (P01-K07) to też ciężkie polecenie.
+
+
+## WAR-015 [testy] Po zakończeniu pracy coś dalej mieli procesor
+- **Objaw:** etap skończony, a w tle wciąż pracują procesy Node albo przeglądarki testowe.
+- **Przyczyna:** `vitest` bez `run` w terminalu startuje tryb obserwacji i czeka na zmiany plików; podobnie każde narzędzie z `--watch`, zapomniane serwery deweloperskie i `web-ext run`, który trzyma Firefoksa i czeka na zmiany.
+- **Rozwiązanie:** zawsze jednorazowe przebiegi (`vitest run`), zamykanie własnych procesów na koniec etapu. Zasady: SR-07, SR-13.
+
+## WAR-016 [gh] „Niezalogowany” albo „token nieważny”, choć token jest w porządku
+- **Komunikat:** np. `You are not logged into any GitHub hosts`, `The token in keyring is invalid`, `HTTP 401`, `error connecting to api.github.com`.
+- **Mylący trop:** wygasły albo cofnięty token, czyli sprawa dla właściciela. Zdarza się to Claude, GPT i Gemini, więc to nie cecha modelu, tylko mechanika pracy w piaskownicy.
+- **Przyczyna:** zwykle środowisko, nie token: piaskownica agenta blokuje sieć, przepuszcza ją przez pośrednika albo nie daje dostępu do systemowego magazynu haseł, w którym `gh` trzyma token. `gh` zgłasza nieudane sprawdzenie jako problem z logowaniem.
+- **Rozwiązanie:** zanim cokolwiek ogłosisz, rozróżniasz trzy przypadki:
+  1. sieć: `node -e "fetch('https://api.github.com/zen').then(r => console.log(r.status)).catch(e => console.log('brak sieci:', e.cause?.code ?? e.message))"`; brak sieci albo kod 403 lub 407 od pośrednika znaczy piaskownicę,
+  2. magazyn haseł: `gh auth token` nie wypisuje tokenu, a sieć działa: też piaskownica,
+  3. sieć działa, token jest odczytywany, a `gh api user` zwraca 401: dopiero wtedy token jest naprawdę zły i trafia do „Spraw właściciela” z instrukcją logowania (SR-11, PA-04).
+  W przypadkach 1 i 2 uruchamiasz polecenie poza piaskownicą albo z dostępem do sieci, tak jak przewiduje Twoje środowisko.
+- **Nie działa:** ponawianie tego samego polecenia w piaskownicy. **Nigdy** `gh auth logout`: wylogowuje właściciela naprawdę.
+- **Stan:** obejście.
+
+## WAR-017 [CI] Minuty z puli topnieją szybciej, niż wynika z czasu przebiegów
+- **Objaw:** przebieg trwa trzy minuty, a z puli konta schodzi pięć albo więcej.
+- **Przyczyna:** GitHub zaokrągla każde zadanie osobno w górę do pełnej minuty, a każde zadanie od nowa pobiera repo i instaluje zależności. Runnery Windows zużywają pulę mniej więcej dwa razy szybciej, macOS mniej więcej dziesięć razy.
+- **Rozwiązanie:** jedno zadanie zamiast kilku (CI-03), Windows tylko tam, gdzie konieczny (CI-08), pomiar przez `npm run ci:minutes` (CI-12). Repo Yoinka jest publiczne, więc zwykłe runnery puli nie zużywają (CI-12); wpis znów ma znaczenie przy repo prywatnym.
+
+## WAR-018 [CI] Cache nie przyspiesza albo wypycha inne wpisy
+- **Komunikat:** `Cache not found for input keys` w każdym przebiegu; w `gh cache list` dziesiątki niemal identycznych wpisów.
+- **Przyczyna:** klucz zawiera skrót commita, numer przebiegu albo datę, więc każdy przebieg zapisuje nowy wpis i żaden nie trafia. Repo ma 10 GB na cache, a GitHub utrzymuje limit, usuwając najstarsze wpisy, także te użyteczne.
+- **Rozwiązanie:** klucze wyłącznie z plików zależności i wersji narzędzi (CI-04); zbędne wpisy usuwasz przez `gh cache delete <klucz>`. Źródło słownika PoliMorf w cache ma klucz z jego sumy kontrolnej zapisanej w repo.
+
+## WAR-019 [CI] Zadania nie startują, przebieg kończy się od razu
+- **Komunikat:** `The job was not started because…` z wzmianką o płatnościach albo limicie wydatków (spending limit).
+- **Przyczyna:** wyczerpana miesięczna pula minut konta, wspólna dla wszystkich prywatnych repozytoriów właściciela. Repo publiczne trafia to tylko przy płatnych runnerach albo po zmianie widoczności.
+- **Rozwiązanie:** CI-14: to, co robi CI, uruchamiasz lokalnie i pracujesz dalej. Ustawień płatności nie ruszasz.
+
+## WAR-020 [obciążenie] Agent skarży się na obciążenie, które sam wywołał
+- **Objaw:** w trakcie pracy agent stwierdza, że komputer jest mocno obciążony, przechodzi w tryb oszczędny albo zgłasza właścicielowi, że coś zajmuje procesor.
+- **Mylący trop:** „właściciel czegoś używa” albo „komputer jest za słaby”.
+- **Przyczyna:** obciążenie pochodzi od agenta: kilka ciężkich poleceń naraz (testy obok buildu, polecenie w tle, równolegli podwykonawcy) albo procesy osierocone po wcześniejszych sesjach.
+- **Rozwiązanie:** jedno ciężkie polecenie naraz, czego pilnuje kolejka ogranicznika (SR-13); przy sprawdzaniu obciążenia najpierw rozpoznanie własnych procesów po linii poleceń wskazującej na folder projektu i zamknięcie osieroconych (SR-01, SR-07).
+
+## WAR-021 [git] Push odrzucony z powodu prywatnego adresu e-mail
+- **Komunikat:** `GH007: Your push would publish a private email address`.
+- **Mylący trop:** brak uprawnień do repo, zły token albo ochrona gałęzi.
+- **Przyczyna:** ostatni commit ma jako autora prawdziwy adres właściciela, a konto ma włączoną blokadę pushy, które go ujawniają. Zdarza się w repo, w którym tożsamość gita ustawiono przed przejściem na adres zastępczy, albo gdy brakuje konfiguracji w repo i git bierze globalną.
+- **Rozwiązanie:** `git config user.email "277102675+NightBossman@users.noreply.github.com"` (GT-01), potem `git commit --amend --reset-author --no-edit` dla ostatniego commita i ponowny push. GitHub sprawdza tylko ostatni commit, więc wcześniejsze z tej samej serii przejdą, ale jeśli są jeszcze niewypchnięte, zmieniasz autora i w nich (`git rebase` z `--exec "git commit --amend --reset-author --no-edit"` od ostatniego wypchniętego commita), żeby adres nie wyciekł.
+- **Nie działa:** zmiana tokenu, ponowne logowanie, wyłączanie blokady w ustawieniach konta (to decyzja właściciela i osłabienie zabezpieczenia).
+
+## WAR-022 [web-ext] `web-ext lint` zgłasza błąd przy `update_url`
+- **Komunikat:** `MANIFEST_UPDATE_URL`, `update_url not allowed in manifest.json`.
+- **Mylący trop:** dodatek MV3 nie może mieć własnego adresu aktualizacji, więc trzeba go usunąć.
+- **Przyczyna:** walidator domyślnie zakłada dodatek publikowany w katalogu Mozilli, gdzie aktualizacje idą przez katalog. Dodatek dystrybuowany samodzielnie, jak Yoink (D-0011), `update_url` mieć musi.
+- **Rozwiązanie:** `web-ext lint --self-hosted` w skrypcie i w CI; przełącznik wyłącza tylko komunikaty dotyczące katalogu Mozilli. `update_url` zostaje (RZ-01, ST-28).
+- **Nie działa:** usunięcie `update_url`, żeby lint przeszedł: podpisany plik bez adresu nigdy się nie zaktualizuje.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka, do potwierdzenia w P01-K01
+
+## WAR-023 [AMO] Podpis odrzucony: wersja już istnieje
+- **Komunikat:** `Version already exists. Latest version is: …` (status 409).
+- **Mylący trop:** wystarczy podpisać jeszcze raz albo usunąć wersję w panelu Mozilli.
+- **Przyczyna:** każdy numer wersji da się wysłać do Mozilli tylko raz, także gdy poprzednia próba się nie udała albo wersję usunięto. Numer zużywa też podpis próbny (D-0031).
+- **Rozwiązanie:** nowy numer wersji (GT-09), w wydaniu poprawkowym PATCH o jeden w górę. Workflow wydania przed wysłaniem sprawdza, że tag i numer w `package.json` są zgodne, a numer jest wyższy niż w ostatnim wydaniu.
+- **Nie działa:** usuwanie wersji w panelu Mozilli (numer zostaje zajęty); ponowne uruchomienie workflow na tym samym tagu.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-024 [AMO] Walidator nie widzi deklaracji zbierania danych
+- **Komunikat:** `The "data_collection_permissions" property is missing` albo ostrzeżenie, że `/browser_specific_settings/gecko/data_collection_permissions` będzie wymagane.
+- **Mylący trop:** klucz jest w manifeście, więc walidator się myli.
+- **Przyczyna:** klucz stoi w złym miejscu (najczęściej na najwyższym poziomie manifestu) albo ma złą postać; jego miejsce to `browser_specific_settings.gecko`. Od 3 listopada 2025 roku Mozilla wymaga go od nowych dodatków.
+- **Rozwiązanie:** `"browser_specific_settings": { "gecko": { "data_collection_permissions": { "required": ["none"] } } }` (RZ-01); dokładnej wartości pilnuje strażnik (ST-28).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-025 [AMO] Plik za duży dla walidatora
+- **Komunikat:** `FILE_TOO_LARGE`, `This file is not binary and is too large to parse. Files larger than 4MB will not be parsed.`
+- **Mylący trop:** trzeba zmniejszyć cały dodatek; tymczasem limit całej paczki jest rzędu 200 MB, a chodzi o pojedynczy plik tekstowy.
+- **Przyczyna:** walidator Mozilli nie analizuje plików tekstowych (JavaScript, JSON) większych niż 4 MB i zgłasza je jako błąd; duże pliki WebAssembly też bywają odrzucane.
+- **Rozwiązanie:** słownik odmian jako dane binarne w częściach po kilka megabajtów (WD-10, D-0016), a `web-ext lint` na paczce z pełnym słownikiem już w etapie, który go buduje (P01-K07). Za duży plik JavaScriptu dzielony na mniejsze.
+- **Nie działa:** dane słownika jako tablica w pliku JavaScriptu; jeden wielki plik JSON.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-026 [AMO] Podpis trwa za długo albo kończy się przekroczeniem czasu
+- **Komunikat:** przekroczenie czasu w `web-ext sign` w trakcie walidacji albo oczekiwania na zatwierdzenie; `WebExtError: The extension could not be signed`.
+- **Mylący trop:** podpis się nie udał, więc wysyłam jeszcze raz; drugie wysłanie tej samej wersji kończy się WAR-023, bo wersja mogła już powstać po stronie Mozilli.
+- **Przyczyna:** automatyczny przegląd Mozilli zwykle trwa minuty, ale bywa dłuższy, a `web-ext sign` ma osobne limity czasu na walidację i na zatwierdzenie (`--timeout`, `--approval-timeout`).
+- **Obejście:** oba limity ustawione jawnie, z wartościami z wpisu w DECYZJACH (CI-08); po przekroczeniu workflow nie publikuje niczego i kończy się jasnym komunikatem. Ponowienie najpierw sprawdza stan wersji przez API Mozilli i pobiera podpisany plik, jeśli już jest, zamiast wysyłać go drugi raz (punkt końcowy wersji sprawdzasz w aktualnej dokumentacji API). `web-ext` zapisuje identyfikator wysłanego pliku w `.amo-upload-uuid` w katalogu roboczym; plik jest w `.gitignore` (GT-06), a w CI znika między przebiegami.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-027 [AMO] Mozilla nie może odtworzyć dodatku ze źródeł
+- **Komunikat:** wiadomość od Mozilli o brakujących źródłach albo o tym, że dodatek zbudowany z nich różni się od wysłanego; nieudane wysłanie źródeł potrafi przerwać cały `web-ext sign`.
+- **Przyczyna:** dodatek jest połączony i przetworzony przez narzędzie budowania, a Mozilla wymaga wtedy źródeł i instrukcji, z których powstaje identyczny wynik. Różnice robią: inna wersja Node, `npm install` zamiast `npm ci`, data budowania wpisana w kod, ścieżki bezwzględne w mapach źródeł, inne źródło słownika.
+- **Rozwiązanie:** archiwum źródeł z tagu (`git archive`) wysyłane przez `web-ext sign --upload-source-code`, z instrukcją po angielsku w środku: wersja Node z `.nvmrc`, `npm ci`, polecenie budowania, adres i suma kontrolna źródła PoliMorf (RZ-10). Build bez dat i bez ścieżek bezwzględnych, mapy źródeł poza paczką. Przed pierwszym podpisem próba: budowanie z archiwum w czystym katalogu i porównanie sum plików z paczką.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-028 [aktualizacje] Zainstalowany dodatek nie widzi nowej wersji
+- **Objaw:** wydanie jest na GitHubie, `updates.json` ma nowy wpis, a Firefox twierdzi, że aktualizacji nie ma.
+- **Mylący trop:** zły format `updates.json` (bywa, ale rzadziej niż reszta).
+- **Przyczyna**, od najczęstszej: Firefox sam sprawdza aktualizacje raz na dobę (`extensions.update.interval`); GitHub Pages podaje pliki z pamięci podręcznej ważnej do 10 minut, więc świeży wpis może jeszcze nie być widoczny; `update_link` nie jest `https`; `update_hash` nie zgadza się z plikiem, bo plik przebudowano po policzeniu sumy; nowy numer nie jest wyższy według zasad porównywania wersji Firefoksa; podpisany plik ma inny identyfikator.
+- **Rozwiązanie:** w profilu próbnym ręczne sprawdzenie aktualizacji w `about:addons` (menu z kołem zębatym) co najmniej 10 minut po publikacji; suma liczona z dokładnie tego pliku, który trafia do wydania, już po podpisie; test zgodności `updates.json` z formatem w CI (RZ-11).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-029 [Firefox] Nie da się zainstalować niepodpisanego dodatku na stałe
+- **Komunikat:** przy instalacji pliku `.xpi` Firefox mówi, że dodatku nie da się zweryfikować albo że jest uszkodzony; w WebDriver BiDi `ERROR_CORRUPT_FILE` przy `webExtension.install`.
+- **Mylący trop:** wystarczy `xpinstall.signatures.required = false` w `about:config`.
+- **Przyczyna:** Firefox Beta i wydanie stabilne wymagają podpisu i ignorują to ustawienie (działa tylko w Nightly, Developer Edition, ESR i kompilacjach nieoznakowanych). Instalacja na stałe dodatku niespakowanego albo niepodpisanego się nie uda; tymczasowa działa do zamknięcia przeglądarki.
+- **Rozwiązanie:** w testach i podglądzie wyłącznie instalacja tymczasowa: `web-ext run` albo `webExtension.install`, które w nowszych wersjach instaluje tymczasowo domyślnie, a na stałe dopiero z parametrem `moz:permanent`. Na stałe instalujesz tylko podpisany plik, w profilu próbnym (D-0031).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-030 [testy] Tło dodatku nie zasypia, a błąd uśpienia się nie powtarza
+- **Komunikat:** w konsoli `Background event page was not terminated on idle because a DevTools toolbox is attached to the extension.`
+- **Mylący trop:** błąd po uśpieniu tła zniknął sam albo ta wersja Firefoksa tła nie usypia.
+- **Przyczyna:** Firefox nie usypia tła, do którego podłączone są narzędzia deweloperskie, a według MDN także tła z otwartym portem wiadomości albo otwartą stroną dodatku. Test z otwartymi DevTools mierzy sytuację, której u właściciela nie ma.
+- **Rozwiązanie:** pomiar przebudzenia i test po uśpieniu bez DevTools, bez otwartych stron dodatku i portów; czas bezczynności skrócony w profilu testowym ustawieniem `extensions.background.idle.timeout` (w milisekundach) (RZ-12). Stan tła pokazuje `about:debugging`, który ma też przycisk jego zakończenia.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-031 [testy] Lokalne strony testowe pod fałszywymi nazwami się nie otwierają albo ładują się wolno
+- **Objaw:** `http://pl.wikipedia.test:5174/…` w przeglądarce testowej daje błąd nieznalezionego serwera albo czeka kilka sekund.
+- **Przyczyna:** nazwa nie jest przypisana do komputera (brak `network.dns.localDomains` w profilu testowym albo literówka na liście) albo Firefox najpierw próbuje HTTPS (tryb HTTPS-First, który nowsze wersje włączają coraz szerzej) i wraca do `http` dopiero po nieudanej próbie.
+- **Rozwiązanie:** w profilu testowym `network.dns.localDomains` z nazwami oddzielonymi przecinkami (kierują na komputer lokalny), wyłączone `dom.security.https_first` i `dom.security.https_only_mode`, port zawsze jawnie w adresie (SR-07). Końcówka `.test` jest zarezerwowana do testów (RFC 2606), więc nigdy nie trafi w prawdziwą stronę, a lista końcówek domen traktuje ją jak każdą nieznaną, więc `pl.wikipedia.test` i `en.wikipedia.test` tworzą rodzinę tak jak prawdziwe.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-032 [testy] Skrót dodatku nie reaguje na klawisze z narzędzia testowego
+- **Objaw:** test wysyła kombinację klawiszy skrótu Yoinka, a zgarnięcie się nie dzieje; ręcznie skrót działa.
+- **Przyczyna (do sprawdzenia w P01-K01):** klawisze z WebDriver trafiają do treści strony, a skróty dodatków obsługuje interfejs przeglądarki, więc mogą do nich nie docierać.
+- **Obejście:** test wywołuje obsługę polecenia (`commands.onCommand`) tą samą ścieżką kodu i z tymi samymi danymi (TE-10); sam skrót sprawdza Instrukcja w podręczniku oddania, krok po kroku na podpisanym pliku (OD-05). Wynik sprawdzenia dopisujesz tutaj.
+- **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-033 [budowanie] Skrypt wstrzyknięty na stronę pada na `import`
+- **Komunikat:** `SyntaxError: import declarations may only appear at top level of a module`.
+- **Mylący trop:** błąd w kodzie skryptu.
+- **Przyczyna:** `scripting.executeScript` z `files` wczytuje skrypt klasyczny, a nie moduł, a narzędzie budowania podzieliło kod na moduły ze wspólnymi kawałkami.
+- **Rozwiązanie:** skrypty wstrzykiwane na strony budowane jako samodzielne pliki bez `import` (format IIFE), z własnym wpisem w konfiguracji budowania i wspólnym kodem wkompilowanym do środka. Test na zbudowanym dodatku (TE-10), bo w trybie deweloperskim błąd potrafi się nie pokazać. Rozmiar tych plików to osobna pozycja przekroju (WD-07, WD-11).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-034 [git] Test pliku wzorcowego pada tylko na Windowsie
+- **Objaw:** porównanie bajt w bajt z `tests/fixtures/` przechodzi w CI na Linuksie, a pada lokalnie na Windowsie albo w świeżym klonie.
+- **Mylący trop:** błąd w eksporcie.
+- **Przyczyna:** Git for Windows z `core.autocrlf=true` (ustawienie z instalatora) zamienia przy pobraniu LF na CRLF w plikach uznanych za tekstowe, także we wzorcach.
+- **Rozwiązanie:** wzorce oznaczone w `.gitattributes` jako nietekstowe (`-text`), więc git ich nie rusza, a reszta repo z `eol=lf`; sprawdzenie przez `git ls-files --eol tests/fixtures` i sumy SHA-256 (P01-K01, FM-07). Zasada ogólna: GT-07, WAR-010.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-035 [PDF] Podręcznik nie drukuje się do PDF
+- **Komunikat:** błąd `page.pdf` mówiący, że generowanie PDF działa tylko w Chromium.
+- **Przyczyna:** `page.pdf()` w Playwrighcie działa tylko w Chromium, w trybie bez okna; z Firefoksem nie zadziała.
+- **Rozwiązanie:** Edge z Windowsa przez kanał `msedge`, bez okna (OD-04, D-0032); przed drukiem czekanie na `document.fonts.ready`, drukowane tła (`printBackground: true`), format A4. Podręcznik buduje się tylko lokalnie na Windowsie, nie w CI.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-036 [web-ext] `web-ext run` uruchamia nie tego Firefoksa albo sięga po profil właściciela
+- **Objaw:** podgląd otwiera się w wydaniu stabilnym zamiast w Becie albo z dodatkami i zakładkami właściciela.
+- **Przyczyna:** bez `--firefox` narzędzie bierze domyślnie zainstalowanego Firefoksa; `--firefox-profile` z nazwą albo ścieżką profilu właściciela używa jego danych, a z `--keep-profile-changes` zapisuje w nim zmiany.
+- **Rozwiązanie:** `--firefox` wskazujący Firefoksa Beta (ścieżka do pliku albo alias, jeśli narzędzie go zna; sprawdź `web-ext run --help`); profil zawsze tymczasowy albo z `.cache/` projektu, nigdy profil właściciela (SR-08). `--keep-profile-changes` wyłącznie z profilem z `.cache/`.
+- **Nie działa:** kopia profilu właściciela „tylko do odczytu”: zawiera jego bazę wycinków, a profilu właściciela nie dotykasz w żadnej postaci (SR-08).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
+
+## WAR-037 [AMO] Podpis odrzucony z błędem uwierzytelnienia
+- **Komunikat:** np. `401`, `Incorrect authentication credentials`, `Signature has expired`.
+- **Mylący trop:** klucze wygasły, więc trzeba wygenerować nowe.
+- **Przyczyna:** najczęściej brak sekretów w środowisku przebiegu (workflow uruchomiony w kontekście bez dostępu do sekretów, np. z PR), literówka w nazwie zmiennej albo zegar maszyny przesunięty o więcej niż minutę, bo token podpisu ma krótką ważność. Dopiero potem klucze naprawdę nieważne.
+- **Rozwiązanie:** nazwy sprawdzasz w `gh secret list` (pokazuje nazwy, nigdy wartości) razem z warunkami uruchomienia workflow (CI-08); zegar runnera jest pewny, lokalny sprawdzasz. Nowe klucze wkłada wyłącznie właściciel, według instrukcji PA-04; wartości nigdy nie trafiają do czatu, plików ani logów (GT-10).
+- **Nie działa:** wypisanie sekretu w logu „na chwilę”, żeby sprawdzić.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka

@@ -1,0 +1,27 @@
+# Formularz propozycji zmiany albo nowej funkcji, po polsku (RP-04).
+name: Propozycja
+description: Pomysł na zmianę albo nową funkcję Yoinka.
+labels: ["propozycja"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Yoink to narzędzie do codziennego czytania, a nie zbiór opcji: najcenniejsze są propozycje z prawdziwej sytuacji, w której czegoś zabrakło.
+  - type: textarea
+    id: sytuacja
+    attributes:
+      label: W jakiej sytuacji tego brakuje
+      description: Co robisz, kiedy czytasz, i w którym momencie Yoink przeszkadza albo nie pomaga.
+    validations:
+      required: true
+  - type: textarea
+    id: propozycja
+    attributes:
+      label: Co proponujesz
+    validations:
+      required: true
+  - type: textarea
+    id: alternatywy
+    attributes:
+      label: Jak sobie radzisz teraz
+      description: Opcjonalnie. Obejścia albo inne narzędzia, których używasz zamiast tego.

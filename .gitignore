@@ -1,0 +1,31 @@
+# Pliki, które nigdy nie trafiają do historii (GT-06). Usunięcie z repo nie usuwa z historii,
+# więc ta lista istnieje od pierwszego commita.
+
+# Zależności, buildy i cache narzędzi (SR-09).
+node_modules/
+dist/
+.cache/
+coverage/
+playwright-report/
+test-results/
+tools/*/target/
+
+# Spakowane dodatki i ślady podpisu: pliki .xpi trafiają do wydań na GitHubie, nie do gita (RP-07).
+web-ext-artifacts/
+.amo-upload-uuid
+.web-extension-id
+*.xpi
+*.zip
+
+# Tylko lokalnie: rozmowy, brudnopisy, zagajniki pomocników (PM-02) i skrzynka właściciela (SK-01).
+_robocze/
+_skrzynka/*
+
+# Logi i sekrety, w tym klucze do podpisu na koncie Mozilli (GT-10).
+*.log
+.env
+.env.*
+
+# Śmieci systemowe Windowsa.
+Thumbs.db
+desktop.ini

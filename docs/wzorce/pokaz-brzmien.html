@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoink – pokaz brzmień</title>
+<meta name="claude:search" content="Strona do odsłuchu czterech krótkich dźwięków interfejsu dodatku Yoink: zgarnięcie, usunięcie, ostrzeżenie i błąd, w trzech charakterach do porównania (szkło, bąbel, drewno). Każdy dźwięk odtwarza się przyciskiem, jest suwak głośności i odtwarzanie całego zestawu po kolei. Jasne, matowe szkło na kolorowym rozmyciu. Pokaz brzmień, próbki earconów, dźwięki UI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: narzędzie do porównania brzmień, spokojne, czytelne
+   IDEA mały odsłuchiwacz próbek w stylu Matówki, jak panel ustawień dźwięku w dodatku
+   PICTURE trzy karty charakterów, każda z czterema dużymi przyciskami dźwięków
+   COLOUR tło z kolorowym rozmyciem, matowe szkło, turkus przewodni, koral akcent, fiolet atramentowy
+   TYPE Manrope na tytuły, Inter na tekst
+   LAYOUT laptop: tytuł z głośnością u góry, trzy karty w rzędzie; telefon: karty jedna pod drugą */
+:root{color-scheme:light dark;--bg:light-dark(#DCE2F4,#101013);--ink:light-dark(#1E1B3A,#ECEAF6);--ink2:light-dark(#3B3760,#CFCBE6);--fine:light-dark(#4B4870,#A6A3C2);--frost:light-dark(rgba(255,255,255,.58),rgba(30,30,30,.62));--edge:light-dark(rgba(255,255,255,.88),rgba(255,255,255,.09));--pri:light-dark(#0B7A6E,#2BB3A3);--prink:light-dark(#FFFFFF,#0A1F1C);--pritx:light-dark(#0B7A6E,#5FD3C4);--acc:light-dark(#FF6B6B,#FF7A7A);--b1:light-dark(#8FE3D2,rgba(43,179,163,.3));--b2:light-dark(#C3B8FA,rgba(140,120,240,.28));--b3:light-dark(#FFC2B8,rgba(255,122,122,.22));--b4:light-dark(#A9C8FF,rgba(90,130,255,.2));--shadow:light-dark(rgba(30,27,58,.35),rgba(0,0,0,.7))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(640px 460px at 10% 12%,var(--b1),transparent 70%),radial-gradient(680px 500px at 60% 22%,var(--b2),transparent 70%),radial-gradient(640px 480px at 94% 90%,var(--b3),transparent 70%),radial-gradient(560px 420px at 26% 96%,var(--b4),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.frost{background:var(--frost);border:1px solid var(--edge);backdrop-filter:blur(22px);box-shadow:0 10px 30px -18px var(--shadow)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pritx);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px) 48px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 32px;margin-bottom:28px}
+.top h1{font-weight:800;font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:8px 0 0;color:var(--ink2);max-width:60ch}
+.vol{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:16px}
+.vol label{font-weight:600;font-size:15px}
+.vol output{font-variant-numeric:tabular-nums;color:var(--fine);font-size:14px;width:3.2em;text-align:right}
+input[type=range]{appearance:none;width:180px;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--pri),var(--pri)) 0/var(--p,50%) 100% no-repeat,color-mix(in srgb,var(--ink) 14%,transparent)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--pri)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:2px solid var(--pri);box-shadow:0 2px 6px -2px var(--shadow)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--pri)}
+</style>
+<div class="wrap">
+<header class="top">
+<div>
+<h1>Pokaz brzmień</h1>
+<p>Cztery dźwięki Yoinka w trzech charakterach. W każdym zestawie zgarnięcie wznosi się, a usunięcie opada jak jego odbicie. Ostrzeżenie to miękkie podwójne pyk, a błąd to niski, głuchy stuk.</p>
+</div>
+<div class="vol frost"><label for="vol">Głośność</label><input id="vol" type="range" min="0" max="100" value="50"><output id="volOut" for="vol">50%</output></div>
+</header>
+
+<style>
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px}
+.set{border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.set h2{font-weight:800;font-size:26px}
+.set p{margin:0;color:var(--ink2);font-size:15px;min-height:4.6em}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pad{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:14px 16px;border-radius:16px;border:1px solid var(--edge);background:color-mix(in srgb,var(--frost) 70%,transparent);text-align:left;transition:transform .14s cubic-bezier(.4,0,1,1)}
+.pad:hover{background:var(--frost)}
+.pad:active{transform:scale(.97)}
+.pad b{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.pad span{font-size:13px;color:var(--fine)}
+.pad svg{flex:none}
+.pad::after{content:"";position:absolute;inset:-1px;border-radius:16px;border:2px solid var(--pritx);opacity:0;transform:scale(.96)}
+.pad.on::after{animation:ring .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes ring{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.04)}}
+.all{height:46px;border:0;border-radius:12px;background:var(--pri);color:var(--prink);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px -10px var(--pri)}
+.note{margin:28px 0 0;color:var(--fine);font-size:14px;max-width:80ch}
+.err{display:none;margin:16px 0 0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--acc) 18%,transparent);font-size:14px}
+</style>
+<main class="sets" id="sets"></main>
+<p class="err" id="err" role="alert">Przeglądarka nie pozwoliła odtworzyć dźwięku. Kliknij przycisk jeszcze raz; jeśli to nie pomoże, sprawdź, czy karta nie jest wyciszona.</p>
+<p class="note">Dźwięki powstają na żywo w przeglądarce, żeby dało się porównać sam charakter. W dodatku mogą to być nagrania z biblioteki na wolnej licencji (CC0) w wybranym charakterze. Wszystkie trwają około 0,2 s i przechodzą przez filtr górnoprzepustowy oraz łagodne wejście i wyjście, bez trzasków.</p>
+</div>
+
+<script>
+{
+const SETS = [
+  { id: 'szklo', name: 'Szkło', desc: 'Jasne, krystaliczne brzęknięcia z delikatnym pogłosem harmonicznych. Pasuje do matowego szkła Matówki, ale jest najbardziej słyszalne.' },
+  { id: 'babel', name: 'Bąbel', desc: 'Miękkie, okrągłe pyknięcia jak pękający bąbelek: szybki ślizg wysokości dźwięku. Najbardziej zabawne i najlżejsze.' },
+  { id: 'drewno', name: 'Drewno', desc: 'Krótkie stuknięcia jak w marimbę: ciepłe, spokojne, z naturalnym wygaszeniem. Najbardziej dyskretne przy muzyce.' }
+];
+const PADS = [
+  { k: 'up', label: 'Zgarnięcie', hint: 'w górę', icon: '<path d="M12 19V5M5 12l7-7 7 7"/>' },
+  { k: 'down', label: 'Usunięcie', hint: 'w dół, lustrzane', icon: '<path d="M12 5v14M5 12l7 7 7-7"/>' },
+  { k: 'warn', label: 'Ostrzeżenie', hint: 'pyk-pyk', icon: '<path d="M12 3 22 20H2Z"/><path d="M12 10v4M12 17h.01"/>' },
+  { k: 'err', label: 'Błąd', hint: 'niski stuk', icon: '<path d="M18 6 6 18M6 6l12 12"/>' }
+];
+const svg = (p) => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+document.getElementById('sets').innerHTML = SETS.map((s) =>
+  '<section class="set frost" aria-labelledby="h-' + s.id + '"><h2 id="h-' + s.id + '">' + s.name + '</h2><p>' + s.desc + '</p><div class="pads">' +
+  PADS.map((p) => '<button class="pad" data-set="' + s.id + '" data-k="' + p.k + '" aria-label="' + s.name + ': ' + p.label + '"><b>' + svg(p.icon) + p.label + '</b><span>' + p.hint + '</span></button>').join('') +
+  '</div><button class="all" data-set="' + s.id + '" data-k="all">' + svg('<path d="M7 4v16l13-8z"/>') + 'Wszystkie po kolei</button></section>'
+).join('');
+
+let ctx = null, master = null;
+const volEl = document.getElementById('vol'), volOut = document.getElementById('volOut'), errEl = document.getElementById('err');
+const level = () => { const v = Number(volEl.value) / 100; return v * v * 0.9; };
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    master = ctx.createGain(); master.gain.value = level();
+    master.connect(hp); hp.connect(comp); comp.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function tone(t0, o) {
+  const f = o.f, dur = o.dur || 0.16, gain = o.gain || 0.4, attack = o.attack || 0.004;
+  const osc = ctx.createOscillator(); osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(f, t0);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t0 + (o.glide || 0.04));
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let node = osc;
+  if (o.lp) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lp; osc.connect(lp); node = lp; }
+  node.connect(g); g.connect(master);
+  osc.start(t0); osc.stop(t0 + dur + 0.03);
+  (o.partials || []).forEach((p) => tone(t0, { f: f * p[0], f2: o.f2 ? o.f2 * p[0] : null, glide: o.glide, dur: p[2], gain: gain * p[1], attack }));
+}
+function noise(t0, o) {
+  const len = Math.ceil(ctx.sampleRate * o.dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lp;
+  const g = ctx.createGain(); g.gain.value = o.gain;
+  src.connect(lp); lp.connect(g); g.connect(master); src.start(t0);
+}
+const SOUND = {
+  szklo: {
+    up: (t) => { tone(t, { f: 1318.5, dur: 0.12, gain: 0.3, partials: [[2.01, 0.18, 0.07]] }); tone(t + 0.055, { f: 1760, dur: 0.14, gain: 0.3, partials: [[2.01, 0.18, 0.08]] }); },
+    down: (t) => { tone(t, { f: 1760, dur: 0.12, gain: 0.28, partials: [[2.01, 0.18, 0.07]] }); tone(t + 0.055, { f: 1318.5, dur: 0.14, gain: 0.28, partials: [[2.01, 0.18, 0.08]] }); },
+    warn: (t) => { tone(t, { f: 987.8, dur: 0.08, gain: 0.24 }); tone(t + 0.11, { f: 987.8, dur: 0.08, gain: 0.24 }); },
+    err: (t) => { tone(t, { f: 233, f2: 164, glide: 0.12, type: 'triangle', dur: 0.17, gain: 0.42, lp: 900 }); }
+  },
+  babel: {
+    up: (t) => { tone(t, { f: 320, f2: 980, glide: 0.045, dur: 0.1, gain: 0.45 }); },
+    down: (t) => { tone(t, { f: 980, f2: 320, glide: 0.05, dur: 0.11, gain: 0.42 }); },
+    warn: (t) => { tone(t, { f: 520, f2: 720, glide: 0.035, dur: 0.08, gain: 0.34 }); tone(t + 0.11, { f: 520, f2: 720, glide: 0.035, dur: 0.08, gain: 0.34 }); },
+    err: (t) => { tone(t, { f: 160, f2: 85, glide: 0.1, dur: 0.16, gain: 0.6 }); noise(t, { dur: 0.05, gain: 0.12, lp: 380 }); }
+  },
+  drewno: {
+    up: (t) => { tone(t, { f: 523.25, dur: 0.14, gain: 0.4, partials: [[3.93, 0.22, 0.05]] }); tone(t + 0.07, { f: 783.99, dur: 0.13, gain: 0.4, partials: [[3.93, 0.22, 0.05]] }); },
+    down: (t) => { tone(t, { f: 783.99, dur: 0.14, gain: 0.38, partials: [[3.93, 0.22, 0.05]] }); tone(t + 0.07, { f: 523.25, dur: 0.13, gain: 0.38, partials: [[3.93, 0.22, 0.05]] }); },
+    warn: (t) => { tone(t, { f: 659.25, dur: 0.1, gain: 0.32, partials: [[3.93, 0.2, 0.04]] }); tone(t + 0.12, { f: 659.25, dur: 0.1, gain: 0.32, partials: [[3.93, 0.2, 0.04]] }); },
+    err: (t) => { tone(t, { f: 196, dur: 0.15, gain: 0.5, type: 'triangle', lp: 700 }); noise(t, { dur: 0.025, gain: 0.18, lp: 1200 }); }
+  }
+};
+function flash(el) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+document.getElementById('sets').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-set]'); if (!b) return;
+  try {
+    audio(); errEl.style.display = 'none';
+    const s = SOUND[b.dataset.set], t = ctx.currentTime + 0.03;
+    if (b.dataset.k === 'all') {
+      ['up', 'down', 'warn', 'err'].forEach((k, i) => {
+        s[k](t + i * 0.6);
+        const pad = b.parentElement.querySelector('.pad[data-k="' + k + '"]');
+        setTimeout(() => flash(pad), i * 600);
+      });
+    } else { s[b.dataset.k](t); flash(b); }
+  } catch (err) { errEl.style.display = 'block'; }
+});
+volEl.addEventListener('input', () => {
+  volOut.textContent = volEl.value + '%';
+  volEl.style.setProperty('--p', volEl.value + '%');
+  if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.02);
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Hak przed commitem (GT-08): uruchamia straznika repo w trybie --staged (ZASADY-STRAZNIK, ST-01).
+# Tylko znaki ASCII i tylko POSIX sh: na Windowsie uruchamia go Git Bash, na Linuksie dash (WAR-013).
+# Podpina go skrypt "prepare" w package.json: git config core.hooksPath .githooks
+# Nigdy nie omijasz go przez --no-verify. Jesli hak zglasza naruszenie, naprawiasz przyczyne.
+
+set -eu
+
+# Do etapu P01-K01-E06 straznika jeszcze nie ma: wtedy i tylko wtedy commit przechodzi bez kontroli.
+if [ ! -d tools/repo-guard ]; then
+  echo "pre-commit: straznika repo jeszcze nie ma (powstaje w P01-K01-E06), commit bez kontroli." >&2
+  exit 0
+fi
+
+# Straznik istnieje, wiec brak skryptu uruchamiajacego to blad, a nie powod do przepuszczenia commita.
+if [ ! -f scripts/repo-guard.mjs ]; then
+  echo "pre-commit: jest tools/repo-guard, ale brak scripts/repo-guard.mjs. Popraw hak albo skrypt." >&2
+  exit 1
+fi
+
+# Skrypt uruchamia zbudowany plik straznika, a gdy go brakuje albo zrodla sa nowsze, najpierw go buduje (ST-01).
+exec node scripts/repo-guard.mjs --staged

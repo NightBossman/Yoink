@@ -1,0 +1,6 @@
+# Bez pustych zgłoszeń: tylko formularze z tego folderu, a luki w zabezpieczeniach prywatnie (RP-04).
+blank_issues_enabled: false
+contact_links:
+  - name: Luka w zabezpieczeniach
+    url: https://github.com/NightBossman/Yoink/security/advisories/new
+    about: Luki zgłaszaj prywatnie, nie w publicznym zgłoszeniu. Zasady są w pliku SECURITY.md.

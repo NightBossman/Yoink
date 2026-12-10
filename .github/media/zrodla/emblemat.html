@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Yoink · emblemat</title>
+<!-- Źródło emblematu, 512×512 (WG-14): nazwa z lampką nad „i”, większa i bardziej szczegółowa niż ikona dodatku. -->
+<!-- `npm run media` robi zrzut elementu .plotno do .github/media/emblemat.png. Narożniki przezroczyste, kafel ma pełne tło. -->
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<link rel="stylesheet" href="wspolne.css">
+<style>
+  html, body { background: transparent; }
+  .plotno { width: 512px; height: 512px; border-radius: 112px; }
+  .karta { display: grid; justify-items: center; gap: 22px; padding: 56px 40px 50px; width: 404px; box-sizing: border-box; border-radius: 64px; }
+  .znak { font-size: 132px; }
+  .haslo { font-size: 23px; }
+</style>
+</head>
+<body>
+<div class="plotno">
+  <div class="karta szklo">
+    <div class="znak" role="img" aria-label="Yoink">Yo<span class="i"><span>ı</span><span class="kotwica"><span class="lampka"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#12B886"/></svg></span></span></span>nk</div>
+    <div class="haslo">wycinki tekstu ze stron</div>
+  </div>
+</div>
+</body>
+</html>

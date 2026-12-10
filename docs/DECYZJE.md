@@ -1,0 +1,716 @@
+# DECYZJE
+
+Dziennik decyzji projektu. **Decyzja jest zapisem, a nie prośbą o zgodę**: podejmujesz ją sam, zapisujesz i pracujesz dalej. Zapis istnieje po to, żeby następna sesja nie rozstrzygała tego samego od nowa.
+
+## Kiedy powstaje wpis
+
+- zmiana czegokolwiek przypiętego: stacku, wersji, budżetu, reguły z plików zasad,
+- wybór między alternatywami, który byłby kosztowny do odwrócenia, albo który ktoś inny mógłby rozstrzygnąć inaczej,
+- nowa zależność (biblioteka, narzędzie),
+- wartość domyślna nowej opcji (KONCEPCJA, „Zasada produktu: wszystkie opcje”),
+- odstępstwo wpisane do STATUS,
+- wybór wariantu tymczasowego przy pokazie wariantów (WG-12).
+
+Szczegółów implementacji wynikających wprost z dokumentacji nie zapisujesz.
+
+## Zasady
+
+1. **Decyzji się nie usuwa i nie edytuje wstecz.** Zmiana zdania to nowa decyzja, a stara dostaje status „zastąpiona przez D-NNNN”.
+2. **„Konsekwencje” muszą wymieniać koszt.** Jeśli nie potrafisz napisać, co się przez tę decyzję pogarsza, nie rozważyłeś alternatyw.
+3. **„Warunki rewizji” są cenniejsze, niż się wydaje.** Zapis „wrócić, gdy…” sprawia, że za pół roku nikt nie odkrywa tego od nowa.
+4. **Wpis ma najwyżej jedną stronę.** Decyzja, która wymaga trzech stron, to w istocie dwie decyzje.
+5. Odwołania do reguł identyfikatorem. Nowe wpisy dopisujesz na końcu pliku. Plik powyżej 1500 linii kontynuujesz w `DECYZJE-2.md` (wpis w INDEKSIE).
+
+## Format
+
+```
+## D-NNNN · Tytuł decyzji
+
+**Data:** RRRR-MM-DD · **Status:** przyjęta | zastąpiona przez D-NNNN | wycofana
+**Etap:** PXX-KYY-EZZ · **Dotknięte reguły:** XX-NN
+
+**Kontekst.** Co wymusiło decyzję, dwa–cztery zdania, bez historii prób (od tego jest dziennik).
+
+**Decyzja.** Jedno zdanie w trybie oznajmującym, w czasie teraźniejszym.
+
+**Rozważane alternatywy.**
+- Alternatywa: odrzucona, bo…
+
+**Konsekwencje.** Co staje się łatwiejsze, a co trudniejsze. Koszt jest obowiązkowy.
+
+**Warunki rewizji.** Co musiałoby się wydarzyć, żeby wrócić do tematu. Jeśli nic: „brak”.
+```
+
+## Wpisy z planowania
+
+Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem. Mają etap „planowanie” i datę spisania (9 grudnia 2026 roku), bo same rozstrzygnięcia zapadały w ciągu kilku dni rozmowy. Tam, gdzie rozstrzygnął właściciel, wpis mówi to wprost: takie decyzje są wiążące i zmienia je tylko on (AGENTS). Pozostałe przyjęto w planowaniu według sprawdzonych wzorców i zdrowego rozsądku; zmieniasz je nowym wpisem, jak każdą decyzję.
+
+---
+
+## D-0001 · TypeScript przypięty na wersji 6
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** —
+
+**Kontekst.** TypeScript 7 z natywnym kompilatorem jest wyraźnie szybszy, ale nie udostępnia stabilnego API programistycznego, z którego korzystają typescript-eslint i narzędzia Svelte. Bramka etapu opiera się na svelte-check i na lintingu z informacją o typach, więc obie te rzeczy są krytyczne.
+
+**Decyzja.** Projekt używa TypeScriptu 6 z wersją przypiętą w `package.json`.
+
+**Rozważane alternatywy.**
+- TypeScript 7 do kompilacji, 6 do narzędzi: odrzucone, bo dwie wersje w jednym projekcie to podwójne źródło rozbieżności typów.
+- Rezygnacja z lintingu opartego na typach: odrzucone, bo to on wyłapuje zgubione `await` przy zapisie, czyli błąd, którego nie widać. W Yoinku zgubione `await` przy transakcji oznacza pasek „Zgarnięto” i dźwięk przed zapisem, który może się jeszcze nie udać (DZ-01).
+
+**Konsekwencje.** Kompilacja jest wolniejsza, niż mogłaby być. W zamian cała bramka działa, a narzędzia rozumieją komponenty. Przejście na TypeScript 7 jest sprawą zastrzeżoną dla właściciela.
+
+**Warunki rewizji.** Wrócić, gdy typescript-eslint i narzędzia Svelte ogłoszą obsługę TypeScriptu 7. Sprawdza się zgodność narzędzi, a nie szybkość kompilatora.
+
+---
+
+## D-0002 · Stos stron dodatku: Svelte 5, Vite i idb
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-01, WD-07
+
+**Kontekst.** Magazyn z trzema widokami, filtrami i stronicowaniem, ustawienia z dziewięcioma sekcjami, okienko i „Co nowego” to małe aplikacje webowe. Wycinków będą dziesiątki tysięcy, a widoki potrzebują zapytań po stronie, dniu i formach słów. Właściciel buduje w tym stosie swoje gry, więc zasady i narzędzia jakości projektu są pod niego przygotowane.
+
+**Decyzja.** Strony dodatku powstają w Svelte 5 bez SvelteKit, z TypeScriptem 6 i Vite, a wycinki leżą w IndexedDB obsługiwanej przez bibliotekę `idb`; narzędzie, które składa z tego dodatek, wybiera kierownik w P01-K01 (KONCEPCJA, „Opcje warte świeczki”).
+
+**Rozważane alternatywy.**
+- Strony bez frameworka: odrzucone, bo przy tylu widokach ręczne pilnowanie stanu i odświeżania to najczęstsze źródło błędów w rodzaju „liczba w nagłówku nie zgadza się z listą”.
+- React albo Preact: odrzucone, bo to inny stos niż w pozostałych projektach właściciela, bez zysku dla dodatku.
+- SvelteKit: odrzucone, bo routing i renderowanie po stronie serwera nie mają w dodatku zastosowania.
+- Wycinki w `browser.storage.local`: odrzucone, bo nie ma tam indeksów, więc każde wyszukiwanie byłoby przejściem po całym magazynie.
+
+**Konsekwencje.** Strony dodatku dzielą komponenty i tokeny, a `idb` dokłada do paczki około kilobajta. Koszt: skrypt na cudzych stronach nie może ciągnąć za sobą Svelte (WD-07), więc pasek po zgarnięciu i dymek są napisane bez frameworka. W projekcie żyją dwa sposoby budowania interfejsu, a wygląd obu pochodzi z tych samych tokenów (WG-01).
+
+**Warunki rewizji.** Nowa wersja główna Svelte (sprawa zastrzeżona dla właściciela). Poza tym brak.
+
+---
+
+## D-0003 · Wygląd: wariant C, Matówka
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WG-01, WG-04, WG-16
+
+**Kontekst.** Przed planem właściciel obejrzał pokaz stylów: warianty zbudowane z prawdziwych elementów Yoinka, z polskimi tekstami, wielkimi liczbami i paskiem po zgarnięciu. Wybrał wariant C.
+
+**Decyzja.** Yoink ma jeden wygląd, jasną Matówkę z pokazu: jasne, matowe szkło na kolorowym rozmyciu, turkus jako kolor przewodni, koral jako akcent, fioletowy atrament w tekście, kroje Manrope (tytuły i liczby) i Inter (tekst), duże zaokrąglenia, bez trybu ciemnego i bez przełącznika motywu.
+
+**Rozważane alternatywy.**
+- Pozostałe warianty pokazu: odrzucone wyborem właściciela.
+- Dodatkowy tryb ciemny („Matówka nocą”), dorobiony w planowaniu bez prośby właściciela: usunięty, bo właściciel wybrał wariant C, a tryb ciemny z domyślnym „Jak system” pokazywałby mu przy ciemnym motywie systemu wygląd, którego nie wybierał.
+
+**Konsekwencje.** Paleta, kroje i promienie są gotowe w `src/styles/tokens.css`, a wzorzec w `docs/wzorce/matowka.dc.html`, więc kierownik nie zgaduje wyglądu z opisu. Jeden wygląd to też połowa zrzutów i testów kontrastu. Koszt: rozmycie szkła kosztuje czas malowania, stąd ozdoba z wyborem „pełne / uproszczone” (KONCEPCJA, „Ozdoby”). Na cudzych stronach szkło paska jest mniej przezroczyste niż w stronach dodatku, bo kontrast liczy się względem najgorszego tła (WG-08). Dwa kroje to dwa zestawy plików fontów w paczce.
+
+**Warunki rewizji.** Tylko uwaga właściciela. Agent nie zamienia wybranego stylu na inny ani go nie „poprawia” na własną rękę (WG-16).
+
+---
+
+## D-0004 · #1E1E1E na ciemnych tłach pod tekstem
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WG-03
+
+**Kontekst.** Właściciel chce, żeby każde ciemne tło, na którym czyta się tekst, miało jeden neutralny, ciemnoszary kolor #1E1E1E. Reguły wyglądu zakazują szarych powierzchni (AGENTS, WG-03), więc bez zapisu ta wartość wyglądałaby jak błąd do poprawienia.
+
+**Decyzja.** Każde ciemne tło, na którym czyta się tekst, ma kolor `--color-reading-dark` (#1E1E1E), a przyciski, paski i dymki zostają w barwach Matówki.
+
+**Rozważane alternatywy.**
+- Inny odcień ciemnej powierzchni, dobrany do palety: odrzucone wyborem właściciela.
+- #1E1E1E na wszystkich ciemnych elementach: odrzucone, bo interfejs straciłby charakter Matówki, a wyjątek stałby się nową regułą.
+
+**Konsekwencje.** Ciemne elementy z tekstem mają spokojne, neutralne tło bez barwnego zabarwienia. Koszt: obok jasnych powierzchni Matówki stoi druga rodzina tła, więc kontrast tekstu i granice między nimi sprawdzasz dla obu (WG-03), a automat pilnujący tokenów zna ten jeden wyjątek, i to wyłącznie pod nazwą tokenu, nigdy jako wartość wpisaną na sztywno.
+
+**Warunki rewizji.** Tylko uwaga właściciela.
+
+---
+
+## D-0005 · Brzmienie: trzy charaktery, domyślnie Bąbel
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DZ-03, DZ-05, DZ-14
+
+**Kontekst.** Yoink ma cztery dźwięki: zgarnięcie, usunięcie, ostrzeżenie i błąd. Właściciel odsłuchał pokaz brzmień (`docs/wzorce/pokaz-brzmien.html`) i chciał mieć wybór zamiast jednego brzmienia ustalonego na zawsze.
+
+**Decyzja.** Dźwięki występują w trzech charakterach do wyboru (Szkło, Bąbel, Drewno; domyślnie Bąbel) i w trzech zestawach (Cisza, Tylko problemy, Pełne; domyślnie Pełne), z suwakiem głośności ustawionym domyślnie cicho i bez dźwięków tła.
+
+**Rozważane alternatywy.**
+- Jeden charakter: odrzucone wyborem właściciela, zgodnie z zasadą „wszystkie opcje” (D-0007).
+- Dźwięki tła: odrzucone, bo Yoink pracuje w trakcie czytania, często przy muzyce albo filmie.
+
+**Konsekwencje.** Koszt: dwanaście wariantów (4 sygnały × 3 charaktery) w teście wierności wzorcowi (DZ-04) i przycisk podglądu przy każdym charakterze. Brzmienie zatwierdził właściciel co do herca, więc agent go nie zmienia; zmiana idzie przez warianty do odsłuchu (DZ-03).
+
+**Warunki rewizji.** Tylko uwaga właściciela.
+
+---
+
+## D-0006 · Dźwięk w czystym Web Audio, bez bibliotek
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DZ-02, DZ-06
+
+**Kontekst.** Wzorzec brzmień jest napisany wprost na Web Audio API, a test wierności porównuje dodatek z nim niemal co do próbki (DZ-04). Biblioteki dźwiękowe, na czele z Tone.js, mają własny zapis instrumentów i efektów.
+
+**Decyzja.** Moduł dźwięku korzysta wyłącznie z Web Audio API, a parametry wzorca przenosi dosłownie (DZ-02, DZ-03).
+
+**Rozważane alternatywy.**
+- Tone.js albo podobna biblioteka: odrzucone, bo przepisanie wzorca na inny zapis grozi innym brzmieniem, a biblioteka dokłada kilkaset kilobajtów dla czterech krótkich dźwięków.
+- Nagrane pliki dźwiękowe: odrzucone, bo wzorzec to synteza; nagrania oznaczałyby dwanaście plików, licencje i rozjazd z wzorcem po każdej zmianie.
+
+**Konsekwencje.** Moduł ma kilkadziesiąt linii i zero zależności. Koszt: tor sygnału (głośność, filtr, kompresor) jest zbudowany ręcznie, a blokada autoodtwarzania w tle dodatku może traktować Web Audio inaczej niż element audio, dlatego istnieje plan B z renderem przez `OfflineAudioContext` (DZ-06, HAK-011).
+
+**Warunki rewizji.** Gdyby w Firefoksie zawiodły obie drogi odtwarzania w tle: nowa decyzja z wynikiem sprawdzenia na prawdziwej ścieżce (DZ-10).
+
+---
+
+## D-0007 · Zasada produktu: wszystkie opcje
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WG-11, DN-10
+
+**Kontekst.** Właściciel jest fanem wyboru. Przy wielu funkcjach Yoinka nie ma jednego oczywistego wariantu (menu z jedną albo dwiema pozycjami, zasięg podświetlania, układ eksportu), a różnica między nimi to sprawa gustu i nawyku, nie techniki.
+
+**Decyzja.** Gdy żaden wariant nie wygrywa wyraźnie, budowane są wszystkie, jako opcja w ustawieniach z wartością domyślną, etykietą, aktualną wartością i jednym zdaniem opisu, a kierownik postępuje tak samo przy wyborach, które napotka w trakcie budowy.
+
+**Rozważane alternatywy.**
+- Jeden wariant wybrany przez kierownika: odrzucone, bo właściciel woli wybrać sam, a wybór agenta byłby zgadywaniem jego gustu.
+- Pytanie właściciela przy każdym takim wyborze: odrzucone, bo zatrzymuje pracę i daje mu pracę domową (AGENTS).
+
+**Konsekwencje.** Właściciel dopasowuje Yoinka do siebie bez czekania na nowe wersje. Koszt: więcej kodu, więcej testów (każda wartość opcji ma test, a opcje, które na siebie wpływają, mają test połączenia) i ryzyko przeładowanych ustawień, dlatego ustawienia mają nazwane sekcje, opis jednym zdaniem i „Przywróć domyślne” w każdej sekcji. Każda nowa opcja ma wpis z wartością domyślną w tym pliku (D-0008, D-0009). Zasada nie obejmuje spraw, w których jeden wariant jest po prostu lepszy: tam obowiązuje sprawdzony wzorzec (AGENTS, „Nie wynajdujesz koła na nowo”).
+
+**Warunki rewizji.** Uwaga właściciela, że ustawienia stały się nieczytelne.
+
+---
+
+## D-0008 · Wartości domyślne: zgarnianie, magazyn i podświetlanie
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-10
+
+**Kontekst.** Zasada „wszystkie opcje” (D-0007) wymaga zapisu wartości domyślnej każdej opcji razem z powodem. Same wartości są w KONCEPCJI, a w kodzie w jednym pliku wartości domyślnych (DN-10); tutaj są powody.
+
+**Decyzja.** Opcje startują z wartościami z tabeli.
+
+| Opcja | Domyślnie | Dlaczego |
+|---|---|---|
+| Pozycje w menu kontekstowym | jedna, z rozpoznaniem rodzaju | Menu pod prawym przyciskiem jest zatłoczone, a rodzaj i tak rozpoznaje próg słówka |
+| Próg słówka | 3 słowa | Mieści wyrażenia w rodzaju „ad hoc” i „rara avis” oraz nazwy dwuczłonowe; dłuższe to już fragment |
+| Kontekst przy słówku | samo zdanie | Wystarcza, żeby przypomnieć znaczenie, i nie rozdyma magazynu |
+| Czas paska po zgarnięciu | 5 s | Zdąży się kliknąć „Cofnij” albo „Dodaj notatkę”, a pasek nie wisi nad czytanym tekstem |
+| Wycinanie odnośników przypisów `[12]` | włączone | Numer przypisu bez samego przypisu to szum w wycinku |
+| Wpisów na stronę magazynu | 20 | Koniec listy jest blisko, a dalej nie klika się co chwilę; pierwsza strona mieści się w budżecie |
+| Sortowanie stron | według ostatniej aktywności | To, nad czym trwa praca, jest na górze |
+| „Przeglądanie Worka oznacza jako widziane” | wyłączone | Znacznik nowości gaśnie po świadomym wejściu w stronę, jak nowy wpis w bestiariuszu |
+| „Szukaj bez polskich znaków” | włączone | Szybkie wyszukiwanie wpisuje się zwykle bez ogonków („zrodlo”); rozróżnienie „kat” i „kąt” jest rzadsze i ma swoje wyłączenie |
+| Tryb dopasowania | Odmiany i zgadywanie nieznanych słów | Najwięcej trafień, łącznie z nazwami własnymi spoza słownika („Retba”) |
+| Podświetlanie | włączone | To funkcja podstawowa; globalny przełącznik służy do wyłączenia na chwilę |
+| Zasięg podświetlania | wycinki z tej samej strony | Mniej szumu i mniej pracy na cudzej stronie; wszystkie źródła jako opcja |
+
+**Rozważane alternatywy.**
+- Dla każdej opcji: pozostałe jej wartości, dostępne w ustawieniach.
+
+**Konsekwencje.** Koszt: wartość domyślna rozstrzyga, jak Yoink zachowuje się przez pierwsze tygodnie, a chybioną wyłapuje dopiero używanie, nie testy. Zmiana to nowy wpis i jedna linia w pliku wartości domyślnych.
+
+**Warunki rewizji.** Uwaga właściciela albo pozycja w jego notatkach przed pętlą 2.
+
+---
+
+## D-0009 · Wartości domyślne: eksport, kopie, czas, wygląd i dźwięk
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-10
+
+**Kontekst.** Druga część wartości domyślnych z KONCEPCJI, z powodami (D-0007, D-0008). Motywu w tabeli nie ma, bo Yoink ma jeden wygląd (D-0003).
+
+**Decyzja.** Opcje startują z wartościami z tabeli.
+
+| Opcja | Domyślnie | Dlaczego |
+|---|---|---|
+| Kolejność w eksporcie | od najstarszego | Plik czyta się jak kronikę, w kolejności dziennika |
+| Układ eksportu | zgodny z widokiem, z którego robiony jest eksport | Plik zawiera to, co widać na ekranie |
+| Linki jako przypisy w TXT | włączone | Adresy nie giną, a tekst zostaje czytelny |
+| Zawijanie wierszy w TXT | wyłączone | Zawinięte wiersze utrudniają kopiowanie |
+| Tryb importu | Połącz | Nic nie ginie; „Zastąp” jest do świadomego użycia i zawsze najpierw robi kopię |
+| Automatyczne kopie | wyłączone; po włączeniu co 7 dni, 5 plików | Pliki pojawiające się same w folderze pobierania nie mogą zaskoczyć; przypomnienie o kopii działa i bez nich |
+| Przypomnienie o kopii | po 30 dniach, tylko gdy przybyły wycinki | Miesiąc pracy to dość, żeby strata bolała; częstsze przypomnienie byłoby natrętne |
+| Granica dnia | północ | Zgodna z kalendarzem; przesunięcie jest dla czytających po północy |
+| Zestaw, charakter i głośność dźwięków | Pełne, Bąbel, cicho | Wybór właściciela (D-0005) |
+| Plakietka na ikonie | przy problemie | Ikona odzywa się tylko wtedy, gdy jest o czym mówić |
+
+**Rozważane alternatywy.**
+- Dla każdej opcji: pozostałe jej wartości, dostępne w ustawieniach.
+
+**Konsekwencje.** Koszt jak w D-0008. Wartości domyślnych ozdób, których KONCEPCJA nie ustala (rozmycie szkła, animacja przyrostu liczników, „Ogranicz ruch”), w tej tabeli nie ma: wybiera je kierownik w pierwszym etapie z daną ozdobą i dopisuje nowym wpisem. Systemowe ustawienie ograniczonego ruchu działa zawsze, niezależnie od opcji.
+
+**Warunki rewizji.** Jak w D-0008.
+
+---
+
+## D-0010 · Dwie pętle zamiast trzech
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** —
+
+**Kontekst.** Metoda planowania przewiduje trzy pętle, z których trzecia to wersja na Windows i szlif całości. Yoink jest dodatkiem do Firefoksa, bez wersji desktopowej i bez wersji na telefon (D-0014), więc trzecia pętla nie miałaby głównego tematu. Kształt planu ustalił właściciel.
+
+**Decyzja.** Yoink ma dwie pętle: pierwsza kończy się podpisanym wydaniem 1.0.0 ze wszystkim, co zaplanowano, a druga dodaje panel boczny, tagi i Gablotę z odznakami oraz poprawki z używania, z wydaniem po każdej zamkniętej kategorii i wersją 2.0.0 na końcu.
+
+**Rozważane alternatywy.**
+- Trzy pętle, z trzecią na szlif: odrzucone, bo szlif (wizytówka, porządki, czerwone szwy) dzieje się przy każdym zamknięciu kategorii i w porządkach, a osobna pętla bez nowej platformy byłaby rozciąganiem pracy.
+- Jedna pętla ze wszystkim: odrzucone, bo funkcje drugiej pętli najlepiej planować po kilku tygodniach używania 1.0.0 (ZASADY-NOTATKI).
+
+**Konsekwencje.** Właściciel dostaje używalny dodatek po pierwszej pętli, a druga rośnie z jego notatek. Koszt: każda kategoria drugiej pętli kończy się podpisanym wydaniem, więc żadna nie może zostawić Yoinka rozgrzebanego, a większe funkcje dzielą się na części używalne same w sobie (PETLA-2, „Kształt pętli”). Wydania pośrednie to też więcej podpisów, a każdy numer wersji podpisuje się tylko raz (WAR-023).
+
+**Warunki rewizji.** Dalsza rozbudowa po pętli 2 to nowy plan kolejnej pętli, a nie zmiana tej decyzji.
+
+---
+
+## D-0011 · Dystrybucja: podpis niepubliczny i aktualizacje z GitHub Pages
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-10, RZ-11, RP-06, RP-07, CI-08
+
+**Kontekst.** Firefox Beta i wydanie stabilne instalują na stałe wyłącznie dodatki podpisane przez Mozillę, a dodatek wczytany tymczasowo znika przy zamknięciu przeglądarki. Ustawienie wyłączające wymóg podpisu działa tylko w Nightly, Developer Edition, ESR i nieoznakowanych kompilacjach. Yoink jest narzędziem dla właściciela, bez strony w katalogu dodatków.
+
+**Decyzja.** Każde wydanie jest podpisywane przez Mozillę jako dodatek niepubliczny (`web-ext sign --channel unlisted`) i publikowane na GitHubie, a zainstalowany Yoink aktualizuje się sam z `updates.json` na GitHub Pages, wskazanego w `update_url` manifestu.
+
+**Rozważane alternatywy.**
+- Publikacja w katalogu Mozilli: odrzucone, bo to publiczna strona z opisem i zrzutami, aktualizacje szłyby przez katalog, a nie przez repo, i dodatek byłby dla wszystkich.
+- Firefox Developer Edition z wyłączonym wymogiem podpisu: odrzucone, bo przeglądarką właściciela jest Firefox Beta.
+- Ręczna instalacja każdej wersji: odrzucone, bo zainstalowany dodatek ma się aktualizować sam.
+
+**Konsekwencje.** Wydanie to jeden workflow w CI, a Firefox właściciela sprawdza aktualizacje sam, domyślnie raz na dobę. Koszt: podpis wymaga kluczy z konta Mozilli właściciela (sekrety repo, P01-K12); każdy numer wersji podpisuje się tylko raz (WAR-023); Mozilla wymaga źródeł do kodu przetworzonego przez narzędzie budowania (WAR-027) i może ręcznie przejrzeć także dodatek niepubliczny; `update_url` jest wpisany w każdy podpisany plik na zawsze, więc adres Pages, a z nim nazwa konta i repo, nie może się zmienić.
+
+**Warunki rewizji.** Chęć udostępnienia Yoinka innym ludziom: nowa decyzja właściciela, z publikacją w katalogu.
+
+---
+
+## D-0012 · Identyfikator dodatku `yoink@nightbossman`
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-01
+
+**Kontekst.** Mozilla wymaga identyfikatora przy podpisie dodatków MV3. Firefox rozpoznaje po nim, że nowa wersja to aktualizacja tego samego dodatku, i do niego przypisuje dane dodatku, w tym bazę wycinków.
+
+**Decyzja.** Identyfikator to `yoink@nightbossman`, ustalony raz i nigdy niezmieniany.
+
+**Rozważane alternatywy.**
+- Identyfikator w postaci UUID: odrzucone, bo jest nieczytelny w logach, w panelu dodatków i w `updates.json`.
+- Identyfikator z prawdziwym adresem e-mail: odrzucone, bo identyfikator jest publiczny, a prawdziwy adres właściciela nie może się ujawnić (GT-01).
+
+**Konsekwencje.** Koszt: zmiana identyfikatora oznaczałaby dla Firefoksa nowy dodatek z pustą bazą obok starego, który przestałby dostawać aktualizacje. Dlatego to sprawa zastrzeżona dla właściciela (AGENTS), pilnowana przez strażnika (ST-28).
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0013 · Repo publiczne `NightBossman/Yoink` z licencją MIT
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RP-01, GT-10, GT-12, WG-10
+
+**Kontekst.** Projekty właściciela są domyślnie publiczne, z licencją MIT. Yoink ma do tego powód praktyczny: `updates.json` i pliki `.xpi` muszą być dostępne dla Firefoksa bez logowania, a GitHub Pages na darmowym koncie działa tylko dla repo publicznych.
+
+**Decyzja.** Repo `NightBossman/Yoink` jest publiczne, z licencją MIT.
+
+**Rozważane alternatywy.**
+- Repo prywatne z plikiem aktualizacji i wydaniami gdzie indziej: odrzucone, bo rozdziela jedno źródło na dwa i komplikuje drogę aktualizacji.
+
+**Konsekwencje.** Wszystko, co trafia do repo, jest publiczne: kod, dokumentacja, plany i historia. Koszt: prywatne dane właściciela, kopie i pliki ze skrzynki nigdy nie trafiają do repo (SK-09), klucze żyją wyłącznie w sekretach (GT-10), a raz wypchniętej historii nie da się w pełni cofnąć. Licencje zasobów muszą być zgodne z MIT (WG-10); PoliMorf na licencji BSD 2-clause jest.
+
+**Warunki rewizji.** Zmiana widoczności to sprawa zastrzeżona dla właściciela (AGENTS).
+
+---
+
+## D-0014 · Bez wersji na telefon
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** SR-12
+
+**Kontekst.** Firefox na Androidzie obsługuje dodatki, ale nie daje im menu kontekstowego, na którym stoi zgarnianie. Strony, z których właściciel zgarnia najczęściej, mają na telefonie własne aplikacje. Rozstrzygnął właściciel.
+
+**Decyzja.** Yoink działa wyłącznie w Firefoksie na komputerze.
+
+**Rozważane alternatywy.**
+- Wersja na Androida z innym sposobem zgarniania: odrzucone, bo zgarnianie bez menu to inny produkt, a wycinki z telefonu i tak nie trafiłyby do bazy na komputerze bez synchronizacji, której Yoink nie robi.
+
+**Konsekwencje.** Testy i budżety dotyczą tylko komputera (SR-12). Koszt: wycinków z telefonu nie ma.
+
+**Warunki rewizji.** Menu kontekstowe dla dodatków w Firefoksie na Androidzie albo synchronizacja w planach właściciela.
+
+---
+
+## D-0015 · Odmiany w pętli 1
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WD-10
+
+**Kontekst.** Podświetlanie i wyszukiwanie bez odmian działają po polsku słabo: „jezioro” nie znajdzie „jeziorze”. Właściciel chciał odmian od pierwszego wydania, choć to najcięższa część dodatku.
+
+**Decyzja.** Odmiany (słownik PoliMorf dla polskiego, algorytm Portera dla angielskiego i zgadywanie nieznanych słów przez analogię do końcówki) są w pętli 1, w kategorii P01-K07, razem z podświetlaniem.
+
+**Rozważane alternatywy.**
+- Odmiany w pętli 2, a w 1.0.0 dopasowanie dokładne: odrzucone wyborem właściciela.
+- Samo obcinanie końcówek także dla polskiego: odrzucone, bo polska odmiana z obocznościami („ręka” – „ręce”, „pies” – „psa”) daje przy samym obcinaniu dużo pudeł.
+
+**Konsekwencje.** Wyszukiwanie i podświetlanie od 1.0.0 rozumieją polszczyznę. Koszt: największy składnik paczki, skrypt kompilacji słownika, limity walidatora Mozilli (WD-10, WAR-025), przebudowa form przy zmianie trybu dopasowania i dłuższa pętla 1.
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0016 · Słownik PoliMorf kompilowany przy budowaniu
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WD-10, GT-11, RZ-10
+
+**Kontekst.** PoliMorf to wolny słownik form polskich (licencja BSD 2-clause) liczący kilkadziesiąt megabajtów tekstu. Repo nie przyjmuje takich plików (GT-11), a walidator Mozilli nie analizuje plików tekstowych większych niż 4 MB i zgłasza je jako błąd.
+
+**Decyzja.** Skrypt budowania pobiera źródło PoliMorf do `.cache/` z adresu i z sumą kontrolną zapisanymi w repo i kompiluje je do danych binarnych w częściach po kilka megabajtów, a do paczki dodatku trafia tylko wynik kompilacji.
+
+**Rozważane alternatywy.**
+- Źródło w repo: odrzucone (GT-11).
+- Słownik jako plik JavaScriptu albo jeden wielki plik: odrzucone, bo nie przejdzie walidatora (WAR-025).
+- Słownik pobierany z internetu przy pierwszym użyciu: odrzucone, bo Yoink nie łączy się z internetem (KONCEPCJA, „Prywatność i uprawnienia”), a pierwsze użycie bez sieci zostawiłoby odmiany martwe.
+
+**Konsekwencje.** Koszt: pierwsze budowanie wymaga sieci, a zgłoszenie do podpisu zawiera instrukcję, skąd wziąć źródło (RZ-10). Licencja BSD wymaga, żeby słownikowi rozpowszechnianemu w postaci przetworzonej towarzyszyła nota o prawach autorskich i tekst licencji: nota jest w `AUTORZY.md` i w sekcji „O dodatku” (WG-13), a pełny tekst licencji leży w paczce dodatku, w pliku `licencje.txt` (WG-13). Skompilowany słownik większy niż 5 MB w repo wymaga osobnego wpisu (GT-11).
+
+**Warunki rewizji.** Format i kompresja wybrane pomiarem w P01-K07 dostają własny wpis.
+
+---
+
+## D-0017 · Minimalna wersja Firefoksa: 140
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-01
+
+**Kontekst.** Podświetlanie stoi na CSS Custom Highlight API, które Firefox ma od wersji 140; linki do fragmentów (`#:~:text=`) działają od 131. Deklarację zbierania danych w manifeście Firefox w pełni rozumie od wersji 140, a wersje 127 i starsze zgłaszają przy niej błąd.
+
+**Decyzja.** `strict_min_version` w manifeście to `140.0`.
+
+**Rozważane alternatywy.**
+- Niższa wersja z zastępczym podświetlaniem przez opakowywanie tekstu: odrzucone, bo właściciel używa Firefoksa Beta, a druga technika podświetlania to podwójny kod i psucie cudzych stron (D-0018).
+
+**Konsekwencje.** Koszt: Yoink nie zainstaluje się w Firefoksie starszym niż 140, np. w ESR 128.
+
+**Warunki rewizji.** Podniesienie wersji minimalnej, gdy Yoink zacznie korzystać z nowszej funkcji: nowy wpis (RZ-01).
+
+---
+
+## D-0018 · Podświetlanie przez CSS Custom Highlight API
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WD-07, WG-08, RZ-05
+
+**Kontekst.** Podświetlanie działa na cudzych stronach, w tym na stronach-aplikacjach, które same przebudowują swoją strukturę (czatboty). Klasyczne zakreślacze opakowują trafienia w elementy `<mark>`, co zmienia stronę pod jej własnymi skryptami.
+
+**Decyzja.** Yoink podświetla przez CSS Custom Highlight API: zakresy tekstu są oznaczone bez wstawiania elementów, a kolor daje reguła `::highlight()` wstrzyknięta przez `scripting.insertCSS`.
+
+**Rozważane alternatywy.**
+- Opakowywanie w `<mark>`: odrzucone, bo psuje skrypty stron, przesuwa układ i walczy ze stronami, które przebudowują swoją strukturę.
+- Nakładka rysowana nad tekstem: odrzucone, bo przy przewijaniu i każdej zmianie układu trzeba by ją przeliczać.
+
+**Konsekwencje.** Struktura strony zostaje nietknięta, a rysowanie bierze na siebie przeglądarka. Koszt: reguła `::highlight()` przyjmuje tylko kilka właściwości, więc zakreślacz ma proste krawędzie, zgodnie z KONCEPCJĄ (HAK-038); podświetlenie nie jest elementem, więc dymek wykrywa najechanie z pozycji kursora (HAK-034); rejestr podświetleń należy do dokumentu i skrypty strony mogą go odczytać (HAK-035); wymagany jest Firefox 140 (D-0017).
+
+**Warunki rewizji.** Gdyby sprawdzenie z RZ-05 pokazało, że API nie da się użyć ze skryptu dodatku żadną drogą (HAK-033): nowa decyzja.
+
+---
+
+## D-0019 · Dostęp do wszystkich stron dla przełącznika i podświetlania
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-02, RZ-04
+
+**Kontekst.** Przełącznik Zgarnij/Usuń musi znać zaznaczony tekst w chwili otwarcia menu, żeby zmienić etykietę, a Firefox podaje go w `menus.onShown` tylko dodatkom z dostępem do danej strony. Podświetlanie potrzebuje skryptu na stronach-źródłach bez żadnego kliknięcia. Właściciel przyjął tę prośbę przy instalacji jako cenę wygody.
+
+**Decyzja.** Yoink ma w manifeście dostęp do wszystkich stron (`<all_urls>`), a `activeTab` zostaje jako zapas, gdy właściciel ten dostęp cofnie.
+
+**Rozważane alternatywy.**
+- Samo `activeTab`: odrzucone, bo bez dostępu do strony nie ma przełącznika ani podświetlania, zostaje samo zgarnianie.
+- Prośba o dostęp do każdej strony przy pierwszym zgarnięciu: odrzucone, bo każda nowa strona zaczynałaby się od okna z pytaniem, a przełącznik działałby dopiero od drugiego razu.
+
+**Konsekwencje.** Koszt: okno instalacji mówi o dostępie do danych na wszystkich stronach, co brzmi groźniej niż praktyka: skrypt trafia na stronę tylko w chwili zgarnięcia i na strony-źródła (WD-02), a nic nie opuszcza przeglądarki. Właściciel może dostęp cofnąć w panelu dodatków, więc kod nigdy nie zakłada, że go ma (RZ-02, HAK-030): wskaźnik ostrzega, a Diagnostyka ma „Przywróć dostęp”.
+
+**Warunki rewizji.** Gdyby Firefox zaczął podawać zaznaczony tekst w `onShown` bez dostępu do strony.
+
+---
+
+## D-0020 · Uprawnienie `unlimitedStorage`
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-01, RZ-02
+
+**Kontekst.** Bez tego uprawnienia baza dodatku podlega tym samym zasadom co dane stron: przy braku miejsca na dysku Firefox może ją usunąć bez pytania. Utrata wycinków to najgorszy błąd, jaki Yoink może mieć (TE-02). Właściciel wybrał to uprawnienie 9 grudnia 2026 roku.
+
+**Decyzja.** Manifest ma uprawnienie `unlimitedStorage`, a baza wycinków jest trwała.
+
+**Rozważane alternatywy.**
+- Bez uprawnienia, z poleganiem na kopiach: odrzucone, bo kopia chroni przed odinstalowaniem, ale nie przed cichym usunięciem bazy, o którym właściciel dowiedziałby się za późno.
+
+**Konsekwencje.** Uprawnienie nie pojawia się w oknie instalacji. Koszt: baza może rosnąć bez limitu, więc rozmiar bazy przy skali testowej jest pozycją przekroju (WD-11), a brak miejsca na dysku Diagnostyka nazywa wprost (DN-06). Baza dalej znika przy odinstalowaniu dodatku i przy „Odśwież Firefoksa”, dlatego kopie są w pętli 1 od początku (DN-08, HAK-009).
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0021 · Ustawienia w `browser.storage.local`
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-02, DN-10
+
+**Kontekst.** Ustawień potrzebują wszystkie części dodatku: tło, strony dodatku i skrypty na cudzych stronach. Skrypt na stronie nie otworzy bazy dodatku, bo jego IndexedDB to baza strony (RZ-03, HAK-047).
+
+**Decyzja.** Ustawienia leżą w `browser.storage.local`, obsługiwane przez jeden moduł w `src/data/`, z jednym plikiem wartości domyślnych.
+
+**Rozważane alternatywy.**
+- Ustawienia w IndexedDB obok wycinków: odrzucone, bo skrypt na stronie musiałby prosić tło o każdą wartość, a zmiana nie docierałaby sama do wszystkich części.
+- `storage.sync`: odrzucone, bo synchronizacja przez konto Mozilli to wysyłanie danych poza przeglądarkę, czego Yoink nie robi.
+
+**Konsekwencje.** Zdarzenie zmiany w `storage` dociera do wszystkich części, więc ustawienie działa od razu wszędzie (DN-10). Koszt: dane żyją w dwóch miejscach, więc kopia ustawień i statystyk zbiera je z obu (FM-06), a migracje ustawień są osobne od migracji bazy.
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0022 · Dziennik faktów bez treści
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-04, DN-12
+
+**Kontekst.** Statystyki potrzebują historii zgarnięć i usunięć, także wycinków, których już nie ma. Gdyby dziennik trzymał treść, usunięcie wycinka nie usuwałoby jego tekstu z Yoinka.
+
+**Decyzja.** Dziennik jest tylko dopisywany i trzyma fakty (kiedy, skąd, jakiego rodzaju, w jakim języku, ile znaków), bez treści, kontekstu, notatki, tytułu i adresu podstrony.
+
+**Rozważane alternatywy.**
+- Dziennik z treścią: odrzucone, bo usunięty wycinek ma naprawdę zniknąć (KONCEPCJA, „Prywatność i uprawnienia”).
+- Statystyki liczone z samego magazynu: odrzucone, bo usunięcia znikałyby ze statystyk razem z wycinkami, a liczniki by się cofały.
+
+**Konsekwencje.** Statystyki przeżywają usuwanie i zawsze dają się odtworzyć z dziennika (DN-05). Koszt: dziennik rośnie bez końca (budżet danych, WD-03), a żadna statystyka nie pokaże, co dokładnie zostało usunięte.
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0023 · Liczniki liczą zgarnięcia, nie stan magazynu
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-05
+
+**Kontekst.** Okienko pokazuje trzy liczniki: „Dziś”, „W {miesiącu}” i „Od początku”. Można liczyć zgarnięcia albo bieżącą liczbę wycinków.
+
+**Decyzja.** Liczniki liczą zgarnięcia z dziennika: usunięcie niczego nie odejmuje, a ponowne zgarnięcie tego samego tekstu to kolejny fakt.
+
+**Rozważane alternatywy.**
+- Liczba wycinków w magazynie: odrzucone, bo liczniki cofałyby się przy porządkach, a okienko pokazuje wykonaną pracę, nie zawartość szuflady.
+
+**Konsekwencje.** Koszt: „Od początku” nie równa się liczbie wycinków w magazynie i to nie jest błąd; magazyn pokazuje własną liczbę („z 734”). Zgarnięcie cofnięte na pasku też zostaje policzone (DN-06).
+
+**Warunki rewizji.** Uwaga właściciela.
+
+---
+
+## D-0024 · Usuwanie bez pytania, z „Cofnij”
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-06
+
+**Kontekst.** Wycinki usuwa się z menu kontekstowego, z paska i w magazynie. Okno „Czy na pewno?” chroni przed pomyłką, ale przy częstym usuwaniu uczy klikania „Tak” bez czytania.
+
+**Decyzja.** Usunięcie działa od razu, a pasek „Usunięto · Cofnij” daje kilka sekund na odwrócenie; w magazynie „Cofnij” przywraca wycinek z tym samym identyfikatorem i wszystkimi polami.
+
+**Rozważane alternatywy.**
+- Okno potwierdzenia: odrzucone (powód w kontekście).
+- Kosz z odzyskiwaniem po dniach: odrzucone, bo usunięty wycinek ma naprawdę zniknąć (D-0022).
+
+**Konsekwencje.** Koszt: po zniknięciu paska usunięcia nie da się już cofnąć, a wycinek wraca tylko z kopii. Odliczanie paska staje, gdy jest na nim kursor albo fokus (WG-08). Przywrócenie ma w dzienniku własny rodzaj wpisu (`restore`, DN-04).
+
+**Warunki rewizji.** Uwaga właściciela po przypadkowym usunięciu.
+
+---
+
+## D-0025 · Skrót na zgarniętym tekście: „Już w Yoinku”
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-07
+
+**Kontekst.** Menu kontekstowe pokazuje „Usuń”, gdy tekst jest już zgarnięty z tej podstrony. Skrót klawiszowy działa bez menu, więc przed naciśnięciem nie widać, co się stanie.
+
+**Decyzja.** Skrót na tekście już zgarniętym z tej podstrony niczego nie dubluje ani nie usuwa: pasek mówi „Już w Yoinku” i daje przycisk „Usuń”.
+
+**Rozważane alternatywy.**
+- Skrót jako przełącznik, w którym drugie naciśnięcie usuwa: odrzucone, bo usuwanie bez widocznej zapowiedzi to pomyłka czekająca na swoją kolej.
+- Skrót zawsze dopisujący: odrzucone, bo dublowałby wycinki z tej samej podstrony.
+
+**Konsekwencje.** Usunięcie zawsze wymaga wyraźnego wyboru „Usuń”, w menu albo na pasku. Koszt: usunięcie od skrótu to dwa kroki zamiast jednego, a sprawdzenie „czy już jest” musi się zmieścić w budżecie zgarnięcia (jedno zapytanie do indeksu, RZ-04) i dać ten sam klucz co menu (HAK-031).
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0026 · Przedrostek `www.` usuwany z nazwy strony
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** —
+
+**Kontekst.** Wycinki grupują się według strony, czyli hostu. Ta sama witryna bywa dostępna pod `www.example.com` i `example.com`, a linki z różnych miejsc prowadzą raz tu, raz tam.
+
+**Decyzja.** Przedrostek `www.` jest usuwany z nazwy strony przy zapisie, a adres podstrony zostaje taki, jaki był.
+
+**Rozważane alternatywy.**
+- Strona dokładnie równa hostowi: odrzucone, bo jedna witryna rozpadałaby się na dwie grupy.
+- Łączenie wszystkich subdomen w jedną stronę: odrzucone, bo `pl.wikipedia.org` i `en.wikipedia.org` to dla właściciela różne strony, a łączy je dopiero rodzina (KONCEPCJA, „Magazyn”).
+
+**Konsekwencje.** Koszt: rzadkie witryny, w których `www.` i domena bez niego to różne serwisy, zlewają się w jedną stronę; adres podstrony zachowuje pełny host, więc nic nie ginie. Usuwany jest tylko dokładnie przedrostek `www.`, a nie `www2.` ani `m.`.
+
+**Warunki rewizji.** Uwaga właściciela o stronie, którą ta zasada łączy niesłusznie.
+
+---
+
+## D-0027 · Liczniki w okienku są klikalne
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WG-06
+
+**Kontekst.** Okienko pokazuje trzy wielkie liczby. Liczba, która po kliknięciu nic nie robi, jest ślepą uliczką, a panele i wiersze bez akcji to błąd (AGENTS, WG-06).
+
+**Decyzja.** „Dziś” otwiera magazyn w widoku Dni na dzisiejszym dniu, „W {miesiącu}” na bieżącym miesiącu, a „Od początku” zakładkę Statystyki.
+
+**Rozważane alternatywy.**
+- Liczniki tylko do oglądania: odrzucone (WG-06).
+
+**Konsekwencje.** Koszt: magazyn musi umieć otworzyć się na konkretnym dniu i miesiącu, a jedna karta magazynu (RZ-09) przełącza widok zamiast otwierać drugą.
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0028 · Stronicowanie zamiast przewijania w magazynie
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WD-08
+
+**Kontekst.** Magazyn ma mieścić dziesiątki tysięcy wycinków, a pierwsza strona przy 50 000 musi się pokazać w 500 ms (KONCEPCJA, „Budżety dodatku”).
+
+**Decyzja.** Magazyn stronicuje: zakres w postaci „21–40 z 734”, domyślnie 20 wpisów, przejścia także klawiaturą, a samo stronicowanie nie używa słowa „strona”, zarezerwowanego dla hostu (SLOWNIK).
+
+**Rozważane alternatywy.**
+- Nieskończone przewijanie: odrzucone, bo miejsca w liście nie da się zapamiętać ani nazwać liczbą, pamięć rośnie z przewijaniem, a koniec listy jest nieosiągalny.
+- Jedna długa lista z wirtualizacją: odrzucone, bo przy wpisach różnej wysokości (słówko obok fragmentu z tabelą) lista skacze i trudno ją udostępnić czytnikom ekranu.
+
+**Konsekwencje.** Każda strona listy to jedno zapytanie kursorem po indeksie (WD-08). Koszt: więcej klikania niż przy przewijaniu, a wyszukiwanie i filtry liczą trafienia z indeksu, bez wczytywania wszystkiego.
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0029 · Dwie niezależne kopie, a eksport to nie kopia
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** DN-08, FM-06
+
+**Kontekst.** Kopia chroni przed utratą bazy, a eksport służy do czytania i przenoszenia tekstu gdzie indziej. Właściciel może chcieć przenieść same wycinki do czystego Yoinka albo odtworzyć same ustawienia i historię.
+
+**Decyzja.** Są dwie niezależne kopie, magazynu oraz ustawień i statystyk, każda z wersją formatu i sumą kontrolną, a eksport (TXT, MD, JSON) nigdy nie służy do przywracania.
+
+**Rozważane alternatywy.**
+- Jedna kopia wszystkiego: odrzucone, bo nie dałoby się przenieść samych wycinków ani przywrócić ustawień bez nadpisania magazynu.
+- Import z eksportu JSON: odrzucone, bo eksport jest pisany dla ludzi i nie ma wszystkich pól, więc przywracanie z niego dawałoby po cichu niepełne dane.
+
+**Konsekwencje.** Koszt: dwa formaty kopii z własnymi migracjami (DN-09, FM-06) i dwa pliki przy ręcznej kopii. Importer rozpoznaje rodzaj pliku i mówi jasno, gdy dostanie nie ten (DN-08).
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0030 · Pliki wzorcowe formatów wygenerowane skryptem
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** FM-02, FM-07, TE-14
+
+**Kontekst.** `docs/FORMATY.md` opisuje eksport i kopie znak po znaku, a testy porównują wynik dodatku z plikami wzorcowymi bajt w bajt. Wzorce przepisywane ręcznie rozjeżdżają się z dokumentem przy pierwszej poprawce: spacja nierozdzielająca, długość podkreślenia, suma kontrolna.
+
+**Decyzja.** Pliki w `tests/fixtures/wzorce/` (`magazyn.json`, `eksport.txt`, `eksport.md`, `eksport.json`) powstały w planowaniu skryptem, który składał je z tych samych danych przykładowych co przykłady w FORMATACH (FM-02); od tej chwili źródłem prawdy są te pliki razem z dokumentem, a `.gitattributes` chroni je przed zmianą końców linii.
+
+**Rozważane alternatywy.**
+- Wzorce przepisane ręcznie z dokumentu: odrzucone (powód w kontekście).
+- Wzorce tworzone przez sam dodatek przy pierwszym przebiegu testów: odrzucone, bo utrwaliłyby błędy dodatku zamiast je łapać.
+
+**Konsekwencje.** Koszt: zmiana formatu to zmiana dokumentu, wzorca i kodu w jednym commicie (FM-07), a wzorca nie wolno „poprawić” tak, żeby test przeszedł. Na Windowsie wzorzec przechodzi tylko wtedy, gdy git nie zamienił w nim końców linii (WAR-034).
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0031 · Podpis próbny przed wydaniem 1.0.0
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-10, RZ-11, RP-07
+
+**Kontekst.** Pierwsze zgłoszenie dodatku do Mozilli ujawnia sprawy, których lokalny walidator nie widzi, a każdy numer wersji podpisuje się tylko raz. Droga aktualizacji (`update_url`, `updates.json`, suma pliku) działa dopiero na podpisanym pliku.
+
+**Decyzja.** Przed wydaniem 1.0.0 jedna wersja 0.y.z jest podpisana próbnie i zainstalowana w osobnym, świeżym profilu, który potem sam aktualizuje się do 1.0.0 z prawdziwego `updates.json` (P01-K12, WO-19).
+
+**Rozważane alternatywy.**
+- Pierwszy podpis od razu na 1.0.0: odrzucone, bo problem z podpisem spaliłby numer 1.0.0, a drogi aktualizacji nic nie sprawdziłoby przed wydaniem.
+
+**Konsekwencje.** Koszt: jeden numer wersji zużyty na próbę (zapisany w raporcie etapu, żeby nikt go nie użył ponownie) i profil próbny trzymany w `.cache/` do końca pętli.
+
+**Warunki rewizji.** Brak.
+
+---
+
+## D-0032 · Edge jako drukarka podręcznika
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** OD-04, SR-08
+
+**Kontekst.** Podręcznik oddania powstaje jako PDF przez Playwright, a jego funkcja `page.pdf()` działa tylko w silniku Chromium. Yoink jest dodatkiem wyłącznie do Firefoksa (SR-08).
+
+**Decyzja.** PDF podręcznika drukuje Edge zainstalowany w Windowsie (kanał `msedge` w Playwrighcie), co jest jedynym wyjątkiem od SR-08 (OD-04).
+
+**Rozważane alternatywy.**
+- Chromium pobrany przez Playwright: odrzucone, bo to kolejna przeglądarka do pobrania i trzymania na dysku (SR-09), a Edge jest w Windowsie od zawsze.
+- Ręczny druk z Firefoksa: odrzucone, bo to praca dla właściciela, a podręcznik ma powstawać jednym poleceniem.
+
+**Konsekwencje.** Koszt: podręcznik buduje się tylko na Windowsie z Edge'em, a nie w CI na Linuksie (WAR-035). PDF jest wynikiem, a nie źródłem, i trafia do wydania (OD-04).
+
+**Warunki rewizji.** Wrócić, gdy narzędzie testów drugiego poziomu (TE-10) będzie w projekcie: jeśli to WebDriver BiDi, jego polecenie drukowania w Firefoksie (`browsingContext.print`) może zastąpić Edge'a, o ile PDF wyjdzie równie dobry (fonty, podział stron, odnośniki).
+
+---
+
+## D-0033 · Ikona dodatku: chwytak z lampką
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** WG-09, RZ-08
+
+**Kontekst.** WG-09 wymaga własnej ikony na siatce Lucide, a RZ-08 każe ikonie na pasku pokazywać stan wskaźnika tymi samymi kształtami co kropka nad „i”. Przy 16 px na kształt stanu zostaje kilka pikseli, więc znak musi mu oddać jak najwięcej miejsca i nie może się mylić z innymi ikonami paska.
+
+**Decyzja.** Znak to chwytak z automatu (linka i dwa zaokrąglone ramiona), który trzyma lampkę wskaźnika: zielone kółko, szary pierścień, żółty trójkąt, czerwony krzyżyk albo niebieski romb. Ikona dodatku to ten sam znak na kaflu jasnej Matówki. Pliki są w `src/icons/` z paczki startowej, obejrzane w 16, 32 i 96 px na jasnym i ciemnym pasku (RZ-08).
+
+**Rozważane alternatywy.**
+- Litera Y z lampką w rozwidleniu: odrzucona, bo w każdym rozmiarze czytała się jak ludzik z rękami w górze, a w stanie „nie działa” jak ludzik z krzyżykiem zamiast głowy.
+- Samo „ı” z lampką, jak w nazwie: odrzucone, bo na pasku wygląda jak ikona informacji, a niebieski romb stanu „informacja” pogłębiałby pomyłkę.
+- Cała nazwa „Yoink”: odrzucona, bo w 16 px jest nieczytelna.
+
+**Konsekwencje.** Koszt: znak nie zawiera litery Y, więc ikona sama nie podaje nazwy dodatku; nazwę niesie podpowiedź przycisku i okienko. W 16 px kształty stanów rozróżnia się słabiej niż kolory, dlatego problem pokazuje też plakietka (domyślnie „przy problemie”, RZ-08).
+
+**Warunki rewizji.** Wrócić, gdy zrzuty paska (TE-11) pokażą stan nieczytelny w którymś motywie.
+
+---
+
+## D-0034 · Przycisk Yoinka od razu na pasku narzędzi
+
+**Data:** 2026-12-09 · **Status:** przyjęta
+**Etap:** planowanie · **Dotknięte reguły:** RZ-01, ST-28, OD-02
+
+**Kontekst.** Firefox chowa przycisk nowego dodatku w menu rozszerzeń i zapamiętuje to miejsce na zawsze dla identyfikatora dodatku (HAK-072). Wskaźnik stanu i plakietka mają sens tylko na widoku, a KONCEPCJA umieszcza okienko pod ikoną na pasku narzędzi.
+
+**Decyzja.** Manifest ma `action.default_area` ustawione na `navbar` od pierwszej wersji, a strażnik pilnuje tej wartości (ST-28).
+
+**Rozważane alternatywy.**
+- Domyślne menu rozszerzeń: odrzucone, bo wskaźnik byłby niewidoczny, a naprawa wymagałaby ręcznego przypięcia.
+- Pasek kart albo pasek zakładek: odrzucone, bo bywają ukryte albo przewijane.
+
+**Konsekwencje.** Koszt: przycisk zajmuje miejsce na pasku od pierwszej chwili. Właściciel może go przenieść ręcznie, a Firefox zapamięta jego wybór zamiast wartości z manifestu.
+
+**Warunki rewizji.** Brak.

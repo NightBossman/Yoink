@@ -1,0 +1,5 @@
+# STOPER
+
+Czas produkcji: ile trwał każdy etap i każde inne zadanie, od pierwszej do ostatniej akcji agenta w ramach polecenia, które je rozpoczęło. Pytania właściciela po zakończeniu pracy i pauzy w punktach kontrolnych się nie liczą. Zasady: `ZASADY-PRACA.md`, PA-07.
+
+Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz. Jeden etap albo zadanie to jeden wiersz, z tematem commita do identyfikacji. Po zamknięciu kategorii pod jej tabelą stoi podsumowanie: liczba etapów, średnia, mediana, najdłuższy i najkrótszy etap oraz etapy dłuższe niż dwukrotność mediany.

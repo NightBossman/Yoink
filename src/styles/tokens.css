@@ -1,0 +1,73 @@
+:root {
+  /* Jedyne źródło kolorów, odstępów, kształtu, krojów i ruchu: każdy styl w dodatku bierze wartości stąd. Zasady: WG-01. */
+  /* Wartości pochodzą z wariantu „C · Matówka” wybranego w pokazie stylów: matowe szkło na kolorowym rozmyciu. */
+  /* Rodziny barw interfejsu: turkus (przewodni), koral (akcent), fiolet atramentowy (tekst i podbarwienie), biel szkła. */
+
+  /* Tło: szarość i kolorowe plamy rozmycia dozwolone, bo to scenografia, a nie powierzchnia */
+  --color-bg: #DCE2F4;
+  --color-bg-blob-1: #8FE3D2;
+  --color-bg-blob-2: #C3B8FA;
+  --color-bg-blob-3: #FFC2B8;
+  --color-bg-blob-4: #A9C8FF;
+
+  /* Powierzchnie: szkło dla interfejsu, pełne tło dla ustawień i długiego czytania (WG-16) */
+  --color-surface-glass: rgba(255, 255, 255, 0.56);
+  --color-surface-solid: #F7F8FC;
+  --color-surface-raised: #FFFFFF;
+
+  /* Kolory przewodni i akcentu, każdy z kolorem tekstu, który na nim leży */
+  --color-primary: #0B7A6E;
+  --color-primary-ink: #FFFFFF;
+  --color-primary-text: #0B7A6E;
+  --color-accent: #FF6B6B;
+  --color-accent-ink: #1E1B3A;
+  --color-accent-text: #C2384A;
+
+  /* Tekst; drobny druk to jedyne miejsce, gdzie wolno zejść w stronę szarości */
+  --color-text: #1E1B3A;
+  --color-text-2: #3B3760;
+  --color-text-fine: #4B4870;
+
+  /* Tło każdego ciemnego elementu, na którym czyta się tekst; wybór właściciela, zapisany w DECYZJE (D-0004) */
+  --color-reading-dark: #1E1E1E;
+  --color-reading-dark-text: #E6E6E6;
+
+  /* Pas zakreślacza na stronach: na jasnym i na ciemnym tle cudzej strony */
+  --color-highlight: rgba(255, 107, 107, 0.38);
+  --color-highlight-on-dark: rgba(255, 107, 107, 0.5);
+
+  /* Kolory stanów wskaźnika: poza limitem barw, rozróżniane także kształtem */
+  --color-success: #12B886;
+  --color-paused: #8E8BA8;
+  --color-warning: #F59F00;
+  --color-error: #E03131;
+  --color-info: #4C6EF5;
+
+  /* Odstępy: skala wielokrotności 4 px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Kształt, głębia i szkło; siła rozmycia stała, animuje się tylko przezroczystość */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-soft: 0 10px 30px -18px rgba(30, 27, 58, 0.35);
+  --shadow-lift: 0 30px 60px -26px rgba(30, 27, 58, 0.45);
+  --glass-blur: 22px;
+  --glass-border: 1px solid rgba(255, 255, 255, 0.85);
+
+  /* Typografia: dwa kroje z polskimi znakami (pakiety Fontsource, dołączone do dodatku) */
+  --font-display: 'Manrope Variable', Manrope, system-ui, sans-serif;
+  --font-body: 'Inter Variable', Inter, system-ui, sans-serif;
+
+  /* Ruch: wejście zwalnia na końcu, wyjście przyspiesza na początku i jest krótsze */
+  --dur-in: 220ms;
+  --dur-out: 140ms;
+  --ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.4, 0, 1, 1);
+}

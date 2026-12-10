@@ -1,0 +1,55 @@
+# Formularz zgłoszenia błędu, po polsku (RP-04).
+name: Błąd
+description: Yoink działa inaczej, niż powinien.
+labels: ["błąd"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Luki w zabezpieczeniach zgłaszaj prywatnie**, przez [formularz zgłoszenia](https://github.com/NightBossman/Yoink/security/advisories/new), a nie tutaj.
+
+        Nie dołączaj swoich wycinków ani plików kopii: do odtworzenia błędu wystarczy strona przykładowa i opis kroków.
+  - type: textarea
+    id: opis
+    attributes:
+      label: Co się stało
+      description: Krótko, co poszło nie tak.
+    validations:
+      required: true
+  - type: textarea
+    id: kroki
+    attributes:
+      label: Jak to powtórzyć
+      placeholder: |
+        1. Otwórz stronę …
+        2. Zaznacz tekst …
+        3. Wybierz z menu kontekstowego …
+    validations:
+      required: true
+  - type: textarea
+    id: oczekiwane
+    attributes:
+      label: Co powinno się stać
+    validations:
+      required: true
+  - type: input
+    id: wersja-yoinka
+    attributes:
+      label: Wersja Yoinka
+      description: Ustawienia, sekcja „O dodatku”.
+      placeholder: np. 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: wersja-firefoksa
+    attributes:
+      label: Wersja Firefoksa
+      description: Menu Firefoksa → Pomoc → O programie Firefox.
+      placeholder: np. 147.0
+    validations:
+      required: true
+  - type: textarea
+    id: zrzuty
+    attributes:
+      label: Zrzuty ekranu i komunikaty
+      description: Opcjonalnie. Zamaż na zrzutach wszystko, czego nie chcesz pokazywać publicznie.

@@ -1,0 +1,26 @@
+# Ustawienia edytora dla całego repo (https://editorconfig.org). Zasady kodowania: SR-05, GT-07.
+# Ten plik i .gitattributes trafiają do repo przed pierwszym `git add` (WAR-010).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Łamanie wiersza w Markdown robisz pustą linią albo ukośnikiem `\` na końcu, nigdy dwiema spacjami,
+# bo edytor je usunie, a w diffie są niewidoczne.
+
+[*.rs]
+indent_size = 4
+
+# Pliki wzorcowe porównywane bajt w bajt: edytor niczego w nich nie poprawia (FM-07, WAR-034).
+[tests/fixtures/**]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset
