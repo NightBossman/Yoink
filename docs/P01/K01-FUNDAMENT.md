@@ -71,7 +71,7 @@ Wynik (2026-12-10): Test dymny przechodzi na obu poziomach; drugi to własny kli
 **Pułapki:** reguła z literówką albo złym typem wyłącza się po cichu (WAR-011), dlatego test każdej reguły na fragmencie negatywnym jest obowiązkowy. Wyjątki dla konkretnych modułów zapisujesz w konfiguracji ESLinta z komentarzem i odwołaniem do reguły, a nie komentarzami wyłączającymi w kodzie.
 **Gotowe, gdy:** test fragmentów negatywnych przechodzi, czyli każdy fragment daje dokładnie oczekiwany błąd.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Szesnaście fragmentów daje dokładnie oczekiwane błędy, a celowa literówka w tabeli zakazów wywraca test; zakazy z tabeli `BANS` i dwie reguły własne (D-0041, D-0042).
 
 ---
 
