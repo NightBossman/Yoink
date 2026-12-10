@@ -32,7 +32,7 @@ Nie wykonujesz etapów z planu. Etapy należą do kierownika.
 - czytać i ruszać skrzynki właściciela (`_skrzynka/`): obsługuje ją wyłącznie kierownik,
 - usuwać czegokolwiek poza własnym zagajnikiem,
 - powoływać subagentów,
-- dotykać procesu na porcie 5173, serwerów kierownika (porty od 5174 do 5189) i profilu przeglądarki właściciela,
+- dotykać procesów na portach 5173 i 4173, serwerów kierownika (porty od 5174 do 5189) i profilu przeglądarki właściciela,
 - łamać twardych reguł z `AGENTS.md`.
 
 ## Pull request
