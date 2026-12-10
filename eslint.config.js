@@ -16,6 +16,14 @@ const REMOTE_IMPORTS = ['ImportDeclaration', 'ImportExpression', 'ExportAllDecla
   (type) => `${type}[source.value=/^https?:/]`,
 );
 
+/** Selektory importu wartości z modułu o nazwie pasującej do wzorca, statycznego i dynamicznego; typy są dozwolone. */
+const valueImportsFrom = (pattern) => [
+  `ImportDeclaration[importKind!='type'][source.value=${pattern}]`,
+  `ImportExpression[source.value=${pattern}]`,
+  `ExportAllDeclaration[exportKind!='type'][source.value=${pattern}]`,
+  `ExportNamedDeclaration[exportKind!='type'][source.value=${pattern}]`,
+];
+
 /** Zakazy z AGENTS i zasad: `scope` to miejsca, gdzie zakaz obowiązuje (domyślnie src/), `allow` to wyjątki. */
 const BANS = [
   {
@@ -28,6 +36,17 @@ const BANS = [
     why: 'indexedDB tylko w warstwie danych src/data/; reszta dodatku korzysta z jej funkcji (AGENTS, HAK-047).',
     globals: ['indexedDB'],
     allow: ['src/data/'],
+  },
+  {
+    // Biblioteka sięga po indexedDB sama, więc zakaz zmiennej globalnej jej nie obejmuje (D-0052).
+    why: 'Biblioteka idb tylko w warstwie danych src/data/; reszta dodatku korzysta z jej funkcji (DN-01, HAK-047).',
+    syntax: valueImportsFrom('/^idb$/'),
+    allow: ['src/data/'],
+  },
+  {
+    why: 'Skrypt na stronie nie otwiera bazy: jego IndexedDB to baza strony, więc prosi tło wiadomością (RZ-03, HAK-047).',
+    syntax: valueImportsFrom('/^(@|\\.\\.)\\Wdata\\W(?!settings\\W)/'),
+    scope: ['src/content/'],
   },
   {
     why: 'browser.storage tylko w module ustawień src/data/settings/ (DN-10).',

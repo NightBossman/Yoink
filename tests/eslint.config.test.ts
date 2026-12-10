@@ -32,6 +32,14 @@ const FIXTURES: Record<string, Expected[]> = {
     { line: 2, rule: GLOBALS, ref: 'HAK-047' },
     { line: 3, rule: PROPERTIES, ref: 'HAK-047' },
   ],
+  'src/background/idb.ts': [
+    { line: 2, rule: SYNTAX, ref: 'DN-01' },
+    { line: 5, rule: SYNTAX, ref: 'DN-01' },
+  ],
+  'src/content/database.ts': [
+    { line: 2, rule: SYNTAX, ref: 'RZ-03' },
+    { line: 6, rule: SYNTAX, ref: 'RZ-03' },
+  ],
   'src/data/storage.ts': [
     { line: 3, rule: PROPERTIES, ref: 'DN-10' },
     { line: 4, rule: PROPERTIES, ref: 'DN-10' },
@@ -129,6 +137,11 @@ describe('fragmenty negatywne lintera', () => {
 /** Kod, który w swoim module jest dozwolony, a poza nim łamie zakaz z fragmentów negatywnych. */
 const ALLOWED: [path: string, code: string][] = [
   ['src/data/database.ts', "export const request = indexedDB.open('yoink');\n"],
+  ['src/data/open.ts', "import { openDB } from 'idb';\n\nexport const db = openDB('yoink');\n"],
+  [
+    'src/content/settings.ts',
+    "import '@/data/settings/store';\nimport type { SnippetRecord } from '@/data/schema';\n\nexport type Record = SnippetRecord;\n",
+  ],
   [
     'src/data/settings/store.ts',
     "export const all = browser.storage.local.get();\nexport const db = indexedDB.open('yoink');\n",
