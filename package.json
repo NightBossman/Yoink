@@ -1,0 +1,25 @@
+{
+  "name": "yoink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dodatek do Firefoksa: zgarnij zaznaczony tekst z menu kontekstowego i trzymaj wycinki w jednym magazynie, według stron i dni.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^24.14.0"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "build": "node scripts/load-limiter.mjs vite build",
+    "lint:addon": "node scripts/load-limiter.mjs web-ext lint",
+    "firefox": "web-ext run",
+    "dev": "vite --port 5173 --strictPort"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.60.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "web-ext": "^10.9.0"
+  }
+}

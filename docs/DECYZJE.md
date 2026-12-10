@@ -733,3 +733,41 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Koszt: do wydania 1.0.0 strona repo pokazuje pustą sekcję pakietów. Instrukcja przy 1.0.0 ma o jeden krok więcej.
 
 **Warunki rewizji.** GitHub udostępni te przełączniki przez API: wtedy ustawia je kierownik sam, przez `gh`.
+
+---
+
+## D-0036 · Node 24 LTS
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E02 · **Dotknięte reguły:** RZ-10, SR-10
+
+**Kontekst.** Etap każe przypiąć wersję LTS Node w `.nvmrc` i `engines`. W grudniu 2026 roku aktywnym LTS jest Node 26 (Lithium), a Node 24 (Krypton) jest w utrzymaniu do 30 kwietnia 2028 roku. Na komputerze właściciela jest Node 24.14 bez menedżera wersji, a inne jego projekty korzystają z tego samego, systemowego Node.
+
+**Decyzja.** Projekt używa Node 24: `.nvmrc` zawiera `24`, a `engines.node` to `^24.14.0`.
+
+**Rozważane alternatywy.**
+- Node 26: odrzucone, bo wymaga zmiany systemowego Node albo instalacji menedżera wersji na komputerze właściciela, co dotyka jego pozostałych projektów, bez żadnej korzyści dla Yoinka.
+- Dokładna wersja w `.nvmrc` (np. `24.14.1`): odrzucone, bo wynik budowania nie zależy od wersji poprawkowej Node (dwa buildy porównane sumami), a dokładny numer wymuszałby ręczne podbijanie przy każdej poprawce bezpieczeństwa.
+
+**Konsekwencje.** Łatwiej: lokalnie, w CI i u recenzenta Mozilli działa ta sama linia Node bez instalowania czegokolwiek u właściciela. Koszt: projekt nie korzysta z nowości Node 26, a w kwietniu 2028 roku linia 24 traci wsparcie.
+
+**Warunki rewizji.** Wrócić przed końcem wsparcia Node 24 albo gdy narzędzie projektu przestanie go obsługiwać.
+
+---
+
+## D-0037 · Narzędzie budowania: Vite z `web-ext`
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E02 · **Dotknięte reguły:** RZ-01, RZ-03, RZ-05, RZ-10, ST-21, ST-28, PL-01
+
+**Kontekst.** KONCEPCJA zostawiła wybór między gotową platformą do budowania rozszerzeń (WXT 0.21.5) a Vite 8 z narzędziem Mozilli `web-ext` 10.9. Oba warianty zbudowano na próbę z tym samym tłem, kartą ustawień w Svelte 5 i skryptem do wstrzykiwania. Oba dały tło jako stronę zdarzeń (`background.scripts`), przeszły `web-ext lint` bez błędów (z tymi samymi dwoma ostrzeżeniami, WAR-039), wczytały się do Firefoksa Beta 163 bez błędów i dały identyczny wynik w dwóch kolejnych buildach. Różnice: WXT dokłada 105 własnych pakietów (170 wobec 65, nie licząc `web-ext`, którego potrzebują oba), ma wersję 0.x z przełomowymi zmianami między wydaniami, w trybie deweloperskim zmienia politykę bezpieczeństwa stron dodatku i owija kod własnym środowiskiem; w zamian daje przeładowywanie stron w locie i gotowe budowanie skryptów na strony jako samodzielnych plików.
+
+**Decyzja.** Dodatek buduje Vite z wtyczką `@sveltejs/vite-plugin-svelte`, a lint, podgląd i podpis robi `web-ext`; manifest składa własna wtyczka w `vite.config.ts` ze źródłowego `src/manifest.json`, wersji z `package.json` i tekstów z `src/i18n/`.
+
+**Rozważane alternatywy.**
+- WXT: odrzucone, bo jego wygody (przeładowanie stron w locie, skrypty na strony) Yoink ma taniej inaczej: strony dodatku działają na serwerze deweloperskim Vite jako zwykłe strony (TE-10), a skrypty na strony to jedno dodatkowe budowanie w formacie IIFE (WAR-033), sprawdzone w próbie. Za to ponad sto pakietów więcej, manifest składany przez cudzy kod i kod owinięty cudzym środowiskiem utrudniają kontrolę manifestu (ST-28) i odtwarzanie dodatku ze źródeł przez Mozillę (RZ-10).
+- Źródłowy manifest w TypeScripcie: odrzucone, bo strażnik w Ruście (ST-28) czyta JSON pewnie, a kod TypeScriptu tylko wyrażeniami regularnymi.
+
+**Konsekwencje.** Łatwiej: manifest jest w jednym pliku JSON bez wersji i bez tekstów (wpisuje je build, który przerywa pracę, gdy źródło je ma albo wskazuje plik, którego nie wytworzył); tło jest modułem (`background.type: module`), więc dzieli kod ze stronami bez kopiowania. Koszt: wtyczkę budowania i budowanie skryptów na strony (K03) utrzymuje projekt; `web-ext run` przeładowuje cały dodatek, a jego otwarte karty nie wczytały się w próbie same od nowa, więc przeładowanie stron w locie jest tylko na serwerze deweloperskim, bez prawdziwego `browser.*`.
+
+**Warunki rewizji.** Wrócić, gdy wtyczka budowania urośnie ponad około 150 linii albo gdy WXT wyda wersję 1.0 z manifestem i środowiskiem pod pełną kontrolą projektu.

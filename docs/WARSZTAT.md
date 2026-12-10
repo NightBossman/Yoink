@@ -159,9 +159,9 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Komunikat:** `MANIFEST_UPDATE_URL`, `update_url not allowed in manifest.json`.
 - **Mylący trop:** dodatek MV3 nie może mieć własnego adresu aktualizacji, więc trzeba go usunąć.
 - **Przyczyna:** walidator domyślnie zakłada dodatek publikowany w katalogu Mozilli, gdzie aktualizacje idą przez katalog. Dodatek dystrybuowany samodzielnie, jak Yoink (D-0011), `update_url` mieć musi.
-- **Rozwiązanie:** `web-ext lint --self-hosted` w skrypcie i w CI; przełącznik wyłącza tylko komunikaty dotyczące katalogu Mozilli. `update_url` zostaje (RZ-01, ST-28).
+- **Rozwiązanie:** `web-ext lint --self-hosted` w skrypcie i w CI; przełącznik wyłącza tylko komunikaty dotyczące katalogu Mozilli. `update_url` zostaje (RZ-01, ST-28). W Yoinku przełącznik siedzi w `web-ext-config.mjs` jako `lint.selfHosted: true`, więc `npm run lint:addon` i CI dostają go same.
 - **Nie działa:** usunięcie `update_url`, żeby lint przeszedł: podpisany plik bez adresu nigdy się nie zaktualizuje.
-- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka, do potwierdzenia w P01-K01
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka, potwierdzone w P01-K01-E02 (web-ext 10.9.0)
 
 ## WAR-023 [AMO] Podpis odrzucony: wersja już istnieje
 - **Komunikat:** `Version already exists. Latest version is: …` (status 409).
@@ -237,6 +237,7 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Mylący trop:** błąd w kodzie skryptu.
 - **Przyczyna:** `scripting.executeScript` z `files` wczytuje skrypt klasyczny, a nie moduł, a narzędzie budowania podzieliło kod na moduły ze wspólnymi kawałkami.
 - **Rozwiązanie:** skrypty wstrzykiwane na strony budowane jako samodzielne pliki bez `import` (format IIFE), z własnym wpisem w konfiguracji budowania i wspólnym kodem wkompilowanym do środka. Test na zbudowanym dodatku (TE-10), bo w trybie deweloperskim błąd potrafi się nie pokazać. Rozmiar tych plików to osobna pozycja przekroju (WD-07, WD-11).
+- **Sprawdzono w P01-K01-E02** (Vite 8.4): osobne `build()` z `build.lib`, `formats: ['iife']` i `emptyOutDir: false` daje samodzielny plik ze wspólnym kodem w środku. Uwaga: `scripting.executeScript` zwraca wartość ostatniego wyrażenia skryptu, a bundler usuwa takie wyrażenie jako martwy kod, więc wynik trzeba oddać jawnie (np. przez `output.footer` albo wiadomość do tła); sposób wybiera K03.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
 
 ## WAR-034 [git] Test pliku wzorcowego pada tylko na Windowsie
@@ -257,6 +258,7 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** bez `--firefox` narzędzie bierze domyślnie zainstalowanego Firefoksa; `--firefox-profile` z nazwą albo ścieżką profilu właściciela używa jego danych, a z `--keep-profile-changes` zapisuje w nim zmiany.
 - **Rozwiązanie:** `--firefox` wskazujący Firefoksa Beta (ścieżka do pliku albo alias, jeśli narzędzie go zna; sprawdź `web-ext run --help`); profil zawsze tymczasowy albo z `.cache/` projektu, nigdy profil właściciela (SR-08). `--keep-profile-changes` wyłącznie z profilem z `.cache/`.
 - **Nie działa:** kopia profilu właściciela „tylko do odczytu”: zawiera jego bazę wycinków, a profilu właściciela nie dotykasz w żadnej postaci (SR-08).
+- **Sprawdzono w P01-K01-E02** (web-ext 10.9.0, Firefox Beta 163): alias `beta` na Windowsie wskazuje folder `Mozilla Firefox` w Program Files, bo instalator Bety używa tego samego folderu co wydanie stabilne. Bez `--firefox-profile` `web-ext` tworzy świeży profil w `%TEMP%` i uruchamia Firefoksa z `-no-remote`, więc działa obok otwartego Firefoksa właściciela. W Yoinku alias stoi w `web-ext-config.mjs`, a inną kompilację podaje zmienna `FIREFOX_BIN`.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** planowanie Yoinka
 
 ## WAR-037 [AMO] Podpis odrzucony z błędem uwierzytelnienia
@@ -273,3 +275,30 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** prawdopodobnie oba pola liczą tylko stare szablony Markdown (`.md`), a nie formularze YAML; `contactLinks` z `config.yml` GraphQL odczytuje poprawnie.
 - **Obejście:** formularz sprawdzasz na podglądzie pliku na GitHubie (`/blob/main/.github/ISSUE_TEMPLATE/<plik>.yml`, działa bez logowania): poprawny pokazuje tabelę „Name, About, Labels” i pola, błędny komunikat o błędzie. Linki kontaktowe: GraphQL `contactLinks`.
 - **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E01, Claude
+
+## WAR-039 [web-ext] `web-ext lint` przy zerze błędów zgłasza dwa ostrzeżenia
+- **Komunikat:** `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION` („requires Firefox for Android 140, which was released before version 142 introduced support for … data_collection_permissions”) oraz `UNSAFE_VAR_ASSIGNMENT`, `Unsafe assignment to innerHTML` w pliku strony z kodem Svelte.
+- **Mylący trop:** trzeba dodać `browser_specific_settings.gecko_android` albo usunąć `innerHTML` z kodu Yoinka.
+- **Przyczyna:** bez klucza `gecko_android` walidator przyjmuje dla Androida tę samą minimalną wersję co dla komputera (140), a deklaracja zbierania danych działa na Androidzie od 142. Drugie ostrzeżenie dotyczy środowiska Svelte, które buduje stałe szablony komponentów przez `innerHTML` z napisów wygenerowanych przy kompilacji, a nie z treści stron.
+- **Rozwiązanie:** oba ostrzeżenia zostają. Klucz `gecko_android` deklarowałby wersję na telefon, której Yoink nie ma (KONCEPCJA, „Platformy”). Treść wycinków nigdy nie trafia do `innerHTML` (AGENTS, twarde reguły; reguła ESLinta z P01-K01-E05). Każde inne ostrzeżenie albo błąd to nowa sprawa.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude, web-ext 10.9.0
+
+## WAR-040 [web-ext] Po zabiciu `web-ext run` zostaje Firefox i jego tymczasowy profil
+- **Objaw:** po `taskkill /T /F` na procesie `web-ext run` (albo ogranicznika, który go uruchomił) okno Firefoksa z dodatkiem dalej działa, a w `%TEMP%` zostaje folder `firefox-profile…`.
+- **Mylący trop:** `taskkill /T` zamyka całe drzewo procesów.
+- **Przyczyna:** `firefox.exe` uruchomiony przez `web-ext` przekazuje pracę nowemu procesowi i sam się kończy, więc prawdziwy Firefox nie jest już potomkiem `web-ext`. Profil tymczasowy `web-ext` usuwa tylko przy zwykłym zakończeniu.
+- **Rozwiązanie:** proces Firefoksa wybierasz po linii poleceń: `Get-CimInstance Win32_Process -Filter "Name='firefox.exe'" | Where-Object { $_.CommandLine -match 'firefox-profile' }`, zamykasz go przez `taskkill /T /F /PID`, a potem usuwasz folder profilu z `%TEMP%` (profil testowy jest odtwarzalny, SR-09). Filtr `firefox-profile` nie łapie Firefoksa właściciela, który działa na profilu bez tego członu w ścieżce.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude
+
+## WAR-041 [web-ext] Plik konfiguracji odrzuca znaną opcję
+- **Komunikat:** `UsageError: The config file at … specified an unknown option: "noInput"`.
+- **Mylący trop:** opcja nie istnieje w tej wersji `web-ext`.
+- **Przyczyna:** opcje globalne (`noInput`, `sourceDir`, `artifactsDir`, `verbose`) stoją na najwyższym poziomie pliku `web-ext-config.mjs`, a w sekcjach `run`, `lint`, `sign` tylko opcje danego polecenia.
+- **Rozwiązanie:** opcję przenosisz na najwyższy poziom. Pełną listę dla polecenia daje `web-ext <polecenie> --help`.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude
+
+## WAR-042 [web-ext] Preferencja z wartością JSON psuje profil tymczasowy
+- **Komunikat:** Firefox na starcie: `user.js:75: prefs parse error: unknown keyword`, po `--pref 'extensions.webextensions.uuids={"yoink@nightbossman":"…"}'`.
+- **Przyczyna:** prawdopodobnie zapis do `user.js`: `web-ext` zostawia taką wartość jako napis (`coerceCLICustomPreference`), ale cudzysłowy wewnątrz niej nie dostają znaku ucieczki, więc linia ma błędną składnię. Skutek pewny: preferencja nie działa, a dodatek dostaje losowy identyfikator `moz-extension://`.
+- **Obejście:** nie sprawdzone. Do sprawdzenia przy testach z wczytanym dodatkiem (P01-K01-E04): profil przygotowany z gotowym `user.js` albo ustawienie preferencji przez narzędzie testów.
+- **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude

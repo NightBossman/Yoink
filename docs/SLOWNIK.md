@@ -105,6 +105,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Zestaw dźwięków | `soundProfile` (`silent`, `problemsOnly`, `full`) | Cisza, Tylko problemy albo Pełne. |
 | Preset charakteru | `stylePreset` (`minimal`, `authorVision`, `balance`) | Minimalizm, Wizja autora albo Balans. |
 | Co nowego | `WhatsNew` | Widok zmian po aktualizacji. |
+| Ustawienia | `Settings` | Karta dodatku z sekcjami ustawień, otwierana z okienka i z panelu dodatków Firefoksa (P01-K01-E02). |
 
 ## Eksport, kopie i dane
 

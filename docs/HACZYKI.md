@@ -44,6 +44,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[ruch]` | HAK-007 |
 | `[ekran]` | HAK-022 |
 | `[testy]` | HAK-010 |
+| `[budowanie]` | HAK-073 |
 
 ---
 
@@ -477,3 +478,9 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Objaw:** po instalacji przycisku Yoinka nie widać na pasku: siedzi w menu rozszerzeń (przycisk z puzzlem), a razem z nim wskaźnik stanu i plakietka, których właściciel nie widzi.
 - **Przyczyna:** bez klucza `action.default_area` Firefox umieszcza przycisk nowego dodatku w menu rozszerzeń (wartość `menupanel`). Miejsce zapamiętuje dla identyfikatora dodatku nawet po odinstalowaniu i ponownej instalacji, a identyfikatora Yoinka nie zmienia się nigdy (RZ-01), więc pomyłki z pierwszej instalacji nie naprawi już żaden manifest.
 - **Rozwiązanie:** `"default_area": "navbar"` w kluczu `action` od pierwszej wersji (RZ-01, D-0034), pilnowane przez strażnika (ST-28). Przycisk, który już trafił do menu rozszerzeń, właściciel przypina ręcznie z menu pod prawym przyciskiem; podręcznik pokazuje jak (OD-02).
+
+## HAK-073 [budowanie] Build twierdzi, że strony z manifestu nie powstały
+- **Objaw:** `npm run build` przerywa się komunikatem „Manifest wskazuje pliki, których build nie wytworzył: pages/settings/index.html”, choć strona istnieje w `src/` i jest w `ENTRIES`.
+- **Przyczyna:** Vite dopisuje pliki HTML do wyniku w kroku `generateBundle`, tym samym, w którym wtyczka Yoinka sprawdza manifest. Wtyczka uruchomiona w zwykłej kolejności widzi wynik bez stron.
+- **Rozwiązanie:** krok `generateBundle` wtyczki `yoink-addon` ma `order: 'post'`, więc działa po wtyczkach Vite (D-0037).
+- **Odkryto:** P01-K01-E02, `vite.config.ts`, wtyczka `addon()`.

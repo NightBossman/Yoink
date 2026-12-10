@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": ["menus", "activeTab", "scripting", "storage", "unlimitedStorage", "alarms", "downloads"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_area": "navbar",
+    "default_icon": "icons/toolbar-ink-dark.svg",
+    "theme_icons": [
+      { "dark": "icons/toolbar-ink-dark.svg", "light": "icons/toolbar-ink-light.svg", "size": 16 },
+      { "dark": "icons/toolbar-ink-dark.svg", "light": "icons/toolbar-ink-light.svg", "size": 32 }
+    ]
+  },
+  "options_ui": {
+    "page": "pages/settings/index.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "yoink@nightbossman",
+      "strict_min_version": "140.0",
+      "update_url": "https://nightbossman.github.io/Yoink/updates.json",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

@@ -158,7 +158,10 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 
 | Komenda | Co robi | Od etapu |
 |---|---|---|
-| `npm run dev` | strony dodatku na serwerze deweloperskim właściciela pod `http://localhost:5173`, z `--strictPort` | `P01-K01` |
+| `npm run dev` | strony dodatku na serwerze deweloperskim właściciela pod `http://localhost:5173`, z `--strictPort`; agent uruchamia `npx vite --port 5174 --strictPort` (SR-07) | `P01-K01` |
+| `npm run build` | dodatek w `dist/` przez ogranicznik: manifest z wersją z `package.json` i tekstami z `src/i18n/` (D-0037) | `P01-K01` |
+| `npm run lint:addon` | `web-ext lint` na `dist/`, z `--self-hosted` z `web-ext-config.mjs`; dwa stałe ostrzeżenia opisuje WAR-039 | `P01-K01` |
+| `npm run firefox` | `web-ext run`: zbudowany dodatek w Firefoksie Beta na tymczasowym profilu, przeładowany po każdym `npm run build`; bez ogranicznika, bo trwa do zamknięcia; zamykanie: WAR-040 | `P01-K01` |
 | `node scripts/stoper.mjs start` / `stop "temat commita"` | stoper czasu produkcji: pierwsza i ostatnia akcja sesji; `--zamyka` przy etapie zamykającym kategorię (PA-07) | `P01-K01` |
 | `node scripts/stoper.mjs status` / `pauza PXX-KYY-EZZ` / `wznow` | czas pracy od startu oraz pauza i wznowienie w punkcie kontrolnym (PA-09) | `P01-K01` |
 | `npm run shots` | zrzuty ekranów zmienionych w etapie, w profilach TE-11, w wersji zwykłej, rozmytej i szarej, do `.cache/zrzuty/` (WG-15) | `P01-K01` |
