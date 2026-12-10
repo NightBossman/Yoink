@@ -82,7 +82,7 @@ Wynik (2026-12-10): Szesnaście fragmentów daje dokładnie oczekiwane błędy, 
 **Pułapki:** strażnik nie dubluje ESLinta ani knipa (ST-03). Lista dozwolonych uprawnień w konfiguracji strażnika jest przepisana z KONCEPCJI jeden do jednego i ma test, który porównuje obie listy, żeby się nie rozjechały. Hak na Windowsie uruchamia Git Bash, a na Linuksie zwykły `sh`: żadnych konstrukcji tylko z Basha.
 **Gotowe, gdy:** commit z czterolinijkowym komentarzem, z tekstem wpisanym na sztywno w komponencie albo z dodatkowym uprawnieniem w manifeście jest odrzucany, a polecenie uruchomione przez ogranicznik w trybie oszczędnym ma maskę rdzeni `3` i priorytet `BelowNormal`, razem z procesami potomnymi.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Strażnik w Ruście (0,3 s, `--staged` 0,25 s), hak z ESLintem na indeksie i bramki z `--od`; cztery próbne commity odrzucone, ogranicznik daje maskę 3 i `BelowNormal` całemu drzewu.
 
 ---
 
