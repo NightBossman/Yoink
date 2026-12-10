@@ -48,7 +48,7 @@ Wynik (2026-12-10): Warstwa danych w `src/data/` z bazą `yoink` w wersji 1, mig
 **Pułapki:** licznik liczy zgarnięcia, usunięcie nic z niego nie odejmuje (DN-05). Wpis dziennika nie ma treści, tytułu ani adresu podstrony (DN-04, AGENTS). Przebudowa jest odtwarzalna, więc może iść w paczkach; zapis faktu musi być atomowy, więc idzie w jednej transakcji (DN-07). Generator jest narzędziem testów i pomiarów: nie trafia do zbudowanego dodatku.
 **Gotowe, gdy:** na danych z generatora przebudowa od zera daje podsumowania identyczne z przyrostowymi, po zmianie granicy dnia na 4:00 wpisy z 1:30 przechodzą do poprzedniego dnia, a odczyt trzech liczników nie dotyka dziennika (sprawdzone podglądem zapytań w teście).
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Fakty, dziennik, podsumowania z grupami i przebudowa całymi dniami w `src/data/`, generator ze skalą testową i danymi skrajnymi; 34 nowe testy, w tym przebudowa równa zapisowi przyrostowemu i bazie zapisanej od początku z granicą 4:00 (D-0053, D-0054).
 
 ---
 

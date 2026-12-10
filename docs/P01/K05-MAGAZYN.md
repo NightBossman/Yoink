@@ -32,7 +32,7 @@
 
 **Cel:** wycinki pogrupowane według dnia, z granicą dnia z ustawień.
 **Zakres:** widok Dni z nagłówkami „Dziś”, „Wczoraj”, a dalej pełne daty z dniem tygodnia, rok tylko inny niż bieżący (PL-06); grupy według pola `day`, czyli z uwzględnieniem ustawienia „Dzień zaczyna się o…” w sekcji „Magazyn” (domyślnie o północy); zmiana granicy uruchamia przeliczenie z K02 z widocznym postępem i informacją, że liczniki pokazują stan sprzed zmiany do jego końca (DN-11); liczniki „Dziś” i „W {miesiącu}” w okienku otwierają teraz widok Dni na dzisiejszym dniu i na bieżącym miesiącu (WG-06).
-**Pułapki:** nagłówek „Dziś” po północy przy granicy 4:00 nadal oznacza poprzedni dzień kalendarzowy; test z podstawianym zegarem (TE-05). Wycinek zgarnięty na wyjeździe w innej strefie zostaje w dniu, w którym był zgarnięty, liczonym z zapisanego przesunięcia (DN-11). Daty składane wyłącznie z `Intl` i tablic z `src/i18n/`, nigdy ręcznie (PL-06).
+**Pułapki:** nagłówek „Dziś” po północy przy granicy 4:00 nadal oznacza poprzedni dzień kalendarzowy; test z podstawianym zegarem (TE-05). Wycinek zgarnięty na wyjeździe w innej strefie zostaje w dniu, w którym był zgarnięty, liczonym z zapisanego przesunięcia (DN-11). Daty składane wyłącznie z `Intl` i tablic z `src/i18n/`, nigdy ręcznie (PL-06). Przeliczenie zleca tło przez `changeDayStartHour(db, stara, nowa)` po zmianie ustawienia, prowadzi je `continueRebuild`, a przy każdym starcie tła `continueRebuild` dokańcza przebudowę przerwaną zamknięciem przeglądarki (D-0053).
 **Gotowe, gdy:** zgarnięcie o 1:30 przy granicy 4:00 jest w widoku Dni pod „Wczoraj” (z perspektywy kalendarza), a w szczegółach ma prawdziwą godzinę; kliknięcie „Dziś” w okienku otwiera widok Dni na dzisiejszym dniu.
 
 <!-- Wynik (RRRR-MM-DD): … -->
