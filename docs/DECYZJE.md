@@ -714,3 +714,22 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Koszt: przycisk zajmuje miejsce na pasku od pierwszej chwili. Właściciel może go przenieść ręcznie, a Firefox zapamięta jego wybór zamiast wartości z manifestu.
 
 **Warunki rewizji.** Brak.
+
+---
+
+## D-0035 · Sekcje strony repo ustawiane razem z obrazem podglądu
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E01 · **Dotknięte reguły:** RP-03, RP-08, PA-04
+
+**Kontekst.** RP-03 każe pokazać na stronie repo wydania i środowiska, a ukryć pakiety. GitHub nie udostępnia tych przełączników ani w REST, ani w GraphQL; są tylko w przeglądarce, na koncie właściciela. Sekcja środowisk pojawia się dopiero po pierwszej publikacji na Pages (P01-K01-E07), a obraz podglądu (RP-08) i tak wymaga jednej wizyty właściciela w ustawieniach repo przy wydaniu 1.0.0.
+
+**Decyzja.** Przełączniki sekcji ustawia właściciel w tej samej instrukcji co obraz podglądu, przy wydaniu 1.0.0; do tego czasu strona repo ma ustawienia domyślne GitHuba.
+
+**Rozważane alternatywy.**
+- Osobna instrukcja dla właściciela od razu: odrzucona, bo to praca domowa dla rzeczy czysto kosmetycznej, a sekcji środowisk jeszcze nie ma.
+- Logowanie na konto właściciela w przeglądarce agenta: odrzucone, bo logowanie na jego konto należy do niego (PA-04).
+
+**Konsekwencje.** Koszt: do wydania 1.0.0 strona repo pokazuje pustą sekcję pakietów. Instrukcja przy 1.0.0 ma o jeden krok więcej.
+
+**Warunki rewizji.** GitHub udostępni te przełączniki przez API: wtedy ustawia je kierownik sam, przez `gh`.

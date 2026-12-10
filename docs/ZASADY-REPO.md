@@ -21,7 +21,7 @@ Ustawiasz przez `gh repo edit` w P01-K01 i poprawiasz przy każdym oddaniu:
 - **Opis:** jedno zdanie po polsku, czym jest dodatek, w słowach zrozumiałych bez kontekstu (PL-13), najważniejsze na początku, np. „Dodatek do Firefoksa: zgarnij zaznaczony tekst z menu kontekstowego i trzymaj wycinki w jednym magazynie”.
 - **Strona:** strona dodatku na GitHub Pages (RP-06).
 - **Tematy** (topics): 6–10, wyłącznie małymi literami i łącznikami. Mieszanka angielskich i polskich: rodzaj (`firefox-addon`, `firefox-extension`, `webextension`), przeznaczenie (`text-snippets`, `highlighter`, `read-later`), technologie (`svelte`, `typescript`, `vite`), język (`polish`, `polski`).
-- **Sekcje na stronie repo:** widoczne wydania i środowiska (Pages); pakiety ukryte.
+- **Sekcje na stronie repo:** widoczne wydania i środowiska (Pages); pakiety ukryte. Te przełączniki nie mają API, więc ustawia je właściciel razem z obrazem podglądu (RP-08, D-0035).
 
 ## RP-04 Pliki, które GitHub rozpoznaje
 
@@ -62,7 +62,7 @@ Ustawienia, których nie da się włączyć przez `gh`, trafiają do „Spraw w�
 
 ## RP-08 Obraz podglądu
 
-Obraz 1280×640, który pokazuje się przy udostępnianiu linku do repo w komunikatorach i serwisach. Robisz go w `.github/media/` ze źródłem w `.github/media/zrodla/` (WG-14). O ile wiadomo, GitHub nie pozwala ustawić go przez API, więc to jedna z niewielu czynności dla właściciela: **raz przy wydaniu 1.0.0**, z instrukcją według PA-04, i ponownie tylko wtedy, gdy wygląd dodatku zmienił się wyraźnie.
+Obraz 1280×640, który pokazuje się przy udostępnianiu linku do repo w komunikatorach i serwisach. Robisz go w `.github/media/` ze źródłem w `.github/media/zrodla/` (WG-14). O ile wiadomo, GitHub nie pozwala ustawić go przez API, więc to jedna z niewielu czynności dla właściciela: **raz przy wydaniu 1.0.0**, z instrukcją według PA-04, i ponownie tylko wtedy, gdy wygląd dodatku zmienił się wyraźnie. Ta sama instrukcja obejmuje przełączniki sekcji strony repo (RP-03, D-0035).
 
 ## RP-09 Przegląd wizytówki
 
