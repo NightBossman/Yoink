@@ -6,7 +6,7 @@
 **Wersja:** 0.1.0 · **Wersja bazy:** 1 (`SCHEMA_VERSION`, P01-K02-E03)
 **Pętla:** P01 · **Kategoria:** P01-K02 Dane, czas i teksty (K01 Fundament zamknięta)
 **Etap w toku:** brak
-**Poprzedni commit:** `P01-K02-E03: Zapisano wynik etapu i dziennik kategorii`
+**Poprzedni commit:** `P01-K02-E03: Poprawiono test transakcji zatwierdzonej w trakcie pracy`
 **Aktualizacja:** 2026-12-10
 
 ## Stan bieżący

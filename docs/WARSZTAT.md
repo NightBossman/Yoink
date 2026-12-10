@@ -431,3 +431,10 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Mylący trop:** błąd sprawdzanego narzędzia albo plików; jego wynik był pełny i poprawny.
 - **Obejście:** powtórzenie tego samego skryptu npm przeszło z kodem 0; liczy się kod wyjścia powtórzenia, a nie samo wystąpienie komunikatu.
 - **Stan:** otwarte (jedno wystąpienie, przyczyna nieznana) · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E02, Claude
+
+## WAR-062 [fake-indexeddb, Vitest] Test czekania poza transakcją przechodzi na Windowsie, a w CI nie
+- **Komunikat:** `AssertionError: promise resolved "'za późno'" instead of rejecting` w teście, w którym praca w transakcji czeka na `setTimeout(0)`.
+- **Mylący trop:** pomocnik transakcji nie wykrywa przedwczesnego zatwierdzenia na Linuksie.
+- **Przyczyna:** `fake-indexeddb` planuje zatwierdzenie transakcji przez `setImmediate`, a kolejność `setImmediate` i `setTimeout(0)` w Node zależy od chwili wywołania. Gdy licznik czasu wróci pierwszy, praca kończy się przed zatwierdzeniem, więc nie ma czego wykrywać.
+- **Rozwiązanie:** test czeka na coś, co na pewno przychodzi po zatwierdzeniu: odczyt przez `db` zamiast `tx` to osobna transakcja, która rusza dopiero po zakończeniu tej z zapisem (`tests/data/transaction.test.ts`). Liczniki czasu w testach bazy tylko tam, gdzie wynik nie zależy od kolejności.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E03, Claude

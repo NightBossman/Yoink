@@ -85,7 +85,8 @@ describe('inTransaction', () => {
   it('praca, która skończyła się po zatwierdzeniu transakcji, daje transactionInactive zamiast sukcesu', async () => {
     const finishedLate = inTransaction(db, ['snippets'], 'readwrite', async (tx) => {
       await tx.store.put(sampleSnippet(1));
-      await outsideTheDatabase();
+      // Odczyt przez `db`, a nie `tx`, to osobna transakcja, która rusza dopiero po zatwierdzeniu tej (WAR-062).
+      await db.get('snippets', sampleSnippet(1).id);
       return 'za późno';
     });
 
