@@ -17,3 +17,10 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 | 2026-12-10 | 10:15 | 10:50 | 0:34:26 | P01-K01-E07: Dodano CI, stronę na Pages i scenariusze twardych reguł |
 
 **Podsumowanie:** etapy: 7 · średnia: 0:29:43 · mediana: 0:26:09 · najdłuższy: P01-K01-E04 (0:53:38) · najkrótszy: P01-K01-E01 (0:08:35) · całość z innymi zadaniami: 3:28:04 · ponad dwukrotność mediany: P01-K01-E04
+
+## P01-K02
+
+| Data | Start | Koniec | Czas | Commit |
+|---|---|---|---|---|
+| 2026-12-10 | 11:07 | 11:23 | 0:15:38 | P01-K02-E01: Dodano moduł czasu z granicą dnia i podstawiany zegar |
+| 2026-12-10 | 11:23 | 11:24 | 0:01:45 | SKR-001: Zmieniono stopkę README |
