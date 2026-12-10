@@ -13,8 +13,7 @@
 ![platforma](https://img.shields.io/badge/platforma-Firefox%20140%2B-0B7A6E?logo=firefoxbrowser&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
-<!-- Wersję główną Vite dopisujesz po wyborze narzędzi w P01-K01-E02, np. badge/Vite-7-646CFF. -->
-![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 
 **Yoink** to dodatek do Firefoksa, który jednym kliknięciem zgarnia zaznaczony tekst ze strony i trzyma wszystkie wycinki w jednym magazynie, poukładane według stron i dni.
 
@@ -67,12 +66,13 @@ Yoink wymaga Firefoksa w wersji 140 lub nowszej. Kolejne wersje instalują się 
 
 ## Uruchomienie ze źródeł
 
-<!-- Polecenia dopasowujesz do narzędzia budowania wybranego w P01-K01-E02. -->
+Potrzebny jest Node 24 (wersja w `.nvmrc`).
 
 ```powershell
 npm ci                               # instalacja zależności
 npm run build                        # zbudowany dodatek w dist/
-npx web-ext run --source-dir dist    # Firefox z tymczasowym profilem i wczytanym dodatkiem
+npm run lint:addon                   # walidator Mozilli na zbudowanym dodatku
+npm run firefox                      # Firefox Beta z tymczasowym profilem i wczytanym dodatkiem
 npm run dev                          # strony dodatku na serwerze deweloperskim: http://localhost:5173
 npm run check                        # testy, lint i reszta bramki
 ```

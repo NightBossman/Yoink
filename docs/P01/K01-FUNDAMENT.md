@@ -26,7 +26,7 @@ Wynik (2026-12-10): Założono publiczne repo z samymi LF i wzorcami bajt w bajt
 **Pułapki:** identyfikator `yoink@nightbossman` jest na zawsze (RZ-01). Tło przez `background.scripts`, nie przez service worker (RZ-03). Żadnej stałej listy `content_scripts` (RZ-05). Wersja w manifeście wyłącznie z `package.json` (GT-03, ST-21). Narzędzie, które wymaga kodu z internetu w wyniku budowania albo `eval`, odpada (RZ-01). Nowa wersja główna Svelte i TypeScript 7 to sprawy zastrzeżone.
 **Gotowe, gdy:** `npm run build` daje dodatek, `web-ext lint` na nim nie zgłasza błędów, a `web-ext run` w jednorazowym profilu wczytuje go do Firefoksa Beta bez błędów w konsoli tła.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Wybrano Vite z `web-ext` po próbie z WXT; build daje dodatek 0.1.0, lint bez błędów, Firefox Beta 163 wczytuje go bez błędów tła.
 
 ---
 
