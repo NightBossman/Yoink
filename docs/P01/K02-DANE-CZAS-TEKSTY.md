@@ -26,7 +26,7 @@ Wynik (2026-12-10): Moduł czasu w `src/time/` i zegar testów; 166 testów z li
 **Pułapki:** nastki (12–14) to `many`, mimo końcówki 2–4 (PL-04). Ułamki łączą się z dopełniaczem liczby pojedynczej (HAK-003). Separator tysięcy to spacja nierozdzielająca, a liczby czterocyfrowe nie mają go wcale (PL-07, HAK-002); w testach znak wpisany jawnie. „We wrześniu”, „we wtorek” (PL-06). Żadnej formy tworzonej regułą (PL-02); słownik PoliMorf nie dostarcza tekstów interfejsu.
 **Gotowe, gdy:** testy sprawdzają formy dla 0, 1, 2, 5, 12, 22, 25, 112, 1,5 i 0,3 dla każdego rzeczownika z PL-05, „3 autorów”, „we wrześniu”, „1234” i „12 345” ze spacją nierozdzielającą, a manifest po budowaniu ma opis i opisy skrótów po polsku.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Moduł `src/i18n/` z formami, liczbami, rzędami wielkości i kalendarzem; 15 rzeczowników sprawdzonych przy 10 liczbach, opisy skrótów z `src/i18n/` w Firefoksie (D-0051).
 
 ---
 

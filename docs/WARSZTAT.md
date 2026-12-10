@@ -425,3 +425,9 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** `vite.config.ts` importuje teksty z `src/i18n/` (manifest, PL-01), a przyszły domyślny tryb wczytywania konfiguracji Vite wymaga rozszerzeń we wszystkich importach, które konfiguracja czyta, także pośrednio.
 - **Rozwiązanie:** pliki czytane przez `vite.config.ts` importują się z rozszerzeniem `.ts` (`tsconfig`: `allowImportingTsExtensions`), z komentarzem w linii importu; reszta `src/` zostaje bez rozszerzeń.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E02, Claude
+
+## WAR-061 [npm, Git Bash] `Segmentation fault` npm po poleceniu, które skończyło się dobrze
+- **Komunikat:** `npm: line 65: … Segmentation fault "$NODE_EXE" "$NPM_CLI_JS" "$@"` zaraz po wyjściu narzędzia (tu `oxfmt --check`: „Finished in … on 91 files”).
+- **Mylący trop:** błąd sprawdzanego narzędzia albo plików; jego wynik był pełny i poprawny.
+- **Obejście:** powtórzenie tego samego skryptu npm przeszło z kodem 0; liczy się kod wyjścia powtórzenia, a nie samo wystąpienie komunikatu.
+- **Stan:** otwarte (jedno wystąpienie, przyczyna nieznana) · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E02, Claude
