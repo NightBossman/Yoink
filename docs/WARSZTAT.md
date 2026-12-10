@@ -396,3 +396,10 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** eksport `parser` pakietu `typescript-eslint` ma tylko `meta` i `parseForESLint`.
 - **Rozwiązanie:** `ts.parser.parseForESLint(tekst, { ecmaVersion: 'latest', sourceType: 'module' }).ast`; błąd składni rzuca wyjątek, więc nadaje się do rozpoznawania kodu w komentarzach (`tools/eslint-rules/commentLimits.js`).
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E05, Claude, typescript-eslint 8.75
+
+## WAR-057 [typescript-eslint, git] Hak na tymczasowym indeksie: „was not found by the project service”
+- **Komunikat:** `Parsing error: …/src/background/comments.ts was not found by the project service. Consider either including it in the tsconfig.json or including it in allowDefaultProject`.
+- **Mylący trop:** brak pliku w `include` w `tsconfig.json`; dopisanie go albo `allowDefaultProject` zmieniłoby konfigurację całego projektu dla testu.
+- **Przyczyna:** ESLint z informacją o typach (`projectService`) sprawdza przez `lintText` tylko ścieżki, które są na dysku; treść może być inna, ale plik musi istnieć. Hak dostaje treść z indeksu, więc plik nowy w indeksie, a nieobecny na dysku, kończy się błędem parsera (commit i tak jest odrzucony).
+- **Rozwiązanie:** test haka wstawia treść naruszenia do istniejącego pliku tego samego rodzaju (`tests/scenariusze/hardRules.test.ts`). Hak uruchamia `git -c core.hooksPath=.githooks hook run pre-commit` z `GIT_INDEX_FILE` w `.cache/`, `GIT_OBJECT_DIRECTORY` w `.cache/` i `GIT_ALTERNATE_OBJECT_DIRECTORIES` wskazującym `.git/objects`: prawdziwy indeks i magazyn obiektów zostają nietknięte, a `git read-tree HEAD` daje czysty punkt wyjścia.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E07, Claude, typescript-eslint 8.75

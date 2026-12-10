@@ -94,4 +94,4 @@ Wynik (2026-12-10): Strażnik w Ruście (0,3 s, `--staged` 0,25 s), hak z ESLint
 **Pułapki:** procedura zamknięcia: PA-01, TE-09, CI-11, WD-09 (w tej kategorii pomiar dotyczy tylko CI i pętli pracy, WD-11). Pusty `updates.json` musi być poprawny, bo zainstalowany później Yoink zacznie go czytać (RZ-11). Workflow wydania (`release.yml`) jeszcze nie powstaje: należy do K12.
 **Gotowe, gdy:** bramka kategorii i CI zielone, strona na Pages odpowiada pod adresem z manifestu, podsumowanie i „Co nowego” napisane.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Bramka kategorii (93 s) i CI (1:53) zielone za pierwszym razem, `updates.json` odpowiada pod adresem z manifestu; hak zatrzymuje 17 naruszeń; kategoria zamknięta na 0.1.0.
