@@ -14,3 +14,6 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 | 2026-12-10 | 05:39 | 06:33 | 0:53:38 | P01-K01-E04: Dodano testy w Firefoksie na dwóch poziomach |
 | 2026-12-10 | 06:34 | 06:58 | 0:23:53 | P01-K01-E05: Dodano reguły projektowe w ESLincie z fragmentami negatywnymi |
 | 2026-12-10 | 07:00 | 07:36 | 0:36:04 | P01-K01-E06: Dodano strażnika repo w Ruście, bramki i hak przed commitem |
+| 2026-12-10 | 10:15 | 10:50 | 0:34:26 | P01-K01-E07: Dodano CI, stronę na Pages i scenariusze twardych reguł |
+
+**Podsumowanie:** etapy: 7 · średnia: 0:29:43 · mediana: 0:26:09 · najdłuższy: P01-K01-E04 (0:53:38) · najkrótszy: P01-K01-E01 (0:08:35) · całość z innymi zadaniami: 3:28:04 · ponad dwukrotność mediany: P01-K01-E04
