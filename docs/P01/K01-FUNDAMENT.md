@@ -37,7 +37,7 @@ Wynik (2026-12-10): Wybrano Vite z `web-ext` po próbie z WXT; build daje dodate
 **Pułapki:** samo `tsc` nie sprawdza komponentów Svelte (WAR-012). Knip musi znać wszystkie punkty wejścia dodatku: tło, okienko, strony dodatku, skrypty wstrzykiwane na strony i workery; bez tego zgłosi połowę kodu jako martwą. Punkty wejścia bierzesz z konfiguracji narzędzia budowania albo z manifestu, a nie z listy wpisanej drugi raz. Stylelint dla plików `.svelte` potrzebuje składni `postcss-html`. Każde narzędzie przez ogranicznik obciążenia (SR-13), nigdy w trybie obserwacji.
 **Gotowe, gdy:** każde narzędzie przechodzi na czystym repo i zgłasza błąd na celowo zepsutym pliku (sprawdzone i cofnięte, bez śladu w repo).
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Sześć narzędzi przez ogranicznik przechodzi na czystym repo i każde zgłosiło błąd na zepsutym pliku; Stylelint 17 zamiast 18 przez Node 24.14 (D-0038).
 
 ---
 
