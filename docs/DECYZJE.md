@@ -1048,3 +1048,30 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: z numeru wersji wiadomo, po której kategorii jest projekt. Koszt: nieplanowana kategoria (np. Ścinanie z bezpiecznika, PA-01) wstawiona przed inną rozsunie numer wersji i numer kategorii; wtedy MINOR liczy zamknięte kategorie.
 
 **Warunki rewizji.** Wrócić, gdy w pętli 1 pojawi się kategoria dodatkowa spoza planu.
+
+---
+
+## D-0050 · Moduł czasu: dzień z zapisanego czasu lokalnego i podstawiany zegar
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K02-E01 · **Dotknięte reguły:** DN-11, TE-05, FM-01, D-0041, D-0048
+
+**Kontekst.** Moduł czasu jest jedynym miejscem z `Date` (D-0041) i ma dawać ten sam dzień na Windowsie właściciela i w CI, także w nocach zmiany czasu i po wyjeździe w inną strefę. `Temporal` jest w Firefoksie, ale nie w Node 24, na którym idą testy logiki. Testy potrzebują zegara, któremu ustawia się chwilę i strefę bez czekania.
+
+**Decyzja.**
+- API to `src/time/index.ts`: `now()` daje moment `{ at, timeZone }`, do tego `epochMs`, `dayOf(at, dayStartHour)`, `addDays`, `monthOf` i `calendarNow(dayStartHour)` z dniem dzisiejszym, wczorajszym i miesiącem. Zegar (milisekundy i strefa IANA) jest w `src/time/clock.ts`, a podstawia go wyłącznie `tests/support/clock.ts`.
+- Przesunięcie strefy to różnica zegara ściennego z `Intl.DateTimeFormat(…).formatToParts` i UTC, więc moduł liczy w strefie podanej przez zegar, niezależnie od strefy procesu; strefę systemu czyta się przy każdym momencie.
+- `dayOf` bierze datę i godzinę wprost z zapisu znacznika, bez przeliczania na obecną strefę; godzina przed granicą dnia to dzień poprzedni. Kalendarz liczy się na dacie UTC, nigdy z milisekund doby (HAK-063).
+- Znacznik w UTC kończy się `+00:00`, a nie `Z`, żeby wszystkie zapisy miały jeden kształt; przy odczycie `Z` jest przyjmowane. Ułamek sekundy jest ucinany w dół. Granica dnia w module to liczba całkowita 0–23; zakres w ustawieniach wybiera P01-K02-E05.
+- Miesiąc w `calendarNow` idzie za dniem: 1 grudnia o 2:00 przy granicy 4:00 „W miesiącu” to jeszcze listopad, bo granica dnia jest ta sama w magazynie i w licznikach (KONCEPCJA).
+- Testy idą dwa razy, przy strefie procesu `Europe/Warsaw` i `UTC`, przez przypisanie `process.env.TZ` w trakcie testu, które Node 24 przyjmuje od razu także na Windowsie; osobny projekt Vitest dla UTC nie jest potrzebny.
+
+**Rozważane alternatywy.**
+- `Temporal`: odrzucony, bo Node 24 go nie ma, a polyfill to duża nowa zależność.
+- `getTimezoneOffset` i lokalne metody `Date`: odrzucone, bo znają tylko strefę procesu, a zegar testów i wyjazd właściciela potrzebują dowolnej.
+- `timeZoneName: 'longOffset'` w `Intl`: odrzucone, bo zapis przesunięcia („GMT+01:00”, samo „GMT” dla zera) zależy od wersji bazy CLDR (HAK-062).
+- Sam fałszywy zegar Vitest (`vi.useFakeTimers`): odrzucony, bo nie zmienia strefy.
+
+**Konsekwencje.** Łatwiej: dzień wycinka nie zależy od tego, gdzie i kiedy się go liczy, a przeliczenie dni po zmianie granicy (P01-K02-E04) to praca na napisach, bez `Intl`. Koszt: formatter `Intl` na każdą użytą strefę w pamięci i `formatToParts` przy każdym momencie; znacznik z czasem innym niż lokalny z chwili zapisu daje zły dzień bez błędu, więc import kopii sprawdza znaczniki, a nie tylko ich kształt.
+
+**Warunki rewizji.** Wrócić, gdy Node w projekcie dostanie `Temporal` (zamiana wnętrza bez zmiany API) albo gdy pomiar przy skali testowej pokaże `formatToParts` w gorącej ścieżce.

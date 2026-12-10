@@ -131,7 +131,7 @@ src/               ← kod dodatku; styles/tokens.css, i18n/number-names.ts i ic
 site/              ← źródło strony na Pages z updates.json; scripts/site.mjs dokłada tokeny i ikonę (D-0046)
 tests/             ← testy; fixtures/wzorce/ to pliki wzorcowe formatów, porównywane bajt w bajt
   scenariusze/     ← Wielkie Testy kategorii (TE-09): systemy sprawdzane razem
-  support/         ← wspólne narzędzia testów: atrapa browser.*, serwer testowy, Firefox przez BiDi, widoki i profile ekranu
+  support/         ← wspólne narzędzia testów: atrapa browser.*, podstawiany zegar, serwer testowy, Firefox przez BiDi, widoki i profile ekranu
   pages/           ← pierwszy poziom TE-10 (Playwright, *.spec.ts); firefox/ to drugi poziom (Vitest)
   strony/          ← strony testowe, folder na host, np. pl.wikipedia.test/; nowy folder to nowy host w Firefoksie
   lint-fixtures/   ← fragmenty negatywne reguł ESLinta pod ścieżkami, które udają (TE-13); tabela błędów w eslint.config.test.ts

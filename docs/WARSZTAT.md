@@ -403,3 +403,11 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** ESLint z informacją o typach (`projectService`) sprawdza przez `lintText` tylko ścieżki, które są na dysku; treść może być inna, ale plik musi istnieć. Hak dostaje treść z indeksu, więc plik nowy w indeksie, a nieobecny na dysku, kończy się błędem parsera (commit i tak jest odrzucony).
 - **Rozwiązanie:** test haka wstawia treść naruszenia do istniejącego pliku tego samego rodzaju (`tests/scenariusze/hardRules.test.ts`). Hak uruchamia `git -c core.hooksPath=.githooks hook run pre-commit` z `GIT_INDEX_FILE` w `.cache/`, `GIT_OBJECT_DIRECTORY` w `.cache/` i `GIT_ALTERNATE_OBJECT_DIRECTORIES` wskazującym `.git/objects`: prawdziwy indeks i magazyn obiektów zostają nietknięte, a `git read-tree HEAD` daje czysty punkt wyjścia.
 - **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E07, Claude, typescript-eslint 8.75
+
+
+## WAR-058 [Claude Code, Windows] Nowy plik z narzędzia zapisu ma końce linii CRLF
+- **Objaw:** `grep -c $'\r'` pokazuje CR w każdej linii pliku utworzonego narzędziem Write, choć reszta drzewa roboczego ma LF; `format:check` zgłasza ten plik.
+- **Mylący trop:** `core.autocrlf=true` (WAR-034); plik jest nowy i nieśledzony, więc git go nie dotykał. Narzędzie Edit w istniejącym pliku z LF zachowuje LF.
+- **Przyczyna:** narzędzie Write na Windowsie zapisuje nowy plik z końcami linii systemu.
+- **Rozwiązanie:** po utworzeniu plików `npm run format -- <ścieżki>`: Oxfmt zapisuje LF. Pliki spoza formatera (np. `.md`) przepisać skryptem Node; commit i tak zapisze LF dzięki `eol=lf` (GT-07).
+- **Stan:** obejście · **Dotyczy:** Claude Code · **Ogólne:** tak · **Odkryto:** P01-K02-E01, Claude
