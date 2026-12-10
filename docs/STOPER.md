@@ -12,3 +12,4 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 | 2026-12-10 | 04:37 | 05:02 | 0:25:19 | P01-K01-E02: Dodano stos Vite i web-ext z manifestem dodatku |
 | 2026-12-10 | 05:12 | 05:38 | 0:26:09 | P01-K01-E03: Dodano narzędzia jakości: svelte-check, ESLint, Stylelint, Oxfmt, knip i Vitest |
 | 2026-12-10 | 05:39 | 06:33 | 0:53:38 | P01-K01-E04: Dodano testy w Firefoksie na dwóch poziomach |
+| 2026-12-10 | 06:34 | 06:58 | 0:23:53 | P01-K01-E05: Dodano reguły projektowe w ESLincie z fragmentami negatywnymi |
