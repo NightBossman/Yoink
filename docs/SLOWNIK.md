@@ -74,6 +74,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Długość | `charCount` | Liczba znaków czystego tekstu, liczonych jak przez człowieka (grafemy). |
 | Ikona strony | `siteIcon` | Ikona strony zapisana przy zgarnięciu, jeśli dało się ją zapisać bez nowego żądania sieciowego. |
 | Nie podświetlaj tego | `highlightDisabled` | Wyłączenie podświetlania jednego wycinka. |
+| Słowo | `wordUnit` | Jednostka długości tekstu, w której liczy się próg słówka; nie mylić ze słówkiem (`word`). (P01-K02-E02) |
 
 ## Magazyn
 

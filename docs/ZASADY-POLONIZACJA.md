@@ -62,7 +62,7 @@ Między liczbą a rzeczownikiem stoi spacja nierozdzielająca (U+00A0), żeby �
 ## PL-07 Formatowanie liczb, dat i czasu
 
 - **Liczby przez `Intl.NumberFormat('pl-PL')`**: przecinek dziesiętny, spacja jako separator tysięcy. Polska lokalizacja nie grupuje cyfr w liczbach czterocyfrowych: 1234 wyświetla się jako „1234”, a 12 345 jako „12 345”. To reguła z bazy CLDR, z której korzystają przeglądarki, i jest zgodna z polską normą typograficzną. Licznik przechodzący przez 10 000 zyskuje spację i to nie jest błąd.
-- **Separator tysięcy to spacja nierozdzielająca**, a nie zwykła. Test, który porównuje wynik z napisem „12 345” wpisanym zwykłą spacją, nie przejdzie, choć na ekranie oba wyglądają tak samo; w testach wpisujesz znak jawnie (` `) albo porównujesz z wynikiem `Intl`.
+- **Separator tysięcy to spacja nierozdzielająca**, a nie zwykła. Test, który porównuje wynik z napisem „12 345” wpisanym zwykłą spacją, nie przejdzie, choć na ekranie oba wyglądają tak samo; w testach wpisujesz znak jawnie (`\u00A0`) albo porównujesz z wynikiem `Intl`.
 - **Cyfry o stałej szerokości** w licznikach (`font-variant-numeric: tabular-nums`).
 - **Daty i godziny przez `Intl.DateTimeFormat('pl-PL')`**, zegar 24-godzinny, godzina z zerem wiodącym („01:30”).
 - **Jednostki** po spacji nierozdzielającej: „5 s”, „30 dni”.

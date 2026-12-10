@@ -2,7 +2,7 @@
 // 29 lutego, przełom miesiąca i moment zapisany w innej strefie. Całość idzie dwa razy, przy strefie procesu
 // Europe/Warsaw i UTC, a zegar testów ma własną strefę, więc wynik nie może zależeć od strefy komputera ani CI.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { addDays, calendarNow, dayOf, epochMs, monthOf, now } from '@/time';
+import { addDays, calendarNow, dayOf, epochMs, monthOf, now, wallClockMs } from '@/time';
 import { installFakeClock, restoreSystemClock } from '../support/clock';
 
 const QUARTER_MS = 15 * 60_000;
@@ -150,6 +150,15 @@ describe.each(['Europe/Warsaw', 'UTC'])('moduł czasu przy strefie procesu %s', 
       expect(() => monthOf('2027-02-29')).toThrow(RangeError);
       expect(() => addDays('2026-12-7', 1)).toThrow(RangeError);
       expect(() => addDays('2026-12-07', 0.5)).toThrow(RangeError);
+    });
+
+    it('zegar ścienny zapisu jako chwila UTC, do formatowania daty i godziny z zapisu', () => {
+      expect(wallClockMs('2026-12-07T01:30:00+01:00')).toBe(Date.UTC(2026, 11, 7, 1, 30));
+      expect(wallClockMs('2026-12-06T19:30:00-05:00')).toBe(Date.UTC(2026, 11, 6, 19, 30));
+      expect(wallClockMs('2026-10-25T02:30:00+01:00')).toBe(Date.UTC(2026, 9, 25, 2, 30));
+      expect(wallClockMs('2028-02-29')).toBe(Date.UTC(2028, 1, 29));
+      expect(() => wallClockMs('2027-02-29')).toThrow(RangeError);
+      expect(() => wallClockMs('2026-12-07T25:00:00+01:00')).toThrow(RangeError);
     });
   });
 

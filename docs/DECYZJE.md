@@ -1075,3 +1075,31 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: dzień wycinka nie zależy od tego, gdzie i kiedy się go liczy, a przeliczenie dni po zmianie granicy (P01-K02-E04) to praca na napisach, bez `Intl`. Koszt: formatter `Intl` na każdą użytą strefę w pamięci i `formatToParts` przy każdym momencie; znacznik z czasem innym niż lokalny z chwili zapisu daje zły dzień bez błędu, więc import kopii sprawdza znaczniki, a nie tylko ich kształt.
 
 **Warunki rewizji.** Wrócić, gdy Node w projekcie dostanie `Temporal` (zamiana wnętrza bez zmiany API) albo gdy pomiar przy skali testowej pokaże `formatToParts` w gorącej ścieżce.
+
+---
+
+## D-0051 · Teksty i odmiana: formy w tablicach, wybór przez `Intl.PluralRules`, polecenia manifestu bez klawiszy
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K02-E02 · **Dotknięte reguły:** PL-01–PL-07, RZ-01, RZ-07, FM-01, D-0048, D-0050
+
+**Kontekst.** Etap zakłada `src/i18n/` (D-0048): teksty, formy rzeczowników, wybór formy, nazwy liczb, miesiące i dni z przyimkiem, formatowanie liczb i dat oraz teksty manifestu z opisami skrótów. Kolejne kategorie mają tu znaleźć gotowe funkcje, a nie składać napisy same. Formatowanie dat nie może zależeć od strefy procesu, a `Date` jest zakazane poza `src/time/` (D-0041).
+
+**Decyzja.**
+- Pliki: `appName.ts` (`APP_NAME`, `APP_NAME_FORMS`), `texts.ts` (`TEXTS`), `nouns.ts` (`NOUNS`, typ `Noun`, przypadki `M D C B N Ms` z typu `CaseForms` paczki), `numbers.ts` (`formatNumber`, `countParts`, `formatCount`), `calendar.ts` (`inMonth`, `onWeekday`, `formatDay`, `formatClock`, `formatClockWithNight`, `upperFirst`) i `number-names.ts` z paczki bez zmian. Bez pliku zbiorczego: importuje się wprost z pliku.
+- Klucze `NOUNS` to nazwy w kodzie ze SLOWNIKA (`snippet`, `word` dla słówka, `site`, `siteFamily`…); „słowo” jako jednostka długości to `wordUnit` (nowy wiersz SLOWNIKA), bo `word` znaczy słówko. Dochodzi „autor”, męskoosobowy, do sekcji „O dodatku”.
+- Forma: kategoria z `Intl.PluralRules('pl')` z tym samym `maximumFractionDigits` co zapis liczby (HAK-074) i tabela z PL-04; męskoosobowy w mianowniku przy `few` bierze dopełniacz liczby mnogiej. Między liczbą a rzeczownikiem stoi spacja nierozdzielająca.
+- Rząd wielkości (PL-03) tylko na żądanie wywołującego (`scale: 'abbreviation' | 'name'`), od tysiąca, wyłącznie tysiąc, milion i miliard z `number-names.ts`, domyślnie z jedną cyfrą po przecinku. Nazwa rzędu odmienia się jak rzeczownik, a liczony rzeczownik stoi wtedy zawsze w dopełniaczu liczby mnogiej („2 miliony znaków”, „z 1,2 mln wycinków”).
+- Daty: `Intl.DateTimeFormat('pl-PL')` ze strefą `UTC` na chwili z `wallClockMs` (nowa funkcja `src/time/`), która zamienia zegar ścienny zapisu na chwilę UTC; dzień i godzina są więc te z zapisu, niezależnie od strefy procesu (D-0050). Datę i godzinę formatuje się osobno (HAK-062), a wielką literę na początku daje `upperFirst`, bo to nie odmiana. Dzień tygodnia z przyimkiem bierze numer ISO 1–7. Godzina przed granicą dnia dostaje noc, do której należy, a przełom miesiąca i roku ma obie daty pełne („w nocy z 31 grudnia na 1 stycznia”).
+- Manifest: źródło ma `commands` z `capture` (zgarnięcie, nazwa ze SLOWNIKA) i `_execute_action`, bez opisów i na razie bez klawiszy; build wpisuje opisy z `TEXTS.commands` i przerywa się na opisie w źródle, poleceniu bez tekstu albo tekście bez polecenia. Domyślne klawisze dochodzą razem z obsługą poleceń w P01-K03-E04 i P01-K03-E06, po sprawdzeniu konfliktów (RZ-07).
+- Pliki `src/i18n/` czytane przez `vite.config.ts` importują z rozszerzeniem `.ts` (WAR-060).
+
+**Rozważane alternatywy.**
+- Biblioteka odmiany albo komunikatów (np. ICU MessageFormat): odrzucona, bo PL-02 zakazuje form tworzonych regułami, a wybór z czterech kategorii to kilkanaście linii.
+- `notation: 'compact'` w `Intl.NumberFormat`: odrzucone, bo PL-03 każe brać nazwy z `number-names.ts`, a skróty z CLDR mogą się różnić między wersjami bazy.
+- Formatowanie dat w strefie z momentu (`timeZone`): odrzucone, bo przesunięcie zapisane w znaczniku jest pewniejsze niż reguły strefy w bazie przeglądarki, a dzień i tak liczy się z niego (D-0050).
+- Polecenia w manifeście dopiero razem z ich obsługą w K03: odrzucone, bo opis etapu wymaga opisów skrótów po budowaniu; polecenie bez klawisza i bez słuchacza niczego nie robi.
+
+**Konsekwencje.** Łatwiej: każdy licznik, nagłówek i statystyka biorą gotową funkcję, a nowy rzeczownik to jeden wpis w `NOUNS` z dwunastoma formami. Koszt: formy zapisane ręcznie sprawdza tylko test z jawnymi napisami, więc każdy nowy rzeczownik dostaje w nim swój wiersz; do K03 menedżer skrótów Firefoksa pokazuje dwa polecenia bez działania.
+
+**Warunki rewizji.** Wrócić, gdy Yoink zacznie pokazywać teksty zależne od rodzaju (PL-08) albo gdy pojawi się rzeczownik, którego forma zależy od czegoś więcej niż liczba i przypadek.

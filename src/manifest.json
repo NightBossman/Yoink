@@ -22,6 +22,10 @@
     "page": "pages/settings/index.html",
     "open_in_tab": true
   },
+  "commands": {
+    "capture": {},
+    "_execute_action": {}
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "yoink@nightbossman",

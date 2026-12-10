@@ -21,16 +21,38 @@ const ENTRIES = {
 const BUILD_KEYS = ['version', 'name', 'description'] as const;
 
 type ThemeIcon = { dark: string; light: string; size: number };
+type Command = { description?: string; [key: string]: unknown };
 type SourceManifest = {
   icons: Record<string, string>;
   background: { scripts: string[] };
   action: { default_icon: string; theme_icons: ThemeIcon[]; [key: string]: unknown };
   options_ui: { page: string };
+  commands: Record<string, Command>;
   [key: string]: unknown;
 };
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+/** Polecenia z opisami z src/i18n/ (RZ-07); zwraca też błędy: opis w źródle, polecenie bez tekstu, tekst bez polecenia. */
+function describeCommands(commands: Record<string, Command>): { commands: Record<string, Command>; errors: string[] } {
+  const texts: Record<string, string> = TEXTS.commands;
+  const errors = [
+    ...Object.keys(commands)
+      .filter((name) => commands[name]?.description !== undefined)
+      .map((name) => `src/manifest.json nie może mieć opisu polecenia ${name}: wpisuje go build z src/i18n/`),
+    ...Object.keys(commands)
+      .filter((name) => !(name in texts))
+      .map((name) => `Polecenie ${name} nie ma opisu w TEXTS.commands`),
+    ...Object.keys(texts)
+      .filter((name) => !(name in commands))
+      .map((name) => `TEXTS.commands.${name} nie ma polecenia w src/manifest.json`),
+  ];
+  const described = Object.fromEntries(
+    Object.entries(commands).map(([name, command]) => [name, { ...command, description: texts[name] }]),
+  );
+  return { commands: described, errors };
 }
 
 /** Wtyczka zapisująca manifest.json i ikony z manifestu; działa po stronach HTML, żeby sprawdzić, że istnieją. */
@@ -46,6 +68,8 @@ function addon(): Plugin {
         const foreign = BUILD_KEYS.filter((key) => key in source);
         if (foreign.length > 0)
           this.error(`src/manifest.json nie może mieć kluczy, które wpisuje build: ${foreign.join(', ')}`);
+        const { commands, errors } = describeCommands(source.commands);
+        if (errors.length > 0) this.error(errors.join('\n'));
 
         const manifest = {
           manifest_version: source.manifest_version,
@@ -54,6 +78,7 @@ function addon(): Plugin {
           description: TEXTS.addonDescription,
           ...source,
           action: { ...source.action, default_title: APP_NAME },
+          commands,
         };
         this.emitFile({ type: 'asset', fileName: 'manifest.json', source: `${JSON.stringify(manifest, null, 2)}\n` });
 

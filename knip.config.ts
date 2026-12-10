@@ -17,6 +17,4 @@ export default {
   ignoreDependencies: ['oxfmt', 'svelte-check'],
   // Polecenie systemu Windows, którym strażnik odczytuje nazwę sieci (ST-22); nie pochodzi z npm.
   ignoreBinaries: ['netsh'],
-  // Plik z paczki startowej, którego pierwszy użyje moduł liczb w P01-K02 (PL-03); wtedy wpis znika.
-  ignoreFiles: ['src/i18n/number-names.ts'],
 } satisfies KnipConfig;

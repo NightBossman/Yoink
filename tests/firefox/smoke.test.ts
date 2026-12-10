@@ -1,5 +1,6 @@
 // Test dymny drugiego poziomu (TE-10): dodatek wczytuje się do prawdziwego Firefoksa, tło startuje bez błędów,
 // strony dodatku i strony testowe się otwierają, a hosty stron testowych są dla Firefoksa osobnymi stronami.
+// Zbudowany manifest ma opis i opisy skrótów z src/i18n/, czyli to, co Firefox pokazuje właścicielowi.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TEXTS } from '@/i18n/texts';
 import manifest from '@/manifest.json' with { type: 'json' };
@@ -13,6 +14,16 @@ const PAGE_INFO = `return {
   lang: document.documentElement.lang,
   heading: document.querySelector('h1')?.textContent ?? '',
 };`;
+
+type Described = { name: string; description: string };
+type BuiltTexts = { description: string; commands: Described[] };
+const BUILT_TEXTS = `
+  const commands = await browser.commands.getAll();
+  return {
+    description: browser.runtime.getManifest().description,
+    commands: commands.map(({ name, description }) => ({ name, description })).sort((a, b) => a.name.localeCompare(b.name)),
+  };
+`;
 
 // Budzone tło oddaje okno, zanim się wczyta, więc strona dodatku czeka na jego „load” (TE-05, WAR-050).
 const GENERATED_BACKGROUND = '/_generated_background_page.html';
@@ -44,6 +55,16 @@ describe('dodatek wczytany do Firefoksa', () => {
     expect(await firefox.page<string>(`return document.querySelector('h1')?.textContent;`)).toBe(TEXTS.settingsTitle);
     expect(await firefox.page<string>(BACKGROUND_READY)).toBe(GENERATED_BACKGROUND);
     expect(await firefox.addonErrors()).toEqual([]);
+  });
+
+  it('manifest po budowaniu ma opis i opisy skrótów po polsku, wzięte z src/i18n/ (PL-01, RZ-07)', async () => {
+    await firefox.open(firefox.addonUrl(manifest.options_ui.page));
+    const byName = (a: Described, b: Described): number => a.name.localeCompare(b.name);
+    const expected = Object.entries(TEXTS.commands).map(([name, description]) => ({ name, description }));
+    expect(await firefox.page<BuiltTexts>(BUILT_TEXTS)).toEqual({
+      description: TEXTS.addonDescription,
+      commands: expected.sort(byName),
+    });
   });
 
   it('rozróżnia pl.wikipedia.test i en.wikipedia.test jako dwa hosty', async () => {

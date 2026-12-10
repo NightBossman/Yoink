@@ -30,7 +30,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[Markdown]` | HAK-057, HAK-058 |
 | `[bezpieczeństwo]` | HAK-059 |
 | `[polonizacja]` | HAK-003, HAK-004, HAK-060, HAK-061 |
-| `[liczby]` | HAK-001, HAK-002, HAK-065 |
+| `[liczby]` | HAK-001, HAK-002, HAK-065, HAK-074 |
 | `[czas]` | HAK-062, HAK-063, HAK-064 |
 | `[dźwięk]` | HAK-011, HAK-012, HAK-071 |
 | `[okienko]` | HAK-014, HAK-067 |
@@ -57,7 +57,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 ## HAK-002 [liczby] Licznik nagle zyskuje spację przy 10 000
 - **Objaw:** 9999 wyświetla się bez spacji, a 10 000 ze spacją; test porównujący wynik z napisem „12 345” pada, choć na ekranie oba wyglądają tak samo.
 - **Przyczyna:** polska lokalizacja nie grupuje cyfr w liczbach czterocyfrowych (reguła CLDR, zgodna z polską normą), a separatorem jest spacja nierozdzielająca (U+00A0), nie zwykła.
-- **Rozwiązanie:** brak spacji w 9999 to poprawne zachowanie, nie błąd. W testach separator wpisany jawnie (` `) albo porównanie z wynikiem `Intl`. Zasada: PL-07.
+- **Rozwiązanie:** brak spacji w 9999 to poprawne zachowanie, nie błąd. W testach separator wpisany jawnie (`\u00A0`) albo porównanie z wynikiem `Intl`. Zasada: PL-07.
 
 
 ## HAK-003 [polonizacja] Zła forma przy ułamkach i ludziach
@@ -484,3 +484,9 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Przyczyna:** Vite dopisuje pliki HTML do wyniku w kroku `generateBundle`, tym samym, w którym wtyczka Yoinka sprawdza manifest. Wtyczka uruchomiona w zwykłej kolejności widzi wynik bez stron.
 - **Rozwiązanie:** krok `generateBundle` wtyczki `yoink-addon` ma `order: 'post'`, więc działa po wtyczkach Vite (D-0037).
 - **Odkryto:** P01-K01-E02, `vite.config.ts`, wtyczka `addon()`.
+
+## HAK-074 [liczby] „1 strony”, „5 wycinka” albo „1000 tys.” przy liczbie zaokrąglonej
+- **Objaw:** liczba wyświetlona po zaokrągleniu jako „1” albo „5” stoi przy formie ułamka („1 strony”, „5 wycinka”); duża liczba ze skrótem pokazuje „1000 tys.” zamiast „1 mln”.
+- **Przyczyna:** `Intl.NumberFormat` zaokrągla, a `Intl.PluralRules` bez tych samych opcji dostaje surowe 1,04 albo 4,96, czyli ułamek; rząd wielkości wybrany przed zaokrągleniem nie widzi przeniesienia 999,95 tys. do 1 mln.
+- **Rozwiązanie:** zapis liczby i jej kategoria z tym samym `maximumFractionDigits`, a rząd wielkości wybierany z liczby już zaokrąglonej (`pluralRule` i `scaleOf` w `src/i18n/numbers.ts`). Zasady: PL-03, PL-04.
+- **Odkryto:** P01-K02-E02, `src/i18n/numbers.ts`.

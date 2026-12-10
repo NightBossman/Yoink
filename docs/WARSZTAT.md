@@ -411,3 +411,17 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** w Git Bash 5.3 `$'\r'` wewnątrz podstawienia polecenia w cudzysłowach podwójnych rozwija się do pustego napisu, a pusty wzorzec pasuje do każdej linii.
 - **Rozwiązanie:** końce linii sprawdza `git ls-files --eol <ścieżki>` (kolumna `w/`) albo `od -c`; `grep -c $'\r'` tylko poza cudzysłowami.
 - **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E01, Claude
+
+## WAR-059 [Claude Code, Write, Edit] Sekwencja ucieczki Unicode w treści zapisuje się jako sam znak
+- **Komunikat:** ESLint `Irregular whitespace not allowed  no-irregular-whitespace` w linii, w której miała stać spacja nierozdzielająca zapisana sekwencją ucieczki.
+- **Mylący trop:** formatter albo edytor zamienił zapis; `oxfmt` niczego takiego nie robi.
+- **Przyczyna:** narzędzia Write i Edit dekodują w podanej treści ukośnik wsteczny z `u` i czterema cyframi szesnastkowymi, więc do pliku trafia dosłowny znak (tu U+00A0). Podwojony ukośnik zostaje za to podwojony w pliku, więc nie da się tego obejść zapisem.
+- **Rozwiązanie:** po zapisie `grep -rnP "\xC2\xA0" src tests`; dosłowne znaki zamienia skrypt Node, który składa sekwencję z `String.fromCharCode(92)` i czytaną z argumentów ścieżki, bez przechodzenia treści przez narzędzie zapisu.
+- **Stan:** obejście · **Dotyczy:** Claude Code · **Ogólne:** tak · **Odkryto:** P01-K02-E02, Claude
+
+## WAR-060 [Vite] Ostrzeżenie o `configLoader: 'native'` przy imporcie bez rozszerzenia
+- **Komunikat:** `Your Vite config uses features that are unsupported by configLoader: 'native'` … `import "./appName" without a file extension`.
+- **Mylący trop:** błąd w `vite.config.ts`; ostrzeżenie wskazuje plik z `src/`, który konfiguracja importuje pośrednio.
+- **Przyczyna:** `vite.config.ts` importuje teksty z `src/i18n/` (manifest, PL-01), a przyszły domyślny tryb wczytywania konfiguracji Vite wymaga rozszerzeń we wszystkich importach, które konfiguracja czyta, także pośrednio.
+- **Rozwiązanie:** pliki czytane przez `vite.config.ts` importują się z rozszerzeniem `.ts` (`tsconfig`: `allowImportingTsExtensions`), z komentarzem w linii importu; reszta `src/` zostaje bez rozszerzeń.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E02, Claude

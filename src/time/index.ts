@@ -159,6 +159,15 @@ export function epochMs(at: Timestamp): number {
   return wallClockEpochMs(wall) - offsetMinutes * MS_PER_MINUTE;
 }
 
+/** Data i godzina znacznika albo dnia (`DayKey`) jako chwila UTC, dla `Intl` ze strefą `UTC`: czas z zapisu (DN-11). */
+export function wallClockMs(value: Timestamp): number {
+  if (DAY_KEY.test(value)) {
+    const { year, month, date } = parseDayKey(value);
+    return utcDate(year, month, date).getTime();
+  }
+  return wallClockEpochMs(parseTimestamp(value).wall);
+}
+
 /** Dzień przesunięty o `days` dni kalendarza; długość doby przy zmianie czasu nie ma tu znaczenia. */
 export function addDays(day: DayKey, days: number): DayKey {
   const { year, month, date } = parseDayKey(day);
