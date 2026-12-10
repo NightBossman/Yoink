@@ -152,6 +152,8 @@ Oglądanie własnej pracy na zrzutach jest obowiązkowe przy każdej zmianie, kt
 
 Każdy zakaz zamieniony w regułę ESLinta ma fragment negatywny w `tests/lint-fixtures/`: mały plik łamiący regułę. Osobny test podaje te fragmenty linterowi i oczekuje błędu. Reguła, która po cichu przestała działać (np. przez literówkę w konfiguracji albo zły typ reguły, WAR-011), wychodzi wtedy od razu. Folder fragmentów jest wyłączony z głównego przebiegu ESLinta, z knipa i z kontroli tekstów.
 
+Fragment leży pod ścieżką, którą udaje, bo zakazy zależą od miejsca pliku: `tests/lint-fixtures/src/data/storage.ts` jest lintowany jako `src/data/storage.ts`. Oczekiwane błędy (linia, reguła, odwołanie do zasady w komunikacie) są tabelą w `tests/eslint.config.test.ts`, a test sprawdza też, że każdy plik w folderze ma w niej wpis. Nowy zakaz albo wyjątek to nowy fragment albo nowy przypadek dozwolony w tym samym teście (D-0041).
+
 ## TE-14 Kwoty i dane wzorcowe
 
 - **Kwoty z KONCEPCJI.** Tabela „Zakres wersji 1.0.0” to test ilościowy: 3 widoki magazynu, 3 formaty eksportu, 2 rodzaje kopii, 5 stanów wskaźnika, 4 dźwięki w 3 charakterach, 3 zestawy dźwięków, 3 tryby dopasowania i 10 działów statystyk. Test liczy to, co faktycznie jest zarejestrowane w kodzie (np. listę formatów w module eksportu), i powstaje wtedy, gdy istnieje to, co może liczyć, a nie wcześniej (test bez danych to test pod narzędzie). Brak w tym zestawieniu przed zamknięciem pętli to brak w wersji 1.0.0.

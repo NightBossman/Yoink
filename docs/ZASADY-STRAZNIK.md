@@ -29,6 +29,8 @@ Komunikat „repo-guard OK” oznacza przejście **tych konkretnych kontroli** i
 
 Blok komentarza ma najwyżej 3 linie treści, łącznie z komentarzami dokumentującymi. Jedyny wyjątek to opis pliku na jego początku (ST-26, ST-27), który może mieć do 6 linii. Linie, na których są wyłącznie znaczniki komentarza (`/**`, `*/`, `<!--`, `<!-- @component`, `-->`), nie liczą się do limitu. Dotyczy plików `.ts`, `.js`, `.mjs`, `.svelte`, `.css` i `.rs` (sam strażnik). W plikach `.svelte` obowiązują trzy składnie naraz: `<!-- -->` w znacznikach, `//` i `/* */` w skrypcie oraz `/* */` w stylach.
 
+**Podział z ESLintem (D-0042).** W plikach, które lintuje ESLint (`.ts`, `.js`, `.mjs` i `.svelte` poza stylami), ten limit i zakaz zakomentowanego kodu egzekwuje reguła `yoink/comment-limits`. Strażnik sprawdza ST-10 w `.css`, w stylach plików `.svelte` i w `.rs`, żeby nie dublować ESLinta (ST-03).
+
 ### ST-11 STATUS
 
 `docs/STATUS.md` ma najwyżej 60 linii (licząc bez komentarzy HTML), a każda linia najwyżej 200 znaków. Sam limit linii łatwo obejść, pisząc całe akapity w jednej linii, a wtedy STATUS przestaje być tablicą i zamienia się w dziennik. Wiedza trwała należy do HACZYKÓW, a STATUS podaje tylko jej numer.

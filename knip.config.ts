@@ -5,7 +5,14 @@ import type { KnipConfig } from 'knip';
 
 export default {
   entry: ['scripts/*.mjs'],
-  project: ['src/**/*.{ts,svelte}', 'tests/**/*.ts', 'scripts/*.mjs', '!tests/fixtures/**', '!tests/lint-fixtures/**'],
+  project: [
+    'src/**/*.{ts,svelte}',
+    'tests/**/*.ts',
+    'scripts/*.mjs',
+    'tools/eslint-rules/*.js',
+    '!tests/fixtures/**',
+    '!tests/lint-fixtures/**',
+  ],
   // Narzędzia uruchamiane przez ogranicznik obciążenia (SR-13): knip nie czyta argumentów skryptu, więc ich nie widzi.
   ignoreDependencies: ['oxfmt', 'svelte-check'],
   // Plik z paczki startowej, którego pierwszy użyje moduł liczb w P01-K02 (PL-03); wtedy wpis znika.

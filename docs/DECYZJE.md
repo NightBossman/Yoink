@@ -832,3 +832,44 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: oba poziomy dzielą serwer, hosty stron testowych i ustawienia Firefoksa; zrzuty w trzech wersjach jednym poleceniem. Koszt: dwie zależności (pięć pakietów w `node_modules`), kompilacja Firefoksa Playwrighta różna od Firefoksa Beta właściciela; każdy przebieg pierwszego poziomu zaczyna się od buildu.
 
 **Warunki rewizji.** Wrócić, gdy Playwright zacznie wczytywać rozszerzenia w Firefoksie (oba poziomy w jednym narzędziu) albo gdy atrapa urośnie na tyle, że opłaci się gotowa.
+
+## D-0041 · Reguły projektowe w ESLincie i miejsca modułów z wyjątkami
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E05 · **Dotknięte reguły:** TE-13, TE-06, DN-10, DN-12, WD-05, WD-09, PL-01, AGENTS („Twarde reguły”)
+
+**Kontekst.** Twarde reguły z AGENTS mają być blokadami maszynowymi, a wyjątki dla modułów mają leżeć w konfiguracji ESLinta, a nie w komentarzach wyłączających. Płaska konfiguracja ESLinta nie łączy opcji tej samej reguły z kilku bloków, tylko bierze je z ostatniego pasującego (WAR-055), więc ręcznie pisany blok wyjątku łatwo kasuje inne zakazy. Moduły, którym reguły dają wyjątek (czas, animacje, ustawienia, eksport, kopie, Markdown, identyfikatory, generator danych), jeszcze nie istnieją, a reguła musi znać ich ścieżki.
+
+**Decyzja.**
+- Zakazy API to tabela `BANS` w `eslint.config.js`: komunikat z odwołaniem do zasady, zmienne globalne, właściwości, selektory składni, zakres i wyjątki. Funkcja `restrictionBlocks` z `tools/eslint-rules/restrictions.js` zamienia ją na bloki wbudowanych reguł `no-restricted-globals`, `no-restricted-properties`, `no-restricted-syntax` i `svelte/no-at-html-tags`; każdy blok wymienia komplet zakazów obowiązujących pod swoją ścieżką. Zmienna globalna jest zakazana także jako `window.`, `self.` i `globalThis.`.
+- Reguły, których nie da się złożyć z wbudowanych, są we własnej wtyczce `tools/eslint-rules/` (bez nowej zależności): `yoink/comment-limits` (ST-10, D-0042) i `yoink/no-hardcoded-text` (PL-01). Druga poza szablonami komponentów zgłasza w `src/` napisy z polskimi znakami i napisy przypisywane do pól widocznych na ekranie (`title`, `label`, `textContent`…), bo pozycje menu w tle łamią PL-01 tak samo jak komponent.
+- Miejsca modułów: moduł czasu `src/time/`, harmonogram animacji `src/animation/`, moduł ustawień `src/data/settings/`, eksport `src/export/`, kopie `src/backup/`, bezpieczne wyświetlanie Markdowna `src/markdown/`, generator identyfikatorów `src/data/ids.ts`, generator danych testowych `tests/support/generator/`.
+- Ostrzej niż w opisie etapu: `eval` i `new Function` są zakazane wszędzie, także w module Markdowna, bo renderer ich nie potrzebuje, a RZ-01 i CSP dodatku i tak je wykluczają. Komentarze sterujące ESLintem nie działają nigdzie (`noInlineConfig`).
+- Łagodniej: typ `Date` w sygnaturach jest dozwolony poza modułem czasu, bo nie czyta zegara (`no-restricted-globals` pomija odwołania do typów); `performance.mark` i `performance.measure` wolno stawiać wszędzie (WD-09). Zakazy czasu, sieci, HTML, `indexedDB` i `browser.*` obowiązują w `src/`, a `Math.random` w `src/` i `tests/`.
+- Fragment negatywny leży pod ścieżką, którą udaje (`tests/lint-fixtures/src/data/storage.ts` jest lintowany jako `src/data/storage.ts`), bez informacji o typach, a oczekiwane błędy są tabelą w `tests/eslint.config.test.ts`.
+
+**Rozważane alternatywy.**
+- Jedna własna reguła zakazów sprawdzająca ścieżkę pliku: odrzucona, bo powtarza logikę wbudowanych reguł (zakres zmiennych, destrukturyzacja), którą trzeba by samemu testować.
+- Ręczne bloki wyjątków w konfiguracji: odrzucone, bo przy zagnieżdżonych modułach (`src/data/settings/` w `src/data/`) każdy blok musi powtarzać cudze zakazy i rozjeżdża się przy pierwszej zmianie.
+- Gotowe wtyczki (np. `eslint-plugin-sonarjs` do zakomentowanego kodu): odrzucone, bo to duża zależność dla jednej reguły, a parser TypeScriptu już jest.
+
+**Konsekwencje.** Łatwiej: nowy zakaz albo wyjątek to jeden wpis w tabeli; test łapie regułę, która przestała działać, co sprawdzono celową literówką. Koszt: dwie reguły własne z heurystykami do utrzymania (proza wzięta za kod, tekst bez polskich znaków w kodzie TS przechodzi), a moduły muszą powstać pod ustalonymi ścieżkami albo zmienić tabelę.
+
+**Warunki rewizji.** Wrócić, gdy heurystyka zakomentowanego kodu albo tekstów zacznie zgłaszać prozę lub dane w codziennej pracy, albo gdy moduł z wyjątkiem będzie musiał leżeć gdzie indziej.
+
+## D-0042 · Komentarze w plikach skryptów pilnuje ESLint, a strażnik resztę
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E05 · **Dotknięte reguły:** ST-01, ST-03, ST-10, ST-27
+
+**Kontekst.** Opis etapu E05 kazał zamienić limit komentarzy i zakaz zakomentowanego kodu w regułę ESLinta, a ST-10 przypisywał ten sam limit strażnikowi dla `.ts`, `.js`, `.mjs`, `.svelte`, `.css` i `.rs`. Strażnik nie dubluje ESLinta (ST-03), a zakomentowanego kodu bez parsera nie rozpozna.
+
+**Decyzja.** W plikach, które lintuje ESLint (`.ts`, `.js`, `.mjs` i `.svelte` poza stylami, razem z komentarzami `<!-- -->` w znacznikach), ST-10 egzekwuje reguła `yoink/comment-limits`. Strażnik sprawdza ST-10 w `.css`, w stylach plików `.svelte` i w `.rs`. ST-27 (obecność i położenie opisu pliku, identyfikatory etapów i `§` w komentarzach) zostaje w całości w strażniku. Hak przed commitem z E06 uruchamia więc ESLinta na plikach w indeksie, bo bez tego komentarz i tekst na sztywno w `.ts` przeszłyby przez commit.
+
+**Rozważane alternatywy.**
+- ST-10 w obu narzędziach: odrzucone, bo to samo naruszenie zgłaszane dwa razy i dwie implementacje do zgrania (ST-03).
+- ST-10 wyłącznie w strażniku, a w ESLincie tylko zakomentowany kod: odrzucone, bo podział jednej zasady na dwa narzędzia według rodzaju naruszenia jest mniej czytelny niż według rodzaju pliku, a ESLint daje podpowiedź w edytorze.
+
+**Konsekwencje.** Łatwiej: komentarze w kodzie rozpoznaje prawdziwy parser, a strażnik liczy linie tylko w CSS i Ruście. Koszt: zasada ST-10 ma dwóch wykonawców, a hak musi uruchamiać ESLinta, co wydłuża commit.
+
+**Warunki rewizji.** Wrócić, gdy ESLint w haku zacznie wyraźnie spowalniać commit albo gdy strażnik dostanie parser z rodziny Oxc, który rozumie te pliki równie dobrze.

@@ -383,3 +383,16 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** nieznana; polecenia BiDi i połączenie nie miały wtedy limitu, więc nie wiadomo, które nie dostało odpowiedzi.
 - **Obejście:** każde polecenie BiDi i połączenie mają limit 30 s, a błąd startu podaje nazwę polecenia i końcówkę wyjścia Firefoksa. Po tej zmianie 65 startów pod rząd bez zawieszenia. Gdy wróci, błąd wskaże polecenie: wtedy diagnoza, a nie ponawianie testu (TE-06).
 - **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Firefox Beta 163
+
+## WAR-055 [ESLint] Wyjątek dla jednego modułu wyłącza w nim wszystkie zakazy tej reguły
+- **Objaw:** po dodaniu bloku `{ files: ['src/data/**'], rules: { 'no-restricted-globals': ['error', …] } }`, który miał zwolnić `src/data/` z jednego zakazu, w tym folderze przestają działać pozostałe zakazy tej reguły.
+- **Mylący trop:** ESLint łączy listy opcji z bloków jak przy `extends` w starym formacie `.eslintrc`.
+- **Przyczyna:** płaska konfiguracja bierze opcje reguły w całości z ostatniego pasującego bloku; nic się nie dokleja.
+- **Rozwiązanie:** bloki generowane z jednej tabeli zakazów, od ścieżek najkrótszych, każdy z kompletem zakazów obowiązujących pod swoją ścieżką: `restrictionBlocks` w `tools/eslint-rules/restrictions.js`, tabela `BANS` w `eslint.config.js` (D-0041). Test fragmentów negatywnych (TE-13) sprawdza też moduły z wyjątkiem.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E05, Claude, ESLint 10 (rozpoznane przy projektowaniu reguł)
+
+## WAR-056 [typescript-eslint] „ts.parser.parse is not a function”
+- **Komunikat:** `TypeError: ts.parser.parse is not a function` przy parsowaniu tekstu parserem z `import ts from 'typescript-eslint'`.
+- **Przyczyna:** eksport `parser` pakietu `typescript-eslint` ma tylko `meta` i `parseForESLint`.
+- **Rozwiązanie:** `ts.parser.parseForESLint(tekst, { ecmaVersion: 'latest', sourceType: 'module' }).ast`; błąd składni rzuca wyjątek, więc nadaje się do rozpoznawania kodu w komentarzach (`tools/eslint-rules/commentLimits.js`).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E05, Claude, typescript-eslint 8.75

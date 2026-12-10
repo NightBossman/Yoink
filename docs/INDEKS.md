@@ -132,7 +132,9 @@ tests/             ← testy; fixtures/wzorce/ to pliki wzorcowe formatów, por�
   support/         ← wspólne narzędzia testów: atrapa browser.*, serwer testowy, Firefox przez BiDi, widoki i profile ekranu
   pages/           ← pierwszy poziom TE-10 (Playwright, *.spec.ts); firefox/ to drugi poziom (Vitest)
   strony/          ← strony testowe, folder na host, np. pl.wikipedia.test/; nowy folder to nowy host w Firefoksie
+  lint-fixtures/   ← fragmenty negatywne reguł ESLinta pod ścieżkami, które udają (TE-13); tabela błędów w eslint.config.test.ts
 tools/repo-guard/  ← strażnik repo w Ruście
+tools/eslint-rules/ ← własne reguły ESLinta i generator bloków zakazów z tabeli BANS w eslint.config.js (D-0041)
 .githooks/         ← hak przed commitem
 scripts/           ← skrypty projektu w .mjs, w tym ogranicznik obciążenia i stoper
 .cache/            ← tylko lokalnie, poza gitem: profile testowe, źródło słownika, logi bramek, zrzuty
@@ -166,7 +168,7 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 | `npm run lint:addon` | `web-ext lint` na `dist/`, z `--self-hosted` z `web-ext-config.mjs`; dwa stałe ostrzeżenia opisuje WAR-039 | `P01-K01` |
 | `npm run firefox` | `web-ext run`: zbudowany dodatek w Firefoksie Beta na tymczasowym profilu, przeładowany po każdym `npm run build`; bez ogranicznika, bo trwa do zamknięcia; zamykanie: WAR-040 | `P01-K01` |
 | `npm run typecheck` | svelte-check: typy w plikach `.ts` i `.svelte` z `tsconfig.json`, ostrzeżenia też przerywają (WAR-012) | `P01-K01` |
-| `npm run lint` | ESLint z regułami opartymi na typach, wtyczkami Svelte i Vitest, bez tolerancji ostrzeżeń; pomija `docs/`, `tests/fixtures/` i `tests/lint-fixtures/` | `P01-K01` |
+| `npm run lint` | ESLint z regułami opartymi na typach, wtyczkami Svelte i Vitest oraz regułami projektowymi z AGENTS (D-0041), bez tolerancji ostrzeżeń i bez komentarzy wyłączających; pomija `docs/`, `tests/fixtures/` i `tests/lint-fixtures/` | `P01-K01` |
 | `npm run lint:css` | Stylelint dla `src/**/*.{css,svelte}`: błędy stylów i wartości spoza `tokens.css` (WG-01) | `P01-K01` |
 | `npm run format` / `format:check` | Oxfmt: formatuje albo tylko sprawdza kod i konfigurację; pomija `.md`, `docs/`, `tests/fixtures/`, `tokens.css` i tablicę nazw liczb | `P01-K01` |
 | `npm run knip` | martwe pliki, eksporty i zależności; punkty wejścia dodatku z `ENTRIES` w `vite.config.ts`, skrypty z `scripts/` | `P01-K01` |
