@@ -35,7 +35,7 @@ Nie możesz ocenić, czy dźwięk brzmi dobrze, ale nie musisz: brzmienie zatwie
 
 - **Jedna szyna** dla wszystkich czterech dźwięków i jedna głośność główna. Szyn na ambience, muzykę czy powiadomienia nie ma, bo nie ma takich dźwięków.
 - **Krzywa głośności z wzorca:** wartość suwaka (0–100) zamieniana na wzmocnienie wzorem z pokazu (kwadrat ułamka razy 0,9), bo ucho słyszy głośność logarytmicznie, a liniowy suwak dawałby całą zmianę na pierwszych kilku procentach.
-- **Domyślnie cicho** (KONCEPCJA): wartość startowa suwaka jest w pliku danych modułu; punkt wyjścia 30% (pokaz brzmień startował od 50%).
+- **Domyślnie cicho** (KONCEPCJA): wartość startowa suwaka to 30% (pokaz brzmień startował od 50%), zapisana w pliku wartości domyślnych ustawień, jedynym miejscu wartości domyślnych (DN-10, D-0055).
 - **Zestaw decyduje, co gra:** „Pełne” (domyślnie) wszystkie cztery, „Tylko problemy” ostrzeżenie i błąd, „Cisza” nic. Charakter (Szkło, Bąbel, Drewno; domyślnie Bąbel) decyduje, jak brzmi to, co gra.
 
 ## DZ-06 Gdzie gra dźwięk

@@ -102,6 +102,7 @@ export default defineConfig({
   root: SRC,
   publicDir: false,
   plugins: [svelte(), addon()],
+  resolve: { alias: { '@': SRC } },
   server: { strictPort: true },
   build: {
     outDir: DIST,

@@ -14,7 +14,7 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "types": ["vite/client"],
+    "types": ["vite/client", "firefox-webext-browser"],
     "paths": { "@/*": ["./src/*"] },
     "noEmit": true
   },

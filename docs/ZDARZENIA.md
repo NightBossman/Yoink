@@ -30,6 +30,7 @@ Zasady pochodzą z Grimdark: M42, gdzie ten katalog powstał. Dla Yoinka doszły
 |---|---|---|---|
 | `databaseMigrated` | baza otwarta nowszą wersją Yoinka przeszła migrację, po zatwierdzeniu transakcji zmiany wersji (DN-09); do P01-K03-E01 przez `onMigrated` połączenia (D-0052) | `fromVersion`, `toVersion` | — |
 | `summariesRebuilt` | podsumowania dzienne policzone od nowa z dziennika, po zatwierdzeniu ostatniej paczki przebudowy (DN-05); do P01-K03-E01 jako wynik `continueRebuild` (D-0053) | `reason` (`dayBoundary`, `import`, `mismatch`) | — |
+| `settingChanged` | potwierdzona wartość ustawienia zmieniła się w żywej kopii ustawień części dodatku, z jej nasłuchu `storage.local` (DN-10); każda część dostaje je od storage, bez drogi wiadomości (D-0055) | `key` | — (w planie: menu w tle, czyli pozycje i wstrzymanie; skrypt na stronie, czyli podświetlanie i czas paska; strony dodatku; moduł dźwięku; plakietka) |
 
 ## Zdarzenia interfejsu
 
@@ -44,7 +45,6 @@ Zdarzenia, które wynikają z KONCEPCJI i z planu pętli 1, z etapem, który je 
 
 | Zdarzenie | Rodzaj | Kiedy powstaje | Ładunek | Słuchacze w planie | Etap |
 |---|---|---|---|---|---|
-| `settingChanged` | dodatku | zmiana ustawienia zapisana w `storage` (DN-10) | `key` | część dodatku, której klucz dotyczy: menu w tle (pozycje, wstrzymanie), skrypt na stronie (podświetlanie, czas paska), strony dodatku, moduł dźwięku, plakietka | P01-K02-E05 |
 | `addonInstalled` | dodatku | pierwsza instalacja (`runtime.onInstalled` z powodem `install`) | `version` | — | P01-K03-E01 |
 | `snippetCaptured` | dodatku | zgarnięcie z menu albo skrótu zapisane, transakcja zatwierdzona (DN-06) | `snippetId`, `snippetKind`, `site`, `trigger` (`menu`, `shortcut`), `fallback` | pasek po zgarnięciu; dźwięk zgarnięcia; liczniki w otwartym okienku; widoki magazynu i linia „Od ostatniej wizyty”; plakietka w trybie „dzisiejsza liczba”; wskaźnik przy `fallback`; podświetlanie na tej karcie | P01-K03-E04 |
 | `captureFailed` | dodatku | zapis zgarnięcia się nie udał, transakcja cofnięta w całości (DN-06) | `reason` | wskaźnik; dźwięk błędu; komunikat na pasku, jeśli skrypt na stronie żyje | P01-K03-E04 |

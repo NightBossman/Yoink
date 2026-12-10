@@ -211,14 +211,21 @@ export class FirefoxSession {
     return `moz-extension://${ADDON_UUID}/${path}`;
   }
 
-  /** Otwiera adres w karcie i czeka na pełne wczytanie strony. */
-  async open(url: string): Promise<void> {
-    await this.#bidi.send('browsingContext.navigate', { context: this.#tab, url, wait: 'complete' });
+  /** Otwiera adres w karcie (domyślnie pierwszej) i czeka na pełne wczytanie strony. */
+  async open(url: string, tab = this.#tab): Promise<void> {
+    await this.#bidi.send('browsingContext.navigate', { context: tab, url, wait: 'complete' });
   }
 
-  /** Wykonuje ciało funkcji asynchronicznej na otwartej stronie; wynik wraca przez JSON. */
-  page<T>(body: string): Promise<T> {
-    return this.#evaluate(this.#tab, body);
+  /** Otwiera adres w nowej karcie i zwraca jej identyfikator do `open` i `page`. */
+  async openTab(url: string): Promise<string> {
+    const { context } = await this.#bidi.send<{ context: string }>('browsingContext.create', { type: 'tab' });
+    await this.open(url, context);
+    return context;
+  }
+
+  /** Wykonuje ciało funkcji asynchronicznej na stronie w karcie (domyślnie pierwszej); wynik wraca przez JSON. */
+  page<T>(body: string, tab = this.#tab): Promise<T> {
+    return this.#evaluate(tab, body);
   }
 
   /** Wykonuje ciało funkcji asynchronicznej w oknie przeglądarki, z uprawnieniami systemowymi. */

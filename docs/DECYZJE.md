@@ -1187,3 +1187,51 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: każdy etap ma powtarzalne dane w dowolnej skali i przypadki szczególne po nazwie. Koszt: pełna skala to kilka sekund generowania w teście; nowy przypadek szczególny zmienia dane dla tego samego ziarna, więc testy nie mogą zakładać konkretnych wartości poza przypadkami po nazwie.
 
 **Warunki rewizji.** Wrócić, gdy pomiar będzie potrzebował danych w Firefoksie (generator w paczce testowej dodatku) albo gdy generowanie pełnej skali przekroczy kilkanaście sekund.
+
+---
+
+## D-0055 · Ustawienia: opisy z wartościami domyślnymi, klucze ustawień w storage i żywa kopia na kontekst
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E05 · **Dotknięte reguły:** DN-09, DN-10, RZ-03, RZ-09, DZ-05, D-0008, D-0009, D-0048, D-0052
+
+**Kontekst.** Etap zakłada jeden magazyn ustawień w `storage.local` z jednym plikiem wartości domyślnych z KONCEPCJI, wersją i migracjami, powiadamianiem wszystkich części dodatku i „Przywróć domyślne” sekcji. Zapis jest asynchroniczny, a interfejs ma pokazać nową wartość od razu, nie zakładając sukcesu. Tło zasypia, a skrypty na stronach (K03) będą osobnymi paczkami w jednym kontekście strony (WAR-033).
+
+**Decyzja.**
+- `src/data/settings/`: `defaults.ts` (`SETTING_DEFINITIONS`: sekcja, rodzaj, dozwolone wartości i wartość domyślna; z nich `DEFAULT_SETTINGS`), `parse.ts` (nieznane pominięte, brakujące i niedozwolone z wartością domyślną), `migrations.ts`, `storage.ts` (jedyne miejsce z `browser.storage`) i `live.ts`.
+- 25 ustawień w sześciu sekcjach: każde, którego wartość domyślną podaje KONCEPCJA w „Założeniach” albo w opisach funkcji; test porównuje plik z tą listą pozycja w pozycję i wymaga źródła dla każdego ustawienia. Ozdoby bez wartości w KONCEPCJI, presety i minimalna długość podświetlenia dochodzą z etapami, które je wprowadzają (D-0009). „Cicho” to 30 na suwaku (DZ-05), zapisane w pliku wartości domyślnych, a nie w danych modułu dźwięku. Tryb importu i układ eksportu to wybór przy każdym imporcie i eksporcie, nie ustawienie.
+- W storage klucze to nazwy ustawień (te same co w kopii, FORMATY), obok `settingsVersion`; brak klucza znaczy wartość domyślną, brak wersji znaczy 1. Każda zmiana i reset sekcji to jeden `set`, więc są atomowe. Krok migracji n przenosi z wersji n+1 do n+2.
+- Odczyt migruje w pamięci, bez zapisu; zapis utrwala migrację w tym samym `set` co zmianę, a klucze dawnych nazw usuwa potem. Ustawienia z nowszej wersji czyta, jak się da, i nie obniża ich wersji. Niedozwolona wartość w zapisie to błąd programu (`RangeError`), nieudany odczyt i zapis to `DataError` (D-0052).
+- `LiveSettings` nasłuchuje `storage.local.onChanged` od konstrukcji (RZ-03); zmiana z nasłuchu przed końcem pierwszego odczytu wygrywa z odczytem. Zapis pokazuje wartość od razu w `values`, a `confirmed` zmienia się dopiero z nasłuchu albo z odpowiedzi, gdy wartość już była w storage. Oczekująca wartość znika, gdy storage potwierdzi dokładnie ją; nieudany zapis cofa ją i odrzuca obietnicę.
+- `settingChanged` (`key`) powstaje w każdej części dodatku z jej nasłuchu, raz na zmianę potwierdzonej wartości, bez drogi wiadomości z P01-K03-E01: storage sam dociera do tła, stron i skryptów na stronach. Wyjątek słuchacza idzie do `reportError`.
+- `liveSettings()` trzyma jedną kopię na kontekst pod `Symbol.for('yoink.liveSettings')`, bo paczki skryptów na jednej stronie dzielą kontekst; przez ten klucz test w Firefoksie zagląda do kopii kart i tła bez kodu tylko dla testów. Tło i karta ustawień tworzą kopię przy starcie. Atrapa `browser.*` dostaje `storage.local` i służy też testom logiki; Vite dostaje alias `@` jak Vitest, bo warstwa danych trafia teraz do builda.
+
+**Rozważane alternatywy.**
+- Wszystko pod jednym kluczem `settings`: odrzucone, bo zapis całego obiektu z dwóch kart naraz gubi jedną zmianę, a zdarzenie nie mówi, co się zmieniło.
+- Zapis tylko wartości różnych od domyślnych: odrzucone, bo zmiana mieszana to `set` i `remove`, dwa zdarzenia zamiast jednego zapisu.
+- Migracja utrwalana przez tło przy aktualizacji: odrzucone, bo strona otwarta przed tłem widziałaby stary kształt.
+- Potwierdzenie samą odpowiedzią `set`: odrzucone, bo zdarzenie starszego zapisu przychodzące później cofnęłoby wartość na chwilę.
+- `settingChanged` rozsyłane przez tło: odrzucone, bo tło budziłoby się tylko po to, żeby przekazać to, co storage i tak doręcza.
+
+**Konsekwencje.** Łatwiej: K03 czyta `liveSettings().confirmed` w tle i na stronach, a E06 wiąże kartę z `values`, `isPending`, `set` i `resetSection`. Koszt: przywrócona wartość domyślna zostaje zapisana, więc zmiana wartości domyślnej w nowszej wersji nie dotknie ustawień raz zmienionych; wartość, której storage nigdy nie potwierdzi, wisi na ekranie do zamknięcia karty; test w Firefoksie otwiera dwie karty ustawień, czego E06 zabroni (RZ-09), więc E06 przenosi drugą stronę testu gdzie indziej.
+
+**Warunki rewizji.** Wrócić, gdy ustawienie będzie potrzebowało wartości złożonej, gdy zmiana wartości domyślnej ma dotknąć ustawień już zapisanych albo gdy odczyt ustawień po przebudzeniu tła zacznie się liczyć w budżecie zgarnięcia.
+
+---
+
+## D-0056 · Typy API dodatków z `@types/firefox-webext-browser`
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E05 · **Dotknięte reguły:** D-0038, AGENTS („Zależności”)
+
+**Kontekst.** Kod dodatku zaczyna wołać `browser.*`: storage w tym etapie, a w K03 menu, skrypty, wiadomości i ikonę. TypeScript nie zna globalnego `browser` bez deklaracji; dotąd pojawiał się tylko w napisach wykonywanych w Firefoksie.
+
+**Decyzja.** `@types/firefox-webext-browser` (^143.0.1, MIT, DefinitelyTyped, typy generowane ze schematów API Firefoksa) w `devDependencies`, włączone w `tsconfig.json` w `types`. Do zbudowanego dodatku nic z pakietu nie trafia.
+
+**Rozważane alternatywy.**
+- Własne deklaracje używanych części API: odrzucone, bo K03 sięga po kilkanaście przestrzeni API, a ręczne typy rozjadą się z Firefoksem.
+- `webextension-polyfill` z typami: odrzucone, bo Yoink działa tylko w Firefoksie, który ma `browser` z obietnicami bez nakładki.
+
+**Konsekwencje.** Łatwiej: każde wywołanie `browser.*` jest sprawdzane przez kompilator, także w testach z atrapą. Koszt: typy idą za wydaniem stabilnym Firefoksa z opóźnieniem, więc API dostępne tylko w Becie wymaga lokalnego uzupełnienia deklaracji z wpisem tutaj.
+
+**Warunki rewizji.** Wrócić, gdy pakiet przestanie nadążać za Firefoksem o więcej niż kilka wersji albo zabraknie w nim API, którego dodatek potrzebuje.

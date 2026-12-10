@@ -109,6 +109,10 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Preset charakteru | `stylePreset` (`minimal`, `authorVision`, `balance`) | Minimalizm, Wizja autora albo Balans. |
 | Co nowego | `WhatsNew` | Widok zmian po aktualizacji. |
 | Ustawienia | `Settings` | Karta dodatku z sekcjami ustawień, otwierana z okienka i z panelu dodatków Firefoksa (P01-K01-E02). |
+| Sekcja ustawień | `SettingsSection` | Nazwana część karty ustawień z własnym „Przywróć domyślne”, np. Zgarnianie albo Magazyn. (P01-K02-E05) |
+| Wartości domyślne | `DEFAULT_SETTINGS` | Wartości, z którymi startuje każde ustawienie, zapisane w jednym pliku `src/data/settings/defaults.ts`. (P01-K02-E05) |
+| Wersja ustawień | `SETTINGS_VERSION` (`settingsVersion` w storage i w kopii) | Numer kształtu ustawień, równy liczbie kroków migracji ustawień plus jeden. (P01-K02-E05) |
+| Żywa kopia ustawień | `LiveSettings` | Bieżące ustawienia jednej części dodatku, odświeżane przy każdej zmianie, z zapisami czekającymi na potwierdzenie. (P01-K02-E05) |
 
 ## Eksport, kopie i dane
 
