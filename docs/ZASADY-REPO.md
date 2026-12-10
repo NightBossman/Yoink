@@ -50,7 +50,7 @@ Ustawienia, których nie da się włączyć przez `gh`, trafiają do „Spraw w�
 - **Pages hostuje dwie rzeczy:** prostą stronę dodatku (opis, zrzut, link do najnowszego `.xpi` z wydań) oraz plik `updates.json`, z którego Firefox sprawdza aktualizacje.
 - **Adres aktualizacji** w manifeście dodatku to `https://nightbossman.github.io/Yoink/updates.json`. Jest w manifeście od pierwszego podpisanego wydania i nigdy się nie zmienia: zainstalowana wersja szuka nowych tylko pod adresem zapisanym w sobie samej.
 - **`updates.json`** wymienia każdą podpisaną wersję z adresem jej pliku `.xpi` w wydaniach na GitHubie (zawsze `https`) i z sumą kontrolną SHA-256 pliku. Format opisuje dokumentacja Mozilli dla dodatków dystrybuowanych samodzielnie; zgodność pliku z formatem sprawdza test w CI.
-- **Workflow `.github/workflows/pages.yml`** publikuje stronę i `updates.json` przy każdym nowym wydaniu, a nie przy każdym commicie: plik aktualizacji ma wskazywać tylko podpisane, wydane wersje.
+- **Workflow `.github/workflows/pages.yml`** publikuje stronę i `updates.json` z `site/` po zielonym CI na main, tylko gdy ich źródło zmieniło się od ostatniej publikacji, a przy wydaniu razem z nowym wpisem; nie przy każdym commicie (D-0046). Plik aktualizacji ma wskazywać tylko podpisane, wydane wersje, więc wpis do niego dodaje wyłącznie workflow wydania.
 - **Włączenie Pages** ze źródłem „GitHub Actions” robisz w P01-K01 (`gh api -X POST repos/{owner}/{repo}/pages -f build_type=workflow`).
 
 ## RP-07 Wydania

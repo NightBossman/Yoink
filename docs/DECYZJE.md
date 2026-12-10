@@ -922,3 +922,129 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: bramka etapu na czystym repo trwa około pół minuty, wznowienie po poprawce zaczyna od zepsutego kroku. Koszt: bramka etapu nie widzi zepsutego widoku, dopóki nikt nie uruchomi testów w Firefoksie; zmiana `package.json` albo konfiguracji Vitest uruchamia wszystkie testy logiki; hak z ESLintem z typami trwa kilka sekund przy commicie z kodem.
 
 **Warunki rewizji.** Wrócić, gdy bramka etapu przekroczy dwie minuty, gdy CI zacznie łapać błędy widoków, których nie łapie bramka etapu, albo gdy commit z kodem będzie trwał ponad 15 sekund.
+
+---
+
+## D-0045 · CI: jedno zadanie z bramką kategorii
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E07 · **Dotknięte reguły:** CI-01–CI-07, CI-10, CI-13, SR-08, TE-10, D-0044
+
+**Kontekst.** CI-03 każe mieć jedno zadanie z krokami od najtańszych, a D-0044 obiecuje pełny zestaw testów w CI przy każdym pushu. Te same kroki, w tej samej kolejności, ma już bramka kategorii (`scripts/check.mjs --kategoria`). Drugi poziom testów potrzebuje Firefoksa Beta (SR-08), a pierwszy kompilacji Firefoksa z Playwrighta.
+
+**Decyzja.**
+- `.github/workflows/ci.yml` ma jedno zadanie `ci` (Ubuntu 24.04, 10 minut), które po przygotowaniu narzędzi uruchamia `npm run check:category`. W GitHub Actions bramka wypisuje pełny log każdego kroku w zwijanej grupie; przy porażce logi bramki i Playwrighta idą do artefaktu na 3 dni.
+- `web-ext lint` stoi po buildzie, a przed testami w Firefoksie, jak w bramce: CI-03 każe tańsze kroki dawać pierwsze, a testy w przeglądarce są najdroższe.
+- Filtr ścieżek (CI-06): zmiana wyłącznie w dokumentacji uruchamia samego strażnika. Za kod uznaje się też KONCEPCJĘ (lista uprawnień w testach strażnika) i CHANGELOG (wersje, ST-21).
+- Firefox Beta dla drugiego poziomu: najnowsza wydana wersja Beta z danych Mozilli (`product-details.mozilla.org`), pobierana z serwera wydań Mozilli i trzymana w cache z kluczem z numeru wersji; ścieżkę podaje `FIREFOX_BIN`. Firefox Playwrighta w cache z kluczem z wersji Playwrighta, Rust strażnika z kluczem z wersji kompilatora i `Cargo.lock`. Rust z `rustup` obrazu, bez akcji zewnętrznej.
+- Akcje oficjalne przypięte do wersji głównej (checkout 7, setup-node 7, cache 6, upload-artifact 7), uprawnienia jawne: `contents: read`, a do odczytu publikacji Pages `deployments: read`.
+
+**Rozważane alternatywy.**
+- Osobny krok workflow na każdy skrypt npm: odrzucone, bo powtarza listę i kolejność kroków z `check.mjs` w drugim miejscu; grupy w logu dają ten sam podgląd.
+- Firefox z obrazu runnera (wydanie stabilne): odrzucone, bo celem Yoinka jest Beta (SR-08); stabilny zostaje do porównań przy dziwnym zachowaniu.
+- `dtolnay/rust-toolchain`: odrzucone, bo `rustup` jest w obrazie, a akcja zewnętrzna wymaga przypinania do skrótu commita (CI-10).
+
+**Konsekwencje.** Łatwiej: CI i lokalna bramka kategorii nie mogą się rozjechać; zmiana kroku w `check.mjs` od razu zmienia CI. Koszt: jeden krok w widoku GitHuba zamiast kilkunastu; nowa Beta to pierwsze pobranie bez cache; checkout bez tagów, więc ST-21 dla `updates.json` z wpisami (P01-K12) będzie wymagać pobrania tagów w CI.
+
+**Warunki rewizji.** Wrócić, gdy przebieg zbliży się do 7 minut (CI-03, podział testów), gdy Mozilla zmieni format danych o wersjach albo adres pobierania Bety, albo gdy w P01-K12 dojdą tagi wydań.
+
+---
+
+## D-0046 · Strona na Pages: publikacja po zielonym CI, gdy zmieniło się jej źródło
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E07 · **Dotknięte reguły:** RP-06, RZ-11, CI-03, WG-01
+
+**Kontekst.** Opis etapu każe publikować stronę po zielonym CI, a RP-06 przy każdym wydaniu, a nie przy każdym commicie, bo `updates.json` ma wymieniać tylko wydane wersje. Strona ma brać kolory z tokenów dodatku (WG-01), a Stylelint odrzucał dwa poprawne użycia tokenów: rozmycie szkła `blur(var(--glass-blur))` i koło `border-radius: 50%`.
+
+**Decyzja.**
+- Źródło strony leży w `site/` (`index.html`, `style.css`, `updates.json`), a `scripts/site.mjs` składa ją razem z `src/styles/tokens.css` i ikoną dodatku. `.github/workflows/pages.yml` publikuje złożoną stronę; wywołuje go zadanie `pages` w `ci.yml` po zielonym zadaniu `ci` na main, tylko gdy od ostatniej udanej publikacji zmieniło się źródło strony (porównanie z commitem tej publikacji). Ręcznie: `gh workflow run pages.yml`, a w P01-K12 workflow wydania.
+- `updates.json` z pustą listą wersji; format sprawdza `tests/site/updates.test.ts`: tylko identyfikator dodatku z manifestu, każda wersja X.Y.Z rośnie, `update_link` prowadzi przez https do `Yoink-X.Y.Z.xpi` z wydania `vX.Y.Z`, `update_hash` to `sha256:`.
+- Strona jest widokiem w testach stron i w zrzutach (`strona-pages`), z kontrolą axe i symetrii; Stylelint sprawdza też `site/`. Stylelint dopuszcza `50%` w zaokrągleniach i `blur(var(--glass-blur))` w `backdrop-filter`.
+
+**Rozważane alternatywy.**
+- Workflow `pages.yml` uruchamiany przez `workflow_run` po CI: odrzucone, bo zdarzenie nie zna commita sprzed pushu, a anulowany przebieg mógłby zgubić zmianę strony.
+- Publikacja przy każdym zielonym pushu: odrzucone, bo RP-06 i zbędne przebiegi.
+- Wyjątek dla pliku strony w Stylelincie: odrzucone, bo to samo szkło i te same kropki stanu czekają strony dodatku.
+
+**Konsekwencje.** Łatwiej: strona i plik aktualizacji nie publikują się bez zielonego CI, a zmiana samej treści dodatku nie odświeża Pages. Koszt: drugie zadanie w przebiegu, gdy zmienia się strona (osobno zaokrąglona minuta, w repo publicznym bez kosztu, CI-12); porównanie opiera się na API wdrożeń GitHuba.
+
+**Warunki rewizji.** Wrócić przy workflow wydania w P01-K12 (wpis do `updates.json` i publikacja w jednym kroku) albo gdy GitHub zmieni sposób zapisu wdrożeń Pages.
+
+---
+
+## D-0047 · Sprzęt referencyjny
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E07 · **Dotknięte reguły:** WD-09, WD-11, SR-01, SR-13, KONCEPCJA („Przeglądarka”)
+
+**Kontekst.** Budżety wydajności z KONCEPCJI i WD-03 mają sens tylko względem konkretnego komputera, a runnery CI się do pomiarów nie nadają (CI-09).
+
+**Decyzja.** Sprzętem referencyjnym jest komputer właściciela: procesor Intel Core i5-4670 (4 rdzenie, 4 wątki, 3,4 GHz, rok 2013), 16 GB pamięci, karta AMD Radeon RX 5700 XT, system i projekt na dysku SSD SATA (Samsung 860 EVO), ekran 1920×1080 przy 60 Hz, Windows 10 Pro 22H2, Firefox Beta (dziś 163), Node 24.14. Pomiary dodatku idą na tym komputerze przez ogranicznik z `--measure` (WD-09), a czasy pętli pracy (WD-11) w zwykłym trybie ogranicznika, bo tak działa się na co dzień.
+
+**Rozważane alternatywy.**
+- Runner CI jako sprzęt odniesienia: odrzucone, bo jego czasy skaczą między przebiegami (CI-09).
+- Szybszy, typowy komputer: odrzucone, bo Yoink ma działać u właściciela; budżet spełniony na czterech starych rdzeniach wystarczy na nowszych.
+
+**Konsekwencje.** Łatwiej: każdy pomiar ma jedno odniesienie. Koszt: słaby procesor wydłuża pętlę pracy i wymusza ogranicznik; karta graficzna jest znacznie mocniejsza niż procesor, więc animacje i rozmycie mogą wypaść lepiej niż obliczenia i trzeba je mierzyć osobno.
+
+**Warunki rewizji.** Wrócić, gdy właściciel zmieni komputer albo ekran; pomiary sprzed zmiany nie są wtedy porównywalne z nowymi.
+
+---
+
+## D-0048 · Lista modułów dodatku
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E07 · **Dotknięte reguły:** AGENTS („Jedno źródło prawdy”), D-0041, TE-01
+
+**Kontekst.** Największe ryzyko pracy wielu sesji to dwie implementacje tej samej rzeczy. D-0041 ustaliło miejsca modułów z wyjątkami od zakazów, ale nie resztę. Etap, który zakłada moduł, ma wiedzieć, gdzie go położyć, a etap, który go używa, gdzie go szukać.
+
+**Decyzja.** Moduły dodatku i ich miejsca (w nawiasie etap, który je zakłada; testy lustrzanie w `tests/`, TE-01):
+
+| Moduł | Miejsce | Odpowiada za |
+|---|---|---|
+| Tło | `src/background/` | strona zdarzeń: menu, skróty, budziki, rozsyłanie zdarzeń (K01-E02, K03-E01) |
+| Wiadomości | `src/messages/` | typowane wiadomości i zdarzenia między częściami dodatku (K03-E01) |
+| Skrypty na stronach | `src/content/` | zgarnięcie, pasek po zgarnięciu, podświetlanie, dymek (K03, K07) |
+| Strony dodatku | `src/pages/<widok>/` | ustawienia, okienko, magazyn, „Co nowego” (K01-E02, K03, K05, K10) |
+| Wspólne komponenty | `src/components/` | przycisk, pole, przełącznik, licznik, wpis magazynu i inne z WG-01 (K02-E06) |
+| Dane | `src/data/` | baza, migracje, transakcje, dziennik, podsumowania; identyfikatory w `src/data/ids.ts` (K02-E03, K02-E04) |
+| Ustawienia | `src/data/settings/` | jeden magazyn ustawień z jednym plikiem wartości domyślnych (K02-E05) |
+| Czas | `src/time/` | jedyny zegar, granica dnia, strefa czasowa (K02-E01) |
+| Animacje | `src/animation/` | harmonogram klatek, jedyne miejsce `requestAnimationFrame` (pierwsza animacja) |
+| Teksty | `src/i18n/` | teksty interfejsu, formy odmiany, nazwy liczb, `APP_NAME` (K02-E02) |
+| Markdown | `src/markdown/` | zamiana zaznaczenia na Markdown i bezpieczne wyświetlanie (K03-E02) |
+| Katalog | `src/catalog/` | strona, rodzina, podstrona i metadane wycinka (K03-E03) |
+| Eksport | `src/export/` | jeden moduł na format: TXT, MD, JSON (K06-E01, K06-E02) |
+| Kopie | `src/backup/` | kopie, import, automatyczne kopie (K06-E03–E06) |
+| Odmiany | `src/inflections/` | słownik odmian w workerze, rozwijanie form, dopasowania (K07-E01–E03) |
+| Dźwięk | `src/sound/` | jeden moduł na Web Audio (K09-E03) |
+| Stan | `src/status/` | wskaźnik stanu, problemy, samosprawdzenie, diagnostyka (K03-E07, K09-E05) |
+| Statystyki | `src/stats/` | model statystyk z dziennika i filtry (K10-E01) |
+| Wygląd | `src/styles/`, `src/icons/` | tokeny i ikony (paczka startowa) |
+
+**Rozważane alternatywy.**
+- Miejsca ustalane przez etap, który moduł zakłada: odrzucone, bo dwa etapy w różnych kategoriach mogą sięgnąć po tę samą rzecz zanim któryś ją założy.
+- Podział według części dodatku (tło, strony, skrypty) zamiast według dziedzin: odrzucone, bo czas, dane, teksty i katalog są wspólne dla wszystkich części.
+
+**Konsekwencje.** Łatwiej: przed napisaniem czegoś wiadomo, gdzie sprawdzić, czy już istnieje. Koszt: tabela to plan, a nie kod; etap, który musi położyć moduł gdzie indziej albo podzielić go inaczej, robi to nową decyzją, a wyjątki ESLinta zmieniają się razem z nią (D-0041).
+
+**Warunki rewizji.** Wrócić przy pierwszym module, który nie pasuje do żadnego wiersza, albo gdy jeden moduł zacznie odpowiadać za dwie rzeczy z tej tabeli.
+
+---
+
+## D-0049 · Wersja zamkniętej kategorii: MINOR równy jej numerowi
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E07 · **Dotknięte reguły:** PA-01, GT-03, ST-21, PETLA-1 („Wersje”)
+
+**Kontekst.** PA-01 każe podbić MINOR przy zamknięciu kategorii, a opis P01-K01-E02 nadał już wersję 0.1.0 razem z wpisem w CHANGELOG. Podbicie do 0.2.0 przy zamknięciu K01 dałoby wydanie bez niczego nowego dla właściciela i rozjechało numer wersji z numerem kategorii.
+
+**Decyzja.** Kategoria KNN zamyka się wersją 0.NN.0: K01 to 0.1.0 z P01-K01-E02, K02 dostanie 0.2.0 i tak dalej, aż K12 wyda 1.0.0. Zamknięcie K01 nie zmienia numeru, tylko uzupełnia wpis 0.1.0 w CHANGELOG o to, co doszło w kategorii.
+
+**Rozważane alternatywy.**
+- 0.2.0 przy zamknięciu K01: odrzucone z powodów z kontekstu; dawałoby też 0.12.0 po K11.
+
+**Konsekwencje.** Łatwiej: z numeru wersji wiadomo, po której kategorii jest projekt. Koszt: nieplanowana kategoria (np. Ścinanie z bezpiecznika, PA-01) wstawiona przed inną rozsunie numer wersji i numer kategorii; wtedy MINOR liczy zamknięte kategorie.
+
+**Warunki rewizji.** Wrócić, gdy w pętli 1 pojawi się kategoria dodatkowa spoza planu.

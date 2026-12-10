@@ -1,0 +1,148 @@
+# CI Yoinka (ZASADY-CI, D-0045): jedno zadanie z bramką kategorii, czyli tymi samymi krokami w tej samej kolejności
+# co lokalnie, od strażnika po testy w Firefoksie. Zmiana samej dokumentacji uruchamia tylko strażnika (CI-06).
+# Po zielonym CI na main publikuje stronę na Pages, gdy zmieniło się jej źródło od ostatniej publikacji (RP-06).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      strona: ${{ steps.zakres.outputs.strona }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Zakres zmian
+        id: zakres
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          MAIN_PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          kod=true
+          if [ -n "$BASE" ] && git fetch --quiet --depth=1 origin "$BASE" 2>/dev/null; then
+            files=$(git diff --name-only "$BASE" HEAD)
+            # Dokumentacja poza KONCEPCJĄ (lista uprawnień strażnika) i poza CHANGELOG (wersje, ST-21).
+            rest=$(printf '%s\n' "$files" | grep -vE '^(docs/.*|[^/]*\.md|LICENSE|\.github/(ISSUE_TEMPLATE|media)/.*)$' || true)
+            special=$(printf '%s\n' "$files" | grep -E '^(docs/KONCEPCJA\.md|CHANGELOG\.md)$' || true)
+            if [ -z "$rest" ] && [ -z "$special" ]; then kod=false; fi
+          fi
+          strona=false
+          if [ "$MAIN_PUSH" = true ]; then
+            strona=true
+            last=""
+            for row in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=20" --jq '.[] | "\(.id):\(.sha)"'); do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/${row%%:*}/statuses?per_page=1" --jq '.[0].state')
+              if [ "$state" = success ]; then last=${row#*:}; break; fi
+            done
+            if [ -n "$last" ] && git fetch --quiet --depth=1 origin "$last" 2>/dev/null \
+              && git diff --quiet "$last" HEAD -- site scripts/site.mjs src/styles/tokens.css src/icons/icon.svg .github/workflows/pages.yml; then
+              strona=false
+            fi
+          fi
+          echo "Kod: $kod, strona na Pages: $strona"
+          echo "kod=$kod" >> "$GITHUB_OUTPUT"
+          echo "strona=$strona" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Rust dla strażnika
+        id: rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt --no-self-update
+          echo "wersja=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            tools/repo-guard/target/
+          key: repo-guard-${{ runner.os }}-rust-${{ steps.rust.outputs.wersja }}-${{ hashFiles('tools/repo-guard/Cargo.lock') }}
+
+      - name: Strażnik (zmiana samej dokumentacji)
+        if: steps.zakres.outputs.kod == 'false'
+        run: npm run guard
+
+      - name: Zależności
+        if: steps.zakres.outputs.kod == 'true'
+        run: npm ci
+
+      - name: Wersje przeglądarek testowych
+        if: steps.zakres.outputs.kod == 'true'
+        id: przegladarki
+        run: |
+          beta=$(curl -fsSL https://product-details.mozilla.org/1.0/firefox_versions.json | jq -r .LATEST_FIREFOX_RELEASED_DEVEL_VERSION)
+          echo "beta=$beta" >> "$GITHUB_OUTPUT"
+          echo "playwright=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "FIREFOX_BIN=$HOME/.cache/firefox-beta/firefox/firefox" >> "$GITHUB_ENV"
+
+      - name: Cache Firefoksa Beta
+        if: steps.zakres.outputs.kod == 'true'
+        id: beta
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firefox-beta
+          key: firefox-beta-${{ steps.przegladarki.outputs.beta }}
+
+      - name: Firefox Beta dla drugiego poziomu testów
+        if: steps.zakres.outputs.kod == 'true' && steps.beta.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.przegladarki.outputs.beta }}
+        run: |
+          mkdir -p ~/.cache/firefox-beta
+          curl -fsSL "https://download-installer.cdn.mozilla.net/pub/firefox/releases/$VERSION/linux-x86_64/en-US/firefox-$VERSION.tar.xz" \
+            | tar -xJ -C ~/.cache/firefox-beta
+
+      - name: Cache Firefoksa Playwrighta
+        if: steps.zakres.outputs.kod == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-firefox-${{ steps.przegladarki.outputs.playwright }}
+
+      - name: Firefox Playwrighta dla pierwszego poziomu testów
+        if: steps.zakres.outputs.kod == 'true'
+        run: npx playwright install --with-deps firefox
+
+      - name: Bramka kategorii
+        if: steps.zakres.outputs.kod == 'true'
+        run: npm run check:category
+
+      - name: Logi bramki i testów przy porażce
+        if: failure() && steps.zakres.outputs.kod == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: logi-bramki
+          path: |
+            .cache/bramka/
+            .cache/playwright/
+          include-hidden-files: true
+          retention-days: 3
+
+  pages:
+    needs: ci
+    if: needs.ci.outputs.strona == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

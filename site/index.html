@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Strona Yoinka na GitHub Pages (RP-06): czym jest dodatek i skąd go wziąć. Obok leży updates.json dla Firefoksa. -->
+<!-- Kolory i kroje z tokens.css dodatku, który scripts/site.mjs dokłada przy składaniu strony (WG-01). -->
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yoink · dodatek do Firefoksa</title>
+    <meta
+      name="description"
+      content="Dodatek do Firefoksa, który jednym kliknięciem zgarnia zaznaczony tekst i trzyma wycinki w jednym magazynie."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="plamy" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <main class="karta" data-os>
+      <h1 class="znak">
+        <span class="i-nazwa" aria-hidden="true"
+          >Yo<span class="i"
+            ><span>ı</span
+            ><span class="kotwica"
+              ><span class="lampka"
+                ><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" /></svg></span></span></span
+          >nk</span
+        ><span class="ukryte">Yoink</span>
+      </h1>
+      <p class="haslo">Zgarnia zaznaczony tekst ze stron jednym kliknięciem</p>
+      <div class="opis">
+        <p>
+          Yoink to dodatek do Firefoksa. Zaznaczasz tekst, od jednego słowa po całą sekcję, i&nbsp;wybierasz „Zgarnij”
+          w&nbsp;menu pod prawym przyciskiem myszy. Wycinek trafia do magazynu, poukładanego według stron i&nbsp;dni,
+          i&nbsp;nigdy nie opuszcza Twojego Firefoksa.
+        </p>
+        <p>
+          Yoink jest w&nbsp;budowie. Pierwsze wydanie, 1.0.0, pojawi się na GitHubie z&nbsp;plikiem do zainstalowania,
+          a&nbsp;kolejne wersje Firefox pobierze już sam.
+        </p>
+      </div>
+      <nav class="akcje">
+        <a class="przycisk" href="https://github.com/NightBossman/Yoink">Zobacz projekt na GitHubie</a>
+        <a class="link" href="https://github.com/NightBossman/Yoink/releases">Wydania</a>
+      </nav>
+      <p class="drobny">Licencja MIT · Ta witryna podaje też Firefoksowi listę wydanych wersji Yoinka.</p>
+    </main>
+  </body>
+</html>

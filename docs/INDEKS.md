@@ -127,8 +127,10 @@ docs/
   wzorce/          ← wzorzec wyglądu i wzorzec brzmienia zatwierdzone przez właściciela
   raporty/         ← dzienniki kategorii, podsumowania kategorii, raporty pętli i porządków
   szablony/        ← formaty wpisów, szablony pliku pętli, kategorii i effortu, liścik dla pomocników
-src/               ← kod dodatku; styles/tokens.css, i18n/number-names.ts i icons/ są z paczki startowej
+src/               ← kod dodatku; styles/tokens.css, i18n/number-names.ts i icons/ są z paczki startowej; miejsca modułów: D-0048
+site/              ← źródło strony na Pages z updates.json; scripts/site.mjs dokłada tokeny i ikonę (D-0046)
 tests/             ← testy; fixtures/wzorce/ to pliki wzorcowe formatów, porównywane bajt w bajt
+  scenariusze/     ← Wielkie Testy kategorii (TE-09): systemy sprawdzane razem
   support/         ← wspólne narzędzia testów: atrapa browser.*, serwer testowy, Firefox przez BiDi, widoki i profile ekranu
   pages/           ← pierwszy poziom TE-10 (Playwright, *.spec.ts); firefox/ to drugi poziom (Vitest)
   strony/          ← strony testowe, folder na host, np. pl.wikipedia.test/; nowy folder to nowy host w Firefoksie
@@ -169,16 +171,18 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 | `npm run firefox` | `web-ext run`: zbudowany dodatek w Firefoksie Beta na tymczasowym profilu, przeładowany po każdym `npm run build`; bez ogranicznika, bo trwa do zamknięcia; zamykanie: WAR-040 | `P01-K01` |
 | `npm run typecheck` | svelte-check: typy w plikach `.ts` i `.svelte` z `tsconfig.json`, ostrzeżenia też przerywają (WAR-012) | `P01-K01` |
 | `npm run lint` | ESLint z regułami opartymi na typach, wtyczkami Svelte i Vitest oraz regułami projektowymi z AGENTS (D-0041), bez tolerancji ostrzeżeń i bez komentarzy wyłączających; pomija `docs/`, `tests/fixtures/` i `tests/lint-fixtures/` | `P01-K01` |
-| `npm run lint:css` | Stylelint dla `src/**/*.{css,svelte}`: błędy stylów i wartości spoza `tokens.css` (WG-01) | `P01-K01` |
+| `npm run lint:css` | Stylelint dla `src/` i `site/` (`*.{css,svelte}`): błędy stylów i wartości spoza `tokens.css` (WG-01) | `P01-K01` |
 | `npm run format` / `format:check` | Oxfmt: formatuje albo tylko sprawdza kod i konfigurację; pomija `.md`, `docs/`, `tests/fixtures/`, `tokens.css` i tablicę nazw liczb | `P01-K01` |
 | `npm run knip` | martwe pliki, eksporty i zależności; punkty wejścia dodatku z `ENTRIES` w `vite.config.ts`, skrypty z `scripts/` | `P01-K01` |
 | `npm run test` / `test:related -- <pliki>` | Vitest jednorazowo, projekt `unit`: wszystkie testy logiki albo tylko te, które zależą od podanych plików (TE-03); `-t "nazwa"` wybiera test | `P01-K01` |
-| `npm run test:pages` | pierwszy poziom TE-10: świeży build, strony dodatku z `dist/` w Firefoksie Playwrighta z atrapą `browser.*`, axe-core i pomiarem symetrii `data-os`; `--last-failed` powtarza porażki | `P01-K01` |
+| `npm run test:pages` | pierwszy poziom TE-10: świeży build, strony dodatku z `dist/` i złożona strona na Pages w Firefoksie Playwrighta z atrapą `browser.*`, axe-core i pomiarem symetrii `data-os`; `--last-failed` powtarza porażki | `P01-K01` |
 | `npm run test:firefox` | drugi poziom TE-10: świeży build, Firefox Beta bez okna z dodatkiem wczytanym tymczasowo, sterowany przez WebDriver BiDi (D-0039); `YOINK_HEADED=1` pokazuje okno, `FIREFOX_BIN` wskazuje inny Firefox | `P01-K01` |
 | `node scripts/stoper.mjs start` / `stop "temat commita"` | stoper czasu produkcji: pierwsza i ostatnia akcja sesji; `--zamyka` przy etapie zamykającym kategorię (PA-07) | `P01-K01` |
 | `node scripts/stoper.mjs status` / `pauza PXX-KYY-EZZ` / `wznow` | czas pracy od startu oraz pauza i wznowienie w punkcie kontrolnym (PA-09) | `P01-K01` |
 | `npm run shots` | zrzuty widoków z `tests/support/views.ts` w profilach TE-11, w wersji zwykłej, rozmytej i szarej, do `.cache/zrzuty/` (WG-15); `-- --grep <widok>` wybiera widoki zmienione w etapie | `P01-K01` |
 | `npm run ci:minutes` | zużycie minut CI w bieżącym miesiącu, prognoza i przebiegi dłuższe niż 8 minut (CI-12) | `P01-K01` |
+| `npm run audit` | audyt zależności (CI-11): alarmy w zależnościach dodatku przerywają, alarmy narzędzi deweloperskich są do oceny, na końcu `npm outdated` | `P01-K01` |
+| `node scripts/site.mjs [folder]` | składa stronę na Pages z `site/`, tokenów i ikony, domyślnie w `.cache/strona/`; publikuje ją workflow `pages` (D-0046) | `P01-K01` |
 | `node scripts/load-limiter.mjs --mode gentle` | tryb oszczędny ogranicznika obciążenia na całą sesję; `--mode auto` przywraca samodzielny wybór trybu (SR-13) | `P01-K01` |
 | `npm run check` | bramka etapu przez ogranicznik: strażnik, format, typy, lint, Stylelint, knip, Rust strażnika (gdy zmieniony), testy logiki zależne od zmian od `origin/main`, build i `web-ext lint`; staje na pierwszym błędzie, logi w `.cache/bramka/`, na końcu stoper; `-- --od <krok>` wznawia (D-0044) | `P01-K01` |
 | `npm run check:category` | bramka kategorii: te same kroki w całości oraz `test:pages` i `test:firefox`; `-- --od <krok>` wznawia | `P01-K01` |

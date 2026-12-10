@@ -1,0 +1,189 @@
+/* Wygląd strony Yoinka na Pages: jasna Matówka z tokenów dodatku, jedna karta na osi (WG-01, WG-16). */
+
+html {
+  color-scheme: light;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Kolorowe plamy tła Matówki: barwy z tokenów, miękkość z rozmycia. */
+.plamy {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.plamy span {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.85;
+}
+
+.plamy span:nth-child(1) {
+  top: -14vmax;
+  left: -10vmax;
+  background: var(--color-bg-blob-1);
+}
+
+.plamy span:nth-child(2) {
+  top: -8vmax;
+  right: -12vmax;
+  background: var(--color-bg-blob-2);
+}
+
+.plamy span:nth-child(3) {
+  right: -6vmax;
+  bottom: -18vmax;
+  background: var(--color-bg-blob-3);
+}
+
+.plamy span:nth-child(4) {
+  bottom: -16vmax;
+  left: 4vmax;
+  background: var(--color-bg-blob-4);
+}
+
+.karta {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 640px);
+  padding: var(--space-12) var(--space-12) var(--space-8);
+  box-sizing: border-box;
+  background: var(--color-surface-glass);
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+/* Nazwa z kropką nad „i” jako lampką wskaźnika, jak w grafikach repo (WG-09). */
+.znak {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 84px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.znak .i {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+
+.znak .i > * {
+  grid-area: 1 / 1;
+  align-self: baseline;
+}
+
+.znak .kotwica {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: 0;
+  height: 0;
+}
+
+.znak .lampka {
+  position: absolute;
+  bottom: calc(1ex + 0.07em);
+  left: 0;
+  width: 0.28em;
+  height: 0.28em;
+  transform: translateX(-50%);
+}
+
+.znak .lampka svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-success);
+}
+
+.ukryte {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.haslo {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-2);
+  font-size: 20px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.opis {
+  max-width: 34em;
+  margin-top: var(--space-6);
+}
+
+.opis p {
+  margin: 0 0 var(--space-3);
+}
+
+.akcje {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.przycisk {
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow var(--dur-out) var(--ease-out);
+}
+
+.przycisk:hover {
+  box-shadow: var(--shadow-lift);
+  transition-duration: var(--dur-in);
+  transition-timing-function: var(--ease-in);
+}
+
+.link {
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+
+.przycisk:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.drobny {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-fine);
+  font-size: 14px;
+  text-align: center;
+}

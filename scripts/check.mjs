@@ -97,6 +97,14 @@ function tail(file) {
   return lines.slice(-TAIL_LINES).join('\n');
 }
 
+/** W GitHub Actions pełny log kroku idzie też na ekran, w zwijanej grupie, żeby był w logach przebiegu (CI-07). */
+function actionsGroup(title, file) {
+  if (process.env.GITHUB_ACTIONS !== 'true') return;
+  console.log(`::group::${title}`);
+  process.stdout.write(readFileSync(file, 'utf8'));
+  console.log('::endgroup::');
+}
+
 function stopwatch() {
   const result = spawnSync(process.execPath, ['scripts/stoper.mjs', 'status'], { encoding: 'utf8' });
   if (result.status === 0) process.stdout.write(result.stdout);
@@ -126,6 +134,7 @@ for (const step of STEPS.slice(start)) {
   const stepBegan = performance.now();
   const { code, file } = await runStep(step, extra);
   const time = seconds(performance.now() - stepBegan);
+  actionsGroup(`${step.name} (${time})`, file);
   if (code !== 0) {
     console.log(`  BŁĄD ${step.name} (${time}), pełny log: ${file}\n${tail(file)}`);
     console.log(`Bramka zatrzymana. Po poprawce: npm run ${gate} -- --od ${step.name}`);

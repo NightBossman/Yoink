@@ -7,3 +7,4 @@
 
 ### Nowe
 - Yoink wczytuje się do Firefoksa: ma przycisk na pasku narzędzi i kartę „Ustawienia”, którą otwiera panel dodatków.
+- Yoink ma własną witrynę z opisem pod adresem nightbossman.github.io/Yoink, skąd Firefox będzie sam pobierał jego kolejne wersje.

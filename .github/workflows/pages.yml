@@ -1,0 +1,38 @@
+# Publikacja strony Yoinka i pliku updates.json na GitHub Pages (RP-06, D-0046). Wywołuje ją workflow ci po zielonym
+# przebiegu na main, gdy zmieniło się źródło strony, a w K12 także workflow wydania; ręcznie: gh workflow run pages.yml.
+name: pages
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publikacja.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Złożenie strony
+        run: node scripts/site.mjs _site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Publikacja
+        id: publikacja
+        uses: actions/deploy-pages@v5

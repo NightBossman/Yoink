@@ -17,8 +17,12 @@ const TOKEN_PROPERTIES = [
   'backdrop-filter',
 ];
 
-/** Słowa kluczowe dozwolone obok tokenów: brak wartości, dziedziczenie i zero. */
-const TOKEN_KEYWORDS = ['/^(transparent|currentcolor|inherit|initial|unset|revert|revert-layer|none|auto|0)$/i'];
+/** Wartości dozwolone obok tokenów: brak wartości, dziedziczenie i zero, koło z 50% i rozmycie szkła z tokenu. */
+const TOKEN_KEYWORDS = {
+  '': ['/^(transparent|currentcolor|inherit|initial|unset|revert|revert-layer|none|auto|0)$/i'],
+  '/radius$/': ['50%'],
+  'backdrop-filter': ['blur(var(--glass-blur))'],
+};
 
 /** Jawne wyjątki od kontroli tokenów: plik i powód z numerem decyzji. Na razie żadnych. */
 const TOKEN_EXCEPTIONS = [];
