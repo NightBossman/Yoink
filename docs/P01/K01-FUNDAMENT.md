@@ -52,7 +52,7 @@ Wynik (2026-12-10): Sześć narzędzi przez ogranicznik przechodzi na czystym re
 **Pułapki:** Playwright wczytuje rozszerzenia wyłącznie w Chromium, więc do drugiego poziomu się nie nadaje (TE-10). Testy czekają na zdarzenia, nie na stały czas (TE-05, HAK-010). Liczba procesów testów ze zmiennej `LIMIT_CORES` ustawianej przez ogranicznik (SR-13). Profil właściciela jest nietykalny (AGENTS). Przeglądarki testowe pobierane przez narzędzia trafiają do cache, a nie do repo (SR-09).
 **Gotowe, gdy:** test dymny przechodzi lokalnie na obu poziomach, a drugi poziom rozróżnia `pl.wikipedia.test` i `en.wikipedia.test` jako dwa hosty.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-10): Test dymny przechodzi na obu poziomach; drugi to własny klient WebDriver BiDi w Firefoksie Beta 163 bez okna, który widzi `pl.wikipedia.test` i `en.wikipedia.test` jako dwa hosty.
 
 ---
 

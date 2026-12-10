@@ -6,31 +6,32 @@
 **Wersja:** 0.1.0 · **Wersja bazy:** brak (schemat powstaje w P01-K02-E03)
 **Pętla:** P01 · **Kategoria:** P01-K01 Fundament
 **Etap w toku:** brak
-**Poprzedni commit:** `P01-K01-E03: Zapisano wynik etapu i dziennik kategorii`
+**Poprzedni commit:** `P01-K01-E04: Zapisano wynik etapu i dziennik kategorii`
 **Aktualizacja:** 2026-12-10
 
 ## Stan bieżący
 
 Stos: Node 24 LTS (D-0036), Svelte 5.60, TypeScript 6.0, Vite 8.4, `web-ext` 10.9; narzędzie budowania Vite z `web-ext` (D-0037).
 `npm run build` składa `dist/` z tłem, kartą ustawień i manifestem; `npm run lint:addon`: zero błędów, dwa stałe ostrzeżenia (WAR-039).
-Narzędzia jakości (D-0038), wszystkie przez ogranicznik: `typecheck` (svelte-check), `lint` (ESLint ze `strictTypeChecked`),
-`lint:css` (Stylelint 17 z kontrolą tokenów), `format`/`format:check` (Oxfmt), `knip`, `test`/`test:related` (Vitest 5).
-Każde przechodzi na czystym repo; bramki `npm run check` jeszcze nie ma (E06), więc na razie uruchamiasz je po kolei.
-Vitest: strefa Europe/Warsaw, alias `@` do `src/`, procesy z `LIMIT_CORES`; jedyny test to regresja ogranicznika (WAR-045).
+Narzędzia jakości (D-0038) przez ogranicznik: `typecheck`, `lint`, `lint:css`, `format`/`format:check`, `knip`, `test`/`test:related`.
+Testy w Firefoksie na obu poziomach TE-10, każdy przebieg sam buduje dodatek:
+- `test:pages` (D-0040): Playwright 1.65 z jego Firefoksem 159, strony z `dist/`, atrapa `browser.*`, axe-core, symetria `data-os` przy 100 i 125%;
+- `test:firefox` (D-0039): Firefox Beta bez okna, dodatek z `dist/` przez WebDriver BiDi, stały UUID `moz-extension://`, stan tła i błędy dodatku;
+- `shots`: zrzuty widoków z `tests/support/views.ts` w profilach TE-11, w trzech wersjach, do `.cache/zrzuty/`.
+Strony testowe w `tests/strony/<host>/` (dziś `pl.wikipedia.test`, `en.wikipedia.test`); serwer testowy na 5174, BiDi na 5175.
+Bramki `npm run check` jeszcze nie ma (E06), więc narzędzia uruchamiasz po kolei. Hak przepuszcza wszystko do E06, CI powstaje w E07.
 Tło jest puste, karta ustawień ma sam nagłówek; `src/data/` i `src/content/` czekają z `.gitkeep`.
-Hak przed commitem przepuszcza wszystko, dopóki nie powstanie strażnik (E06). CI jeszcze nie ma (E07).
 
 ## Następny krok
 
-`P01-K01-E04` Testy w Firefoksie: Playwright dla stron dodatku z atrapą `browser.*` i axe-core, `npm run shots`,
-narzędzie dla dodatku wczytanego do Firefoksa (geckodriver albo WebDriver BiDi), strony testowe pod kilkoma hostami, test dymny.
-Reguły: TE-10, TE-04, TE-05, TE-11, WG-15, WG-16, SR-07, SR-08, RZ-12. Haczyki: HAK-010, WAR-040, WAR-042 (otwarte).
+`P01-K01-E05` Reguły projektowe w linterze: twarde reguły z AGENTS jako reguły ESLinta, każda z fragmentem negatywnym
+w `tests/lint-fixtures/` i testem oczekującym błędu (TE-13). Reguły: TE-13, DN-10, DN-12, WD-05, WD-09, TE-06, PL-01. Haczyki: WAR-011.
 
 ## Ostatnio ukończone
 
+- `P01-K01-E04` Testy w Firefoksie (2026-12-10): oba poziomy z testem dymnym; drugi przez własnego klienta BiDi, bez zależności.
 - `P01-K01-E03` Narzędzia jakości (2026-12-10): sześć narzędzi, każde łapie błąd na zepsutym pliku; Stylelint 17 przez Node 24.14.
 - `P01-K01-E02` Stos, narzędzie budowania i manifest (2026-12-10): Vite z `web-ext` po próbie z WXT, manifest, karta ustawień.
-- `P01-K01-E01` Repozytorium i higiena (2026-12-10): repo, `.gitignore`, formularze, zabezpieczenia, zagajniki pomocników.
 
 ## Sprawy właściciela
 
@@ -43,14 +44,17 @@ Brak.
 ## Dla następnej sesji
 
 - Na starcie `git status` pokaże wiersz stopera w `docs/STOPER.md`: commit `Stoper: identyfikatory` (GT-05, PA-07).
-- Ogranicznikowi podajesz polecenie jako osobne słowa, nigdy jako jeden napis w cudzysłowie (WAR-045).
-- Nowy punkt wejścia dodatku tylko w `ENTRIES` w `vite.config.ts`: Vite i knip biorą go stamtąd (WAR-047).
+- Ogranicznikowi podajesz polecenie jako osobne słowa (WAR-045); skrypt npm to jedno polecenie, bez łańcucha `&&` (WAR-051).
+- Nowy punkt wejścia dodatku tylko w `ENTRIES` w `vite.config.ts` (WAR-047); nowy widok dodatku także w `tests/support/views.ts`.
 - Narzędzie uruchamiane przez ogranicznik bez własnej wtyczki knipa trafia do `ignoreDependencies` (WAR-043).
-- Testy w `tests/` lustrzanie do `src/` i `scripts/` (TE-01); `tsconfig.json` obejmuje `tests/` i `*.config.ts`.
+- Testy logiki w `tests/` lustrzanie do `src/` (TE-01); testy Playwrighta to `*.spec.ts` w `tests/pages/`, drugi poziom w `tests/firefox/`.
+- Import JSON w testach zawsze z `with { type: 'json' }` (WAR-052).
+- Drugi poziom: karta dodatku i zakres chrome wymagają dostępu systemowego (WAR-048); `console.error` z tła widać na wyjściu (WAR-049).
+- Po przebudzeniu tła czekasz na jego `load` (WAR-050). Otwarte: rzadkie zawieszenie startu (WAR-054), pismo 150% w zrzutach (WAR-053).
 - `npm run firefox` trwa do zamknięcia i nie idzie przez ogranicznik; zamykasz go według WAR-040, razem z profilem w `%TEMP%`.
-- E04: stały identyfikator `moz-extension://` przez preferencję z JSON nie działa z `--pref` (WAR-042).
 - Skrypty na strony (K03): osobne budowanie IIFE i jawny wynik dla `executeScript` (WAR-033, sprawdzone w próbie).
-- CI jeszcze nie ma (workflow w E07), więc warunek „CI zielone” obowiązuje od E07.
+- CI jeszcze nie ma (workflow w E07): instaluje Firefoksa Playwrighta (`npx playwright install --with-deps firefox`)
+  i Firefoksa dla drugiego poziomu (`FIREFOX_BIN`), a drugi poziom pierwszy raz idzie wtedy na Linuksie.
 - Trzy umiarkowane alerty Dependabota (css-what 6.2, minimatch 10.2) siedzą w zależnościach `web-ext`, poza paczką dodatku:
   ocena w audycie przy zamknięciu kategorii (CI-11, E07).
 - Przełączniki sekcji strony repo dochodzą do instrukcji dla właściciela przy 1.0.0 (D-0035, RP-08).
