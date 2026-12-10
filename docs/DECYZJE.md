@@ -792,3 +792,43 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: błąd typu w komponencie, wartość spoza tokenów, zawężony test, martwy plik i nieużywana zależność wychodzą przed commitem. Koszt: piętnaście bezpośrednich zależności więcej (około 270 pakietów w `node_modules`); `strictTypeChecked` wymusza jawne rzutowania tam, gdzie wcześniej wystarczał parametr typu; Oxfmt w wersji 0.x może zmieniać formatowanie między wydaniami; Oxfmt pomija `tokens.css` (zamieniłby `#1E1E1E` na małe litery, niezgodne z dokumentacją) i tablicę nazw liczb z paczki; `oxfmt` i `svelte-check` są w `ignoreDependencies` knipa, więc ich zbędność nie wyjdzie sama.
 
 **Warunki rewizji.** Wrócić przy zmianie Node na 24.15 lub nowszy (Stylelint 18), przy wersji 1.0 Oxfmt albo gdy któryś pakiet przestanie wspierać TypeScript 6.
+
+---
+
+## D-0039 · Testy z wczytanym dodatkiem: własny klient WebDriver BiDi
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E04 · **Dotknięte reguły:** TE-05, TE-10, SR-07, SR-08, SR-09, RZ-12
+
+**Kontekst.** Drugi poziom testów (TE-10) potrzebuje prawdziwego Firefoksa z dodatkiem wczytanym tymczasowo, lokalnie na Windowsie i w CI na Linuksie, bez okna. W grudniu 2026 roku Firefox 163 sam obsługuje WebDriver BiDi: `webExtension.install` instaluje dodatek z katalogu tymczasowo, `webExtension.moz:listExtensions` podaje jego identyfikator `moz-extension://`, a przy dostępie systemowym (WAR-048) BiDi otwiera karty dodatku i wykonuje kod w oknie przeglądarki, skąd widać stan tła i konsolę błędów. Próba na Firefoksie Beta 163 bez okna potwierdziła wszystko naraz. Node 24 ma wbudowany WebSocket. Puppeteer 26 ma `installExtension` przez BiDi, ale tła i zakresu chrome Firefoksa nie wystawia; Playwright wczytuje rozszerzenia tylko w Chromium.
+
+**Decyzja.** Drugi poziom uruchamia Firefoksa sam (`tests/support/firefox.ts`): świeży profil w `.cache/firefox-testy/` z `user.js` z jednego pliku ustawień (`tests/support/firefoxPrefs.ts`), dodatek z `dist/` przez `webExtension.install`, polecenia przez własnego, cienkiego klienta BiDi na wbudowanym WebSockecie. Testy pisze się w Vitest, w projekcie `firefox` (`npm run test:firefox`), plik po pliku. Port BiDi z `YOINK_BIDI_PORT`, domyślnie 5175, a stron testowych z `YOINK_TEST_PORT`, domyślnie 5174 (SR-07).
+
+**Rozważane alternatywy.**
+- geckodriver z Selenium albo WebdriverIO: odrzucone, bo dokłada sterownik pobierany osobno na każdy system i kilkadziesiąt do kilkuset pakietów, a robi to samo co BiDi wprost; instalacja dodatku z katalogu i ustawienia profilu działają bez niego.
+- Puppeteer 26: odrzucony, bo z jego interfejsu odpadają polecenia `moz:` i zakres chrome, czyli stan tła, konsola błędów dodatku i w przyszłości prawdziwe menu kontekstowe; zostałby z nich tylko surowy klient BiDi, który tu jest własny i ma około 250 linii.
+- Playwright: odrzucony, bo w Firefoksie nie wczytuje rozszerzeń (TE-10).
+
+**Konsekwencje.** Łatwiej: zero nowych zależności dla drugiego poziomu; stały identyfikator `moz-extension://` z preferencji zapisanej w `user.js` (WAR-042 rozwiązany); dostęp do wnętrza Firefoksa pozwoli w K03 otwierać prawdziwe menu kontekstowe i wywoływać skróty. Koszt: klienta utrzymuje projekt; stan tła i błędy dodatku czyta kod uprzywilejowany (`ExtensionParent`, `Services.console`), który Mozilla może zmienić bez ostrzeżenia, a `console.error` z procesu dodatków przychodzi z wyjścia Firefoksa bez adresu źródła (WAR-049); Linux sprawdza dopiero CI w E07.
+
+**Warunki rewizji.** Wrócić, gdy Puppeteer albo Playwright wystawią tło dodatku i polecenia `moz:` w Firefoksie, gdy klient urośnie ponad około 400 linii albo gdy Firefox zmieni sposób włączania dostępu systemowego.
+
+---
+
+## D-0040 · Testy stron dodatku: Playwright z Firefoksem i axe-core
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K01-E04 · **Dotknięte reguły:** TE-04, TE-10, TE-11, WG-15, WG-16, SR-07, SR-08, SR-09
+
+**Kontekst.** Pierwszy poziom testów (TE-10) otwiera strony dodatku jak zwykłe strony, z atrapą `browser.*`, mierzy kontrast przez axe-core i robi zrzuty (WG-15). Vite z `web-ext` (D-0037) nie ma gotowej atrapy. Na dysku właściciela leży kompilacja Firefoksa Playwrighta 1.63 z innego projektu; najnowszy Playwright 1.65.2 ma kompilację Firefoksa 159.
+
+**Decyzja.** `@playwright/test` 1.65 z jego kompilacją Firefoksa w domyślnym cache Playwrighta (`%LOCALAPPDATA%\ms-playwright`) i `@axe-core/playwright` 4.14. Testy otwierają zbudowane strony z `dist/` na serwerze testowym (`tests/support/testServer.ts`), tym samym, który serwuje strony testowe pod ich hostami, z atrapą z `tests/support/browserMock.ts` wstawianą przed skryptami strony. Projekt `strony` to testy (`npm run test:pages`), a `zrzuty` to `npm run shots`, który pomniejsza i filtruje zrzuty tym samym Firefoksem, bez biblioteki obrazów.
+
+**Rozważane alternatywy.**
+- Playwright 1.63, żeby użyć kompilacji Firefoksa, która już jest na dysku: odrzucone, bo to cudza kopia innego projektu (może zniknąć razem z nim), a nowa zależność zaczyna od bieżącej wersji; koszt to około 100 MB w cache.
+- Strony z serwera deweloperskiego Vite: odrzucone jako domyślne, bo testy przy zamknięciu kategorii idą na buildzie (TE-10), a build trwa ułamek sekundy; serwer deweloperski zostaje do pracy nad wyglądem.
+- Atrapa z gotowego pakietu (np. do `webextension-polyfill`): odrzucona, bo dodatek używa jeszcze garstki interfejsów, a atrapa ma rosnąć razem z nim (TE-04).
+
+**Konsekwencje.** Łatwiej: oba poziomy dzielą serwer, hosty stron testowych i ustawienia Firefoksa; zrzuty w trzech wersjach jednym poleceniem. Koszt: dwie zależności (pięć pakietów w `node_modules`), kompilacja Firefoksa Playwrighta różna od Firefoksa Beta właściciela; każdy przebieg pierwszego poziomu zaczyna się od buildu.
+
+**Warunki rewizji.** Wrócić, gdy Playwright zacznie wczytywać rozszerzenia w Firefoksie (oba poziomy w jednym narzędziu) albo gdy atrapa urośnie na tyle, że opłaci się gotowa.

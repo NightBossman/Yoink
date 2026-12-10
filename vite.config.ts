@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vite';
-import { APP_NAME } from './src/i18n/appName';
-import { TEXTS } from './src/i18n/texts';
+import { APP_NAME } from './src/i18n/appName.ts';
+import { TEXTS } from './src/i18n/texts.ts';
 
 const SRC = resolve(import.meta.dirname, 'src');
 const DIST = resolve(import.meta.dirname, 'dist');

@@ -1,0 +1,78 @@
+// Test dymny drugiego poziomu (TE-10): dodatek wczytuje się do prawdziwego Firefoksa, tło startuje bez błędów,
+// strony dodatku i strony testowe się otwierają, a hosty stron testowych są dla Firefoksa osobnymi stronami.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEXTS } from '@/i18n/texts';
+import manifest from '@/manifest.json' with { type: 'json' };
+import { FirefoxSession, waitUntil } from '../support/firefox';
+import { BACKGROUND_IDLE_PREFS } from '../support/firefoxPrefs';
+import { TEST_PORT, testPageUrl } from '../support/testServer';
+
+type PageInfo = { host: string; lang: string; heading: string };
+const PAGE_INFO = `return {
+  host: location.host,
+  lang: document.documentElement.lang,
+  heading: document.querySelector('h1')?.textContent ?? '',
+};`;
+
+// Budzone tło oddaje okno, zanim się wczyta, więc strona dodatku czeka na jego „load” (TE-05, WAR-050).
+const GENERATED_BACKGROUND = '/_generated_background_page.html';
+const BACKGROUND_READY = `
+  const background = await browser.runtime.getBackgroundPage();
+  if (background.document.readyState !== 'complete')
+    await new Promise((loaded) => background.addEventListener('load', loaded, { once: true }));
+  return background.location.pathname;
+`;
+
+describe('dodatek wczytany do Firefoksa', () => {
+  let firefox: FirefoxSession;
+
+  beforeAll(async () => {
+    firefox = await FirefoxSession.launch();
+  });
+
+  afterAll(async () => {
+    await firefox.close();
+  });
+
+  it('tło startuje bez błędów', async () => {
+    await waitUntil(async () => (await firefox.backgroundState()) === 'running', 'tło dodatku działa');
+    expect(await firefox.addonErrors()).toEqual([]);
+  });
+
+  it('otwiera kartę ustawień spod moz-extension://, z działającym tłem', async () => {
+    await firefox.open(firefox.addonUrl(manifest.options_ui.page));
+    expect(await firefox.page<string>(`return document.querySelector('h1')?.textContent;`)).toBe(TEXTS.settingsTitle);
+    expect(await firefox.page<string>(BACKGROUND_READY)).toBe(GENERATED_BACKGROUND);
+    expect(await firefox.addonErrors()).toEqual([]);
+  });
+
+  it('rozróżnia pl.wikipedia.test i en.wikipedia.test jako dwa hosty', async () => {
+    await firefox.open(testPageUrl('pl.wikipedia.test'));
+    const polish = await firefox.page<PageInfo>(PAGE_INFO);
+    await firefox.open(testPageUrl('en.wikipedia.test'));
+    const english = await firefox.page<PageInfo>(PAGE_INFO);
+
+    const port = String(TEST_PORT);
+    expect(polish).toEqual({ host: `pl.wikipedia.test:${port}`, lang: 'pl', heading: 'Wiewiórka pospolita' });
+    expect(english).toEqual({ host: `en.wikipedia.test:${port}`, lang: 'en', heading: 'Red squirrel' });
+  });
+});
+
+describe('uśpienie tła (RZ-12)', () => {
+  let firefox: FirefoxSession;
+
+  beforeAll(async () => {
+    firefox = await FirefoxSession.launch(BACKGROUND_IDLE_PREFS);
+  });
+
+  afterAll(async () => {
+    await firefox.close();
+  });
+
+  it('tło zasypia po bezczynności i budzi się na żądanie strony dodatku', async () => {
+    await firefox.open(firefox.addonUrl(manifest.options_ui.page));
+    await waitUntil(async () => (await firefox.backgroundState()) === 'stopped', 'uśpienie tła');
+    expect(await firefox.page<string>(BACKGROUND_READY)).toBe(GENERATED_BACKGROUND);
+    await waitUntil(async () => (await firefox.backgroundState()) === 'running', 'przebudzenie tła');
+  });
+});

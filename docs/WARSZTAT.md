@@ -301,7 +301,8 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Komunikat:** Firefox na starcie: `user.js:75: prefs parse error: unknown keyword`, po `--pref 'extensions.webextensions.uuids={"yoink@nightbossman":"…"}'`.
 - **Przyczyna:** prawdopodobnie zapis do `user.js`: `web-ext` zostawia taką wartość jako napis (`coerceCLICustomPreference`), ale cudzysłowy wewnątrz niej nie dostają znaku ucieczki, więc linia ma błędną składnię. Skutek pewny: preferencja nie działa, a dodatek dostaje losowy identyfikator `moz-extension://`.
 - **Obejście:** nie sprawdzone. Do sprawdzenia przy testach z wczytanym dodatkiem (P01-K01-E04): profil przygotowany z gotowym `user.js` albo ustawienie preferencji przez narzędzie testów.
-- **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude
+- **Rozwiązanie:** własny `user.js` z wartościami zapisanymi przez `JSON.stringify` (cudzysłowy dostają znak ucieczki), jak w `tests/support/firefox.ts`: Firefox Beta 163 przyjmuje identyfikator z preferencji, a test go sprawdza. Dla `web-ext run` obejścia dalej nie ma.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E02, Claude · **Sprawdzono:** P01-K01-E04, Firefox Beta 163
 
 ## WAR-043 [knip] Narzędzie z `package.json` zgłoszone jako nieużywana zależność
 - **Komunikat:** `Unused devDependencies` z pakietem, który skrypt npm uruchamia, np. `oxfmt` albo `svelte-check`.
@@ -335,3 +336,50 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** wtyczka Vite w knipie ładuje `vite.config.ts` i sama bierze `build.rolldownOptions.input` (albo `rollupOptions.input`), a strony HTML śledzi przez ich skrypty.
 - **Rozwiązanie:** w `knip.config.ts` tylko to, czego Vite nie zna (`scripts/*.mjs`). Nowy punkt wejścia dodatku dopisujesz wyłącznie do `ENTRIES` w `vite.config.ts`.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E03, Claude, knip 6.55
+
+## WAR-048 [Firefox, BiDi] „System access is required” przy karcie dodatku albo zakresie chrome
+- **Komunikat:** `System access is required. Start Firefox with the "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1" environment variable set to enable it.` albo `Navigation to "moz-extension://…" is not allowed in this context`.
+- **Mylący trop:** wystarczy flaga `--remote-allow-system-access` w linii poleceń.
+- **Przyczyna:** Firefox 163 włącza dostęp systemowy WebDriver BiDi tylko zmienną środowiskową; bez niego BiDi nie otwiera kart `moz-extension://`, nie wykonuje kodu w zakresie `chrome` (`browsingContext.getTree` z `moz:scope`) i nie podaje `policy` (UUID) w `webExtension.moz:listExtensions`. Sama instalacja dodatku działa i bez niego.
+- **Rozwiązanie:** `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` w środowisku procesu Firefoksa, jak w `tests/support/firefox.ts`.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Firefox Beta 163
+
+## WAR-049 [Firefox, testy] `console.error` z tła dodatku nie widać w konsoli procesu głównego
+- **Objaw:** `Services.console` w zakresie chrome pokazuje nieobsłużone wyjątki dodatku, ale `console.error` z tła nie ma ani tam, ani w `nsIConsoleAPIStorage`.
+- **Przyczyna:** tło i strony dodatku działają w osobnym procesie dodatków; wyjątki Firefox przekazuje do konsoli procesu głównego, a wywołania `console.*` zostają w magazynie procesu, w którym padły.
+- **Rozwiązanie:** preferencja `devtools.console.stdout.content` na `true`: Firefox wypisuje wtedy na swoje wyjście linie `console.error: "…"`, bez adresu źródła. Test dymny zbiera je z wyjścia (`addonErrors()`); w przebiegu działają tylko dodatek i strony testowe, które nie wypisują błędów.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Firefox Beta 163
+
+## WAR-050 [Firefox, testy] Budzone tło dodatku ma `readyState` „interactive”
+- **Objaw:** test raz na kilka przebiegów dostaje `interactive` zamiast `complete` z `(await browser.runtime.getBackgroundPage()).document.readyState`, zwykle po uśpieniu tła.
+- **Mylący trop:** tło startuje z błędem albo za wolno i trzeba dłużej poczekać.
+- **Przyczyna:** `runtime.getBackgroundPage()` budzi uśpioną stronę zdarzeń i oddaje jej okno, zanim skończy się wczytywać.
+- **Rozwiązanie:** gdy `readyState` nie jest `complete`, czekasz na zdarzenie `load` okna tła (`BACKGROUND_READY` w `tests/firefox/smoke.test.ts`), a stan tła sprawdzasz przez `waitUntil`, nie jednym odczytem (TE-05).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Firefox Beta 163
+
+## WAR-051 [npm] Argument ze spacją po `--` rozbity w skrypcie z `&&`
+- **Objaw:** `npm run test:pages -- --grep "karta-720p: atrapa"` kończy się `No tests found`, choć to samo przez `node scripts/load-limiter.mjs npx playwright test … --grep "karta-720p: atrapa"` znajduje test.
+- **Przyczyna:** npm na Windowsie dokleja argumenty do skryptu złożonego z kilku poleceń połączonych `&&` tak, że cmd rozbija je na spacji; skrypt z jednym poleceniem dostaje je w całości (WAR-045).
+- **Rozwiązanie:** skrypty npm wywołują jedno polecenie przez ogranicznik; to, co miało iść przed nim (np. build przed testami w przeglądarce), robi przygotowanie przebiegu testów (`buildAddon()` w `tests/support/testServer.ts`).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, npm 11
+
+## WAR-052 [Playwright] „needs an import attribute of type: json”
+- **Komunikat:** `TypeError: Module "file:///…/src/manifest.json" needs an import attribute of "type: json"` przy wczytywaniu `playwright.config.ts`.
+- **Mylący trop:** Playwright nie obsługuje importu JSON albo aliasu `@` z `tsconfig.json`.
+- **Przyczyna:** projekt ma `"type": "module"`, więc Playwright ładuje pliki TS jako natywny ESM, a Node wymaga przy JSON atrybutu importu; Vite i Vitest go nie wymagają, więc błąd wychodzi dopiero w Playwrighcie.
+- **Rozwiązanie:** `import manifest from '@/manifest.json' with { type: 'json' };` we wszystkich plikach testów, także tych dla Vitest, żeby moduły wspólne działały w obu narzędziach.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Playwright 1.65
+
+## WAR-053 [Playwright, Firefox] Pismo powiększone preferencją nie zmienia zrzutu
+- **Objaw:** zrzut strony przy `firefoxUserPrefs` z `ui.textScaleFactor: 150` albo `font.size.systemFontScale: 150` jest piksel w piksel taki sam jak przy 100%.
+- **Mylący trop:** preferencja ma złą nazwę albo wartość i wystarczy inna.
+- **Przyczyna:** nieznana; prawdopodobnie Firefox bez okna bierze skalę pisma z własnego, stałego „systemu”, a nie z preferencji.
+- **Nie działa:** obie preferencje w Firefoksie Playwrighta 1.65 (Firefox 159) bez okna.
+- **Do sprawdzenia:** te same preferencje w Firefoksie Beta drugiego poziomu (`FirefoxSession.launch` z dodatkowymi ustawieniami) albo powiększenie samego tekstu (`browser.zoom.full: false`); przegląd przy piśmie 150% (TE-11) czeka na to sprawdzenie.
+- **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Playwright 1.65
+
+## WAR-054 [Firefox, BiDi] Start Firefoksa w drugim poziomie raz zawisł
+- **Objaw:** `beforeAll` z `FirefoxSession.launch` przekroczył 120 s (`HookTimeoutError`), już po wypisaniu adresu WebDriver BiDi, raz na około 20 startów; bez osieroconego procesu.
+- **Przyczyna:** nieznana; polecenia BiDi i połączenie nie miały wtedy limitu, więc nie wiadomo, które nie dostało odpowiedzi.
+- **Obejście:** każde polecenie BiDi i połączenie mają limit 30 s, a błąd startu podaje nazwę polecenia i końcówkę wyjścia Firefoksa. Po tej zmianie 65 startów pod rząd bez zawieszenia. Gdy wróci, błąd wskaże polecenie: wtedy diagnoza, a nie ponawianie testu (TE-06).
+- **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Firefox Beta 163

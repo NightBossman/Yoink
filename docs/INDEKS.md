@@ -129,6 +129,9 @@ docs/
   szablony/        ← formaty wpisów, szablony pliku pętli, kategorii i effortu, liścik dla pomocników
 src/               ← kod dodatku; styles/tokens.css, i18n/number-names.ts i icons/ są z paczki startowej
 tests/             ← testy; fixtures/wzorce/ to pliki wzorcowe formatów, porównywane bajt w bajt
+  support/         ← wspólne narzędzia testów: atrapa browser.*, serwer testowy, Firefox przez BiDi, widoki i profile ekranu
+  pages/           ← pierwszy poziom TE-10 (Playwright, *.spec.ts); firefox/ to drugi poziom (Vitest)
+  strony/          ← strony testowe, folder na host, np. pl.wikipedia.test/; nowy folder to nowy host w Firefoksie
 tools/repo-guard/  ← strażnik repo w Ruście
 .githooks/         ← hak przed commitem
 scripts/           ← skrypty projektu w .mjs, w tym ogranicznik obciążenia i stoper
@@ -167,10 +170,12 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 | `npm run lint:css` | Stylelint dla `src/**/*.{css,svelte}`: błędy stylów i wartości spoza `tokens.css` (WG-01) | `P01-K01` |
 | `npm run format` / `format:check` | Oxfmt: formatuje albo tylko sprawdza kod i konfigurację; pomija `.md`, `docs/`, `tests/fixtures/`, `tokens.css` i tablicę nazw liczb | `P01-K01` |
 | `npm run knip` | martwe pliki, eksporty i zależności; punkty wejścia dodatku z `ENTRIES` w `vite.config.ts`, skrypty z `scripts/` | `P01-K01` |
-| `npm run test` / `test:related -- <pliki>` | Vitest jednorazowo: wszystkie testy albo tylko te, które zależą od podanych plików (TE-03); `-t "nazwa"` wybiera test | `P01-K01` |
+| `npm run test` / `test:related -- <pliki>` | Vitest jednorazowo, projekt `unit`: wszystkie testy logiki albo tylko te, które zależą od podanych plików (TE-03); `-t "nazwa"` wybiera test | `P01-K01` |
+| `npm run test:pages` | pierwszy poziom TE-10: świeży build, strony dodatku z `dist/` w Firefoksie Playwrighta z atrapą `browser.*`, axe-core i pomiarem symetrii `data-os`; `--last-failed` powtarza porażki | `P01-K01` |
+| `npm run test:firefox` | drugi poziom TE-10: świeży build, Firefox Beta bez okna z dodatkiem wczytanym tymczasowo, sterowany przez WebDriver BiDi (D-0039); `YOINK_HEADED=1` pokazuje okno, `FIREFOX_BIN` wskazuje inny Firefox | `P01-K01` |
 | `node scripts/stoper.mjs start` / `stop "temat commita"` | stoper czasu produkcji: pierwsza i ostatnia akcja sesji; `--zamyka` przy etapie zamykającym kategorię (PA-07) | `P01-K01` |
 | `node scripts/stoper.mjs status` / `pauza PXX-KYY-EZZ` / `wznow` | czas pracy od startu oraz pauza i wznowienie w punkcie kontrolnym (PA-09) | `P01-K01` |
-| `npm run shots` | zrzuty ekranów zmienionych w etapie, w profilach TE-11, w wersji zwykłej, rozmytej i szarej, do `.cache/zrzuty/` (WG-15) | `P01-K01` |
+| `npm run shots` | zrzuty widoków z `tests/support/views.ts` w profilach TE-11, w wersji zwykłej, rozmytej i szarej, do `.cache/zrzuty/` (WG-15); `-- --grep <widok>` wybiera widoki zmienione w etapie | `P01-K01` |
 | `npm run ci:minutes` | zużycie minut CI w bieżącym miesiącu, prognoza i przebiegi dłuższe niż 8 minut (CI-12) | `P01-K01` |
 | `node scripts/load-limiter.mjs --mode gentle` | tryb oszczędny ogranicznika obciążenia na całą sesję; `--mode auto` przywraca samodzielny wybór trybu (SR-13) | `P01-K01` |
 | — | pozostałe komendy dopisuje etap, który je tworzy | — |
