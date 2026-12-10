@@ -28,6 +28,7 @@ Zasady pochodzą z Grimdark: M42, gdzie ten katalog powstał. Dla Yoinka doszły
 
 | Zdarzenie | Kiedy powstaje | Ładunek | Kto nasłuchuje |
 |---|---|---|---|
+| `databaseMigrated` | baza otwarta nowszą wersją Yoinka przeszła migrację, po zatwierdzeniu transakcji zmiany wersji (DN-09); do P01-K03-E01 przez `onMigrated` połączenia (D-0052) | `fromVersion`, `toVersion` | — |
 
 ## Zdarzenia interfejsu
 
@@ -42,7 +43,6 @@ Zdarzenia, które wynikają z KONCEPCJI i z planu pętli 1, z etapem, który je 
 
 | Zdarzenie | Rodzaj | Kiedy powstaje | Ładunek | Słuchacze w planie | Etap |
 |---|---|---|---|---|---|
-| `databaseMigrated` | dodatku | baza otwarta nowszą wersją Yoinka przeszła migrację (DN-09) | `fromVersion`, `toVersion` | — | P01-K02-E03 |
 | `summariesRebuilt` | dodatku | podsumowania dzienne policzone od nowa z dziennika (DN-05) | `reason` (`dayBoundary`, `import`, `mismatch`) | liczniki w otwartym okienku, Statystyki, widok Dni; o tym, że samosprawdzenie coś naprawiło, nic nie mówi | P01-K02-E04 |
 | `settingChanged` | dodatku | zmiana ustawienia zapisana w `storage` (DN-10) | `key` | część dodatku, której klucz dotyczy: menu w tle (pozycje, wstrzymanie), skrypt na stronie (podświetlanie, czas paska), strony dodatku, moduł dźwięku, plakietka | P01-K02-E05 |
 | `addonInstalled` | dodatku | pierwsza instalacja (`runtime.onInstalled` z powodem `install`) | `version` | — | P01-K03-E01 |

@@ -1103,3 +1103,33 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: każdy licznik, nagłówek i statystyka biorą gotową funkcję, a nowy rzeczownik to jeden wpis w `NOUNS` z dwunastoma formami. Koszt: formy zapisane ręcznie sprawdza tylko test z jawnymi napisami, więc każdy nowy rzeczownik dostaje w nim swój wiersz; do K03 menedżer skrótów Firefoksa pokazuje dwa polecenia bez działania.
 
 **Warunki rewizji.** Wrócić, gdy Yoink zacznie pokazywać teksty zależne od rodzaju (PL-08) albo gdy pojawi się rzeczownik, którego forma zależy od czegoś więcej niż liczba i przypadek.
+
+---
+
+## D-0052 · Warstwa danych: połączenie z migracjami krokami, pomocnik transakcji i flaga z indeksem jako 0/1
+
+**Data:** 2026-12-10 · **Status:** przyjęta
+**Etap:** P01-K02-E03 · **Dotknięte reguły:** DN-01, DN-02, DN-07, DN-09, TE-04, TE-08, D-0002, D-0048
+
+**Kontekst.** Etap zakłada `src/data/`: bazę `yoink` ze schematem z DN-02, migracje od dowolnej wersji, obsługę `versionchange` i `blocked`, pomocnika transakcji i błędy bazy jako stany. `idb` (D-0002) nie czeka na obietnicę z `upgrade` (HAK-076), a IndexedDB nie indeksuje wartości logicznych (HAK-075). Kolejne etapy (dziennik, zgarnięcie, magazyn, kopie) mają tu znaleźć gotowe połączenie i transakcje.
+
+**Decyzja.**
+- Pliki: `schema.ts` (nazwa bazy, typy rekordów, `YoinkSchema`), `migrations.ts` (`MIGRATIONS`, `SCHEMA_VERSION`), `connection.ts` (`createConnection`), `transaction.ts` (`inTransaction`), `problems.ts` (`DataError`, `DataProblem`, `describeDataProblem`). `idb` jest zależnością dodatku (`dependencies`), `fake-indexeddb` zależnością testów; świeża baza w pamięci przed każdym testem daje `tests/support/database.ts`.
+- Wersja bazy to liczba kroków w `MIGRATIONS`, więc nie da się dopisać kroku bez podbicia wersji. Krok n przenosi bazę z wersji n do n+1, działa na bazie bez typów dzisiejszego schematu i nigdy się go nie zmienia. Wszystkie kroki jednej migracji idą w jednej transakcji zmiany wersji, a wyjątek kroku ją przerywa.
+- `meta` nie przechowuje wersji schematu, bo jedyną prawdą o niej jest numer wersji bazy (DN-01). Rekordy `viewState` i `meta` mają klucze podawane przy zapisie, więc ich kształt ustalają etapy, które ich używają, bez migracji.
+- Każda część dodatku trzyma jedno połączenie z `createConnection`, otwierane przy pierwszym użyciu; funkcje warstwy danych dostają otwartą bazę w argumencie, więc nie ma połączenia wspólnego dla modułu. `versionchange` zamyka połączenie od razu, w obsłudze zdarzenia; kolejne `open` w tej karcie daje `databaseNewer`. `blocked` woła `onBlocked` ze stanem `databaseBlocked`, a otwieranie czeka dalej, bo żądania otwarcia nie da się wycofać.
+- Pomocnik `inTransaction` dostaje jawną listę magazynów (DN-07), oddaje pracy transakcję bez `done` i zwraca wynik dopiero po zatwierdzeniu (HAK-049). Transakcja zatwierdzona, zanim praca się skończyła, kończy się problemem `transactionInactive`, tak jak w otwarciu z migracją: to wykrycie, a nie zapobieganie, bo zapisów sprzed czekania nie da się już cofnąć (wzorzec `PrematureCommitError` z Dexie).
+- Każda funkcja warstwy danych rzuca wyłącznie `DataError` z problemem: rodzaj (`diskFull`, `databaseUnavailable`, `databaseBlocked`, `databaseNewer`, `migrationFailed`, `transactionInactive`, `operationFailed`, nazwy zgodne z przyczynami stanu z ZDARZEŃ) i nazwa błędu przeglądarki, bez jego komunikatu (DN-12). Opis dla właściciela leży w `TEXTS.dataProblems`; wskaźnik stanu i diagnostyka (K03-E07, K09-E05) biorą go przez `describeDataProblem`.
+- Flaga z indeksem (`toExplore`) leży w bazie jako `1` albo `0`; kopie i interfejs mówią prawda/fałsz, a zamianę robi warstwa danych przy zapisie i odczycie (HAK-075). Indeks `savedAt` porządkuje wycinki według zapisanego czasu lokalnego, tak jak `day` i godziny na ekranie (D-0050), więc w powtórzonej godzinie nocy zmiany czasu i po zmianie strefy kolejność idzie za zegarem ściennym, a nie za chwilą UTC.
+- `databaseMigrated` powstaje w `createConnection` po zatwierdzeniu migracji z istniejącej bazy (od wersji 0 to założenie bazy, nie migracja) i trafia do `onMigrated`; do jednej drogi rozsyłania zdarzeń podłącza je P01-K03-E01.
+
+**Rozważane alternatywy.**
+- Dexie zamiast `idb`: odrzucone, bo D-0002 wybrało `idb`, a z Dexie potrzebny byłby jeden pomysł (wykrywanie przedwczesnego zatwierdzenia), wzięty tu jako wzorzec.
+- Pole pochodne z momentem UTC jako klucz porządku Worka: odrzucone, bo lista z godzinami nie po kolei wyglądałaby na błąd, a dzień i tak idzie za zegarem ściennym.
+- Pomocnik, który trzyma transakcję przy życiu pustymi żądaniami, gdy praca czeka na coś spoza bazy: odrzucone, bo mieli procesor i zachęca do łamania DN-07.
+- `onBlocked` z limitem czasu i błędem: odrzucone, bo przerwane czekanie nie wycofuje żądania otwarcia, które i tak zrobi migrację po zamknięciu starej karty.
+- Przykład bazy w wersji 1 w `tests/fixtures/baza/` już teraz: odrzucone, bo TE-08 każe dodać przykład poprzedniej wersji dopiero przy zmianie formatu; test sztucznej migracji zapisuje wersję 1 przez warstwę danych.
+
+**Konsekwencje.** Łatwiej: kolejna funkcja zapisu to praca podana do `inTransaction`, a nowa wersja schematu to jeden krok na końcu `MIGRATIONS` i test na przykładzie poprzedniej wersji. Koszt: rekord wycinka w bazie różni się od rekordu w kopii jednym polem, więc kopia i import muszą tę flagę zamieniać; wykrycie czekania poza bazą działa dopiero przy uruchomieniu, więc chroni tylko kod objęty testem; rekordy bez `lang` (`null`) nie trafiają do indeksu języka, więc filtr „bez języka” przejdzie po całym magazynie.
+
+**Warunki rewizji.** Wrócić, gdy magazyn będzie potrzebował stronicowania stron albo dni w kolejności zapisu (indeksy złożone w rodzaju `[site, savedAt]`), gdy pojawi się druga flaga z indeksem albo gdy wykrycie przedwczesnego zatwierdzenia zgłosi błąd poza testami.

@@ -123,6 +123,10 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Dziennik | `journal` | Zapis faktów (zgarnięć i usunięć), do którego się wyłącznie dopisuje, bez treści wycinków. |
 | Wpis dziennika | `JournalEntry` | Jeden fakt w dzienniku: rodzaj (`capture`, `delete` albo `restore`, czyli przywrócenie przez „Cofnij”), czas, strona, długość, rodzaj wycinka i język. |
 | Przybliżone statystyki | `reconstructedStats` | Statystyki odtworzone z dat wycinków po imporcie samego magazynu, oznaczone jako przybliżone. |
+| Baza | `YoinkDatabase` (nazwa `yoink`) | Baza IndexedDB dodatku z wycinkami, dziennikiem, podsumowaniami, stanem widoków i danymi wewnętrznymi. (P01-K02-E03) |
+| Wersja bazy | `SCHEMA_VERSION` | Numer schematu bazy, równy liczbie kroków migracji. (P01-K02-E03) |
+| Migracja bazy | `MigrationStep` | Krok, który przenosi bazę z jednej wersji do następnej w transakcji zmiany wersji. (P01-K02-E03) |
+| Problem z danymi | `DataProblem` | Błąd bazy zamieniony na rodzaj z opisem dla wskaźnika stanu i diagnostyki. (P01-K02-E03) |
 
 ## Odmiany i podświetlanie
 

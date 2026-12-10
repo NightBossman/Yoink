@@ -23,7 +23,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[cudze strony]` | HAK-005, HAK-008, HAK-013 |
 | `[podświetlanie]` | HAK-033, HAK-034, HAK-036, HAK-037, HAK-038 |
 | `[prywatność]` | HAK-035 |
-| `[dane]` | HAK-009, HAK-047, HAK-048, HAK-049, HAK-050 |
+| `[dane]` | HAK-009, HAK-047, HAK-048, HAK-049, HAK-050, HAK-075, HAK-076 |
 | `[kopie]` | HAK-052 |
 | `[eksport]` | HAK-053, HAK-054 |
 | `[formaty]` | HAK-055, HAK-056 |
@@ -331,9 +331,9 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 
 
 ## HAK-048 [dane] „Transakcja nieaktywna” przy zapisie
-- **Objaw:** zapis kończy się błędem `TransactionInactiveError` z komunikatem w rodzaju `A request was placed against a transaction which is currently not active, or which is finished`.
+- **Objaw:** zapis kończy się błędem `TransactionInactiveError` z komunikatem w rodzaju `A request was placed against a transaction which is currently not active, or which is finished`, albo `InvalidStateError`, gdy transakcja zdążyła się już zatwierdzić (`objectStore` na zakończonej transakcji).
 - **Przyczyna:** w środku transakcji było czekanie na coś spoza bazy (`fetch`, `crypto.subtle.digest`, wiadomość z tła, worker, `setTimeout`); transakcja zamyka się sama, gdy w danym kroku pętli zdarzeń nie ma na nią oczekujących żądań.
-- **Rozwiązanie:** najpierw wszystko policzone (suma kontrolna, formy, identyfikatory), potem transakcja z samymi zapisami (DN-07).
+- **Rozwiązanie:** najpierw wszystko policzone (suma kontrolna, formy, identyfikatory), potem transakcja z samymi zapisami (DN-07). Pomocnik `inTransaction` w `src/data/transaction.ts` rozpoznaje transakcję zatwierdzoną w trakcie pracy i zgłasza problem `transactionInactive` zamiast sukcesu, ale zapisów sprzed czekania już nie cofnie, więc test każdej funkcji zapisu jest jedyną ochroną (D-0052).
 
 
 ## HAK-049 [dane] Zapis „udany”, a wycinka nie ma
@@ -490,3 +490,15 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Przyczyna:** `Intl.NumberFormat` zaokrągla, a `Intl.PluralRules` bez tych samych opcji dostaje surowe 1,04 albo 4,96, czyli ułamek; rząd wielkości wybrany przed zaokrągleniem nie widzi przeniesienia 999,95 tys. do 1 mln.
 - **Rozwiązanie:** zapis liczby i jej kategoria z tym samym `maximumFractionDigits`, a rząd wielkości wybierany z liczby już zaokrąglonej (`pluralRule` i `scaleOf` w `src/i18n/numbers.ts`). Zasady: PL-03, PL-04.
 - **Odkryto:** P01-K02-E02, `src/i18n/numbers.ts`.
+
+## HAK-075 [dane] Indeks po fladze nic nie znajduje
+- **Objaw:** zapytanie po indeksie `toExplore` daje pustą listę albo liczbę 0, choć wycinki z flagą „Do zgłębienia” są w magazynie; zapis przechodzi bez błędu.
+- **Przyczyna:** wartości logiczne nie są kluczami IndexedDB. Rekord, w którym pole indeksu ma `true` albo `false`, po cichu nie trafia do indeksu.
+- **Rozwiązanie:** flaga z indeksem leży w bazie jako `1` albo `0` (typ `IndexedFlag` w `src/data/schema.ts`), a kopie i interfejs dalej mówią prawda/fałsz (FM-06); zamiana jest w warstwie danych (D-0052). Flagi bez indeksu (`highlightDisabled`, `fallbackCapture`) zostają logiczne.
+- **Odkryto:** P01-K02-E03, `src/data/schema.ts`, test „znajduje wycinek po indeksie przełącznika…”.
+
+## HAK-076 [dane] Nieudana migracja zostawia bazę w nowej wersji, w połowie
+- **Objaw:** krok migracji rzucił wyjątek, a baza i tak ma nowy numer wersji, część rekordów przepisanych i część nie; w konsoli nieobsłużone odrzucenie obietnicy.
+- **Przyczyna:** `openDB` z biblioteki `idb` nie czeka na obietnicę zwróconą z `upgrade`. Wyjątek w asynchronicznym kroku nie przerywa transakcji zmiany wersji, więc ta zatwierdza się z tym, co zdążyło się zapisać.
+- **Rozwiązanie:** kroki idą w `runMigration` w `src/data/connection.ts`, który łapie wyjątek i woła `abort()` na transakcji; otwarcie kończy się problemem `migrationFailed`, a baza zostaje w starej wersji, nietknięta (DN-09). Test bez tego przerwania nie przechodzi.
+- **Odkryto:** P01-K02-E03, `src/data/connection.ts`.
