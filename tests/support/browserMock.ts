@@ -16,12 +16,20 @@ type ChangeListener = (changes: StorageChanges) => void;
 /** Wywołanie API kart albo okien zapisane przez atrapę: nazwa metody i argumenty. */
 export type BrowserMockCall = [method: string, ...args: unknown[]];
 
+/** Sterowanie odczytami storage z testu: przy `browserMockHoldReads` czekają na `browserMockReleaseReads()`. */
+export interface BrowserMockReads {
+  browserMockHoldReads?: boolean;
+  browserMockReleaseReads?: () => void;
+}
+
 /**
  * Wstawia atrapę jako globalne browser, zanim wykonają się skrypty strony; każde wywołanie daje pusty storage.
  * Karta strony ma losowy identyfikator, a wywołania kart i okien trafiają do `globalThis.browserMockCalls`.
  */
 export function installBrowserMock(state: BrowserMockState): void {
   const calls: BrowserMockCall[] = [];
+  const heldReads: (() => void)[] = [];
+  const reads = globalThis as typeof globalThis & BrowserMockReads;
   const tabId = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
   const record = <Result>(call: BrowserMockCall, result: Result): Promise<Result> => {
     calls.push(call);
@@ -51,7 +59,13 @@ export function installBrowserMock(state: BrowserMockState): void {
     get: (keys?: null | string | string[]): Promise<Record<string, unknown>> => {
       const wanted = keys === null || keys === undefined ? [...items.keys()] : typeof keys === 'string' ? [keys] : keys;
       const found = wanted.filter((key) => items.has(key)).map((key) => [key, structuredClone(items.get(key))]);
-      return Promise.resolve(Object.fromEntries(found) as Record<string, unknown>);
+      const result = Object.fromEntries(found) as Record<string, unknown>;
+      if (reads.browserMockHoldReads !== true) return Promise.resolve(result);
+      return new Promise((resolve) => {
+        heldReads.push(() => {
+          resolve(result);
+        });
+      });
     },
     set: (values: Record<string, unknown>): Promise<void> => {
       const changes: StorageChanges = {};
@@ -89,4 +103,8 @@ export function installBrowserMock(state: BrowserMockState): void {
   };
   Object.defineProperty(globalThis, 'browser', { value: browser, configurable: true });
   Object.defineProperty(globalThis, 'browserMockCalls', { value: calls, configurable: true });
+  reads.browserMockReleaseReads = () => {
+    reads.browserMockHoldReads = false;
+    for (const release of heldReads.splice(0)) release();
+  };
 }

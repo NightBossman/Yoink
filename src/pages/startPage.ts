@@ -14,7 +14,8 @@ interface StartOptions {
 
 /** Przygotowuje stronę dodatku i montuje jej komponent w `<body>`. */
 export function startPage(component: Component, options: StartOptions = {}): void {
-  followMotion(liveSettings());
-  if (options.singleTab !== undefined) keepSingleTab(options.singleTab);
+  const live = liveSettings();
+  followMotion(live);
+  if (options.singleTab !== undefined) keepSingleTab(options.singleTab, () => live.ready);
   mount(component, { target: document.body });
 }

@@ -39,8 +39,11 @@ async function closeThisTab(): Promise<void> {
   if (tab?.id !== undefined) await browser.tabs.remove(tab.id);
 }
 
-/** Pilnuje, żeby strona miała jedną kartę: ta karta albo przełącza na starszą i się zamyka, albo zostaje jedyną. */
-export function keepSingleTab(page: SingleTabPage): () => void {
+/**
+ * Pilnuje, żeby strona miała jedną kartę: ta karta albo przełącza na starszą i się zamyka, albo zostaje jedyną.
+ * `beforeClose` to praca strony z API dodatku, która musi się skończyć przed zamknięciem karty (HAK-082).
+ */
+export function keepSingleTab(page: SingleTabPage, beforeClose: () => Promise<unknown> = async () => {}): () => void {
   const channel = new BroadcastChannel(CHANNEL);
   const instance = newId();
   let settled = false;
@@ -65,7 +68,10 @@ export function keepSingleTab(page: SingleTabPage): () => void {
     if (data.kind === 'addonPageFocused') {
       if (data.instance !== instance) return;
       closing = true;
-      closeThisTab().catch(reportError);
+      const close = (): void => {
+        closeThisTab().catch(reportError);
+      };
+      beforeClose().then(close, close);
     } else if (settled || instance < data.instance) {
       claim(data.instance);
     } else {

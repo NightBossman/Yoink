@@ -3,7 +3,7 @@
 // zostaje dokładnie jedna (D-0061).
 import type { Page } from '@playwright/test';
 import manifest from '@/manifest.json' with { type: 'json' };
-import type { BrowserMockCall } from '../support/browserMock';
+import type { BrowserMockCall, BrowserMockReads } from '../support/browserMock';
 import { expect, test } from '../support/fixtures';
 
 /** Czas od wczytania, po którym karta jest zadomowiona (SETTLE_MS w src/pages/singleTab.ts), z zapasem. */
@@ -36,6 +36,25 @@ test('druga karta ustawień przełącza na zadomowioną pierwszą i sama się za
     ['tabs.update', firstId, { active: true }],
     ['windows.update', 1, { focused: true }],
   ]);
+});
+
+test('druga karta zamyka się dopiero po pierwszym odczycie ustawień (HAK-082)', async ({ page, context }) => {
+  await page.goto(manifest.options_ui.page);
+  await expect.poll(() => page.evaluate(() => performance.now())).toBeGreaterThan(SETTLED_MS);
+  const second = await context.newPage();
+  await second.addInitScript(() => {
+    const own = globalThis as typeof globalThis & BrowserMockReads & { focusHeard?: boolean };
+    own.browserMockHoldReads = true;
+    new BroadcastChannel('yoink-pages').addEventListener('message', ({ data }: MessageEvent<{ kind?: string }>) => {
+      if (data.kind === 'addonPageFocused') own.focusHeard = true;
+    });
+  });
+  await second.goto(manifest.options_ui.page);
+
+  await expect.poll(() => second.evaluate(() => (globalThis as { focusHeard?: boolean }).focusHeard)).toBe(true);
+  expect(await closed(second)).toBe(false);
+  await second.evaluate(() => (globalThis as BrowserMockReads).browserMockReleaseReads?.());
+  await expect.poll(() => closed(second)).toBe(true);
 });
 
 test('z dwóch kart otwartych naraz zostaje dokładnie jedna', async ({ context }) => {

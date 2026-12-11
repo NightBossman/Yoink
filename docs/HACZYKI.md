@@ -34,7 +34,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[czas]` | HAK-062, HAK-063, HAK-064 |
 | `[dźwięk]` | HAK-011, HAK-012, HAK-071 |
 | `[okienko]` | HAK-014, HAK-067 |
-| `[strony dodatku]` | HAK-070, HAK-079, HAK-080 |
+| `[strony dodatku]` | HAK-070, HAK-079, HAK-080, HAK-082 |
 | `[wygląd]` | HAK-069 |
 | `[ikony]` | HAK-024, HAK-068, HAK-072 |
 | `[czcionki]` | HAK-023, HAK-066, HAK-081 |
@@ -532,3 +532,9 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Przyczyna:** pakiety Fontsource mają jeden plik CSS ze wszystkimi zestawami znaków, a Vite dokłada do paczki każdy plik wskazany w `url()`, bez względu na `unicode-range`.
 - **Rozwiązanie:** własne `@font-face` w `src/styles/fonts.css` tylko dla zestawów łacińskiego i łacińskiego rozszerzonego, z zakresami przepisanymi z pakietu (D-0058); po aktualizacji pakietu porównujesz zakresy.
 - **Odkryto:** P01-K02-E06, `src/styles/fonts.css`.
+
+## HAK-082 [strony dodatku] Błąd „Promise resolved after context unloaded” po zamknięciu drugiej karty
+- **Objaw:** czasem, zwykle na obciążonym komputerze, po otwarciu drugiej karty ustawień konsola dodatku ma błąd „Promise resolved after context unloaded” z pliku żywej kopii ustawień.
+- **Przyczyna:** druga karta zamyka się sama (HAK-079), zanim skończy się jej pierwszy odczyt `storage.local`; Firefox zgłasza obietnicę API dodatku spełnioną po zamknięciu strony jako błąd.
+- **Rozwiązanie:** `keepSingleTab` czeka przed zamknięciem karty na pracę strony z API dodatku (`beforeClose`, w `startPage` to `live.ready`). Strona, która dokłada własne wywołania API na starcie, dokłada je do tego oczekiwania. Test stron wstrzymuje odczyty atrapy (`browserMockHoldReads`) i sprawdza, że druga karta czeka z zamknięciem.
+- **Odkryto:** P01-K02-E07 (raz już w E06, bez treści), `src/pages/singleTab.ts`.
