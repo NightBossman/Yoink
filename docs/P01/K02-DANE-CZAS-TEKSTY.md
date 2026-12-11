@@ -82,4 +82,4 @@ Wynik (2026-12-11): Karta ustawień z sekcjami „Wygląd i dźwięk” („Ogra
 **Pułapki:** procedura zamknięcia: PA-01, TE-09, CI-11, WD-09. Pierwszy pomiar odczytu liczników przy skali testowej trafia do podsumowania jako punkt odniesienia dla Ścinania I.
 **Gotowe, gdy:** bramka kategorii zielona, podsumowanie i „Co nowego” napisane.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-11): Dwa Wielkie Testy (fakty przez obie noce zmiany czasu i granicę 4:00 po odmienione liczniki; ustawienie po przeładowaniu dodatku), pomiar liczników przy skali testowej (mediana 9 ms z otwarciem bazy), grafiki README z `npm run media`, kroje witryny, wersja 0.2.0; bramka kategorii zielona (D-0062).

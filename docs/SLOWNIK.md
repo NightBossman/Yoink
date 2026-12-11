@@ -39,6 +39,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Ogranicznik obciążenia | `scripts/load-limiter.mjs` | Skrypt, przez który idzie każde ciężkie polecenie: niższy priorytet i część rdzeni, żeby właściciel mógł pracować obok (SR-13). |
 | Generator danych testowych | `generateLibrary` (`tests/support/generator/`) | Narzędzie testów, które z ziarna tworzy zawsze te same wycinki i fakty, aż po skalę testową. (P01-K02-E04) |
 | Galeria komponentów | `tests/galeria/` | Strona testów ze wszystkimi wspólnymi komponentami w ich wariantach, budowana poza paczką dodatku do testów dostępności i zrzutów. (P01-K02-E06) |
+| Paczka pomiarowa | `tests/pomiary/browserLoad.ts` | Skrypt pomiarów wykonywany w karcie wczytanego dodatku: wypełnia jego bazę generatorem i mierzy odczyty (WD-09). (P01-K02-E07) |
 
 ## Wycinki i katalog
 
