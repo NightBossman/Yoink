@@ -1,6 +1,6 @@
 // Plik wartości domyślnych wobec KONCEPCJI: każda wartość z listy „Założenia przyjęte domyślnie” i z opisów funkcji
-// ma swoje ustawienie z tą wartością, każde ustawienie ma źródło w KONCEPCJI, a nazwy wartości zgadzają się
-// ze SŁOWNIKIEM (DN-10, AGENTS „Jedno źródło prawdy”).
+// ma swoje ustawienie z tą wartością, każde ustawienie ma źródło w KONCEPCJI albo, jako ozdoba bez wartości
+// w KONCEPCJI, w DECYZJACH (D-0009), a nazwy wartości zgadzają się ze SŁOWNIKIEM (DN-10, AGENTS „Jedno źródło prawdy”).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +16,7 @@ import { isValidSetting } from '@/data/settings/parse';
 
 const DOCS = resolve(import.meta.dirname, '..', '..', '..', 'docs');
 const CONCEPT = readFileSync(resolve(DOCS, 'KONCEPCJA.md'), 'utf8');
+const DECISIONS = readFileSync(resolve(DOCS, 'DECYZJE.md'), 'utf8');
 const GLOSSARY = readFileSync(resolve(DOCS, 'SLOWNIK.md'), 'utf8');
 const DEFAULTS_LINE = '- Domyślne wartości opcji z tego pliku: ';
 
@@ -52,6 +53,11 @@ const FUNCTION_DESCRIPTIONS: Record<string, Partial<Settings>> = {
   'Opcja, domyślnie wyłączona (co 7 dni, 5 plików)': { autoBackupIntervalDays: 7, autoBackupFiles: 5 },
 };
 
+/** Ozdoby, których wartości KONCEPCJA nie ustala (D-0009): dosłowny fragment decyzji i ustawienia z niego. */
+const DECIDED_DEFAULTS: Record<string, Partial<Settings>> = {
+  '„Ogranicz ruch” startuje wyłączone': { reduceMotion: false },
+};
+
 /** Pozycje listy wartości domyślnych z sekcji „Założenia przyjęte domyślnie”. */
 function conceptDefaults(): string[] {
   const line = CONCEPT.split('\n').find((text) => text.startsWith(DEFAULTS_LINE));
@@ -75,15 +81,22 @@ describe('wartości domyślne wobec KONCEPCJI', () => {
     for (const fragment of Object.keys(FUNCTION_DESCRIPTIONS)) expect(CONCEPT).toContain(fragment);
   });
 
-  it('każda wartość z KONCEPCJI jest wartością domyślną swojego ustawienia', () => {
-    for (const expected of [...Object.values(DEFAULTS_LIST), ...Object.values(FUNCTION_DESCRIPTIONS)])
-      expect(DEFAULT_SETTINGS).toMatchObject(expected);
+  it('wartości ozdób, których KONCEPCJA nie ustala, są w DECYZJACH dosłownie', () => {
+    for (const fragment of Object.keys(DECIDED_DEFAULTS)) expect(DECISIONS).toContain(fragment);
   });
 
-  it('każde ustawienie ma źródło wartości domyślnej w KONCEPCJI, a żadne źródło nie mówi o dwóch wartościach', () => {
-    const sourced = [...Object.values(DEFAULTS_LIST), ...Object.values(FUNCTION_DESCRIPTIONS)].flatMap(
-      (expected) => Object.keys(expected) as SettingKey[],
-    );
+  const allSources = [
+    ...Object.values(DEFAULTS_LIST),
+    ...Object.values(FUNCTION_DESCRIPTIONS),
+    ...Object.values(DECIDED_DEFAULTS),
+  ];
+
+  it('każda wartość z KONCEPCJI i z DECYZJI jest wartością domyślną swojego ustawienia', () => {
+    for (const expected of allSources) expect(DEFAULT_SETTINGS).toMatchObject(expected);
+  });
+
+  it('każde ustawienie ma źródło wartości domyślnej, a żadne źródło nie mówi o dwóch wartościach', () => {
+    const sourced = allSources.flatMap((expected) => Object.keys(expected) as SettingKey[]);
     expect([...new Set(sourced)].sort()).toEqual([...SETTING_KEYS].sort());
     expect(sourced).toHaveLength(SETTING_KEYS.length);
   });

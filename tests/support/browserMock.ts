@@ -13,8 +13,20 @@ export interface BrowserMockState {
 type StorageChanges = Record<string, { oldValue?: unknown; newValue?: unknown }>;
 type ChangeListener = (changes: StorageChanges) => void;
 
-/** Wstawia atrapę jako globalne browser, zanim wykonają się skrypty strony; każde wywołanie daje pusty storage. */
+/** Wywołanie API kart albo okien zapisane przez atrapę: nazwa metody i argumenty. */
+export type BrowserMockCall = [method: string, ...args: unknown[]];
+
+/**
+ * Wstawia atrapę jako globalne browser, zanim wykonają się skrypty strony; każde wywołanie daje pusty storage.
+ * Karta strony ma losowy identyfikator, a wywołania kart i okien trafiają do `globalThis.browserMockCalls`.
+ */
 export function installBrowserMock(state: BrowserMockState): void {
+  const calls: BrowserMockCall[] = [];
+  const tabId = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
+  const record = <Result>(call: BrowserMockCall, result: Result): Promise<Result> => {
+    calls.push(call);
+    return Promise.resolve(result);
+  };
   const items = new Map<string, unknown>();
   const listeners = new Set<ChangeListener>();
   // Jak w Firefoksie: wartości są kopiowane, a słuchacze dostają zmiany już po spełnieniu obietnicy zapisu.
@@ -65,6 +77,16 @@ export function installBrowserMock(state: BrowserMockState): void {
       getURL: (path: string): string => new URL(path.replace(/^\//, ''), state.baseUrl).href,
     },
     storage: { local },
+    tabs: {
+      getCurrent: (): Promise<{ id: number; windowId: number }> => Promise.resolve({ id: tabId, windowId: 1 }),
+      update: (id: number, properties: object): Promise<{ id: number }> =>
+        record(['tabs.update', id, properties], { id }),
+      remove: (id: number): Promise<undefined> => record(['tabs.remove', id], undefined),
+    },
+    windows: {
+      update: (id: number, info: object): Promise<{ id: number }> => record(['windows.update', id, info], { id }),
+    },
   };
   Object.defineProperty(globalThis, 'browser', { value: browser, configurable: true });
+  Object.defineProperty(globalThis, 'browserMockCalls', { value: calls, configurable: true });
 }

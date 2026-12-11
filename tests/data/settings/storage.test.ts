@@ -60,7 +60,12 @@ describe('readSettings i writeSettings', () => {
 
 describe('sectionDefaults', () => {
   it('daje wartości domyślne tylko ustawień jednej sekcji', () => {
-    expect(sectionDefaults('appearanceSound')).toEqual({ soundProfile: 'full', soundSet: 'bubble', soundVolume: 30 });
+    expect(sectionDefaults('appearanceSound')).toEqual({
+      reduceMotion: false,
+      soundProfile: 'full',
+      soundSet: 'bubble',
+      soundVolume: 30,
+    });
   });
 });
 

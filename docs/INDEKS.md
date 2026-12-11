@@ -134,10 +134,12 @@ tests/             ← testy; fixtures/wzorce/ to pliki wzorcowe formatów, por�
   support/         ← wspólne narzędzia testów: atrapa browser.*, podstawiany zegar i identyfikatory, baza w pamięci z podglądem zapytań, serwer testowy, Firefox przez BiDi, widoki i profile ekranu
     generator/     ← generator danych testowych z ziarnem (TE-06): skala testowa, dane skrajne, odtworzenie faktów przez warstwę danych (D-0054)
   pages/           ← pierwszy poziom TE-10 (Playwright, *.spec.ts); firefox/ to drugi poziom (Vitest)
+  galeria/         ← galeria wspólnych komponentów, budowana do .cache/galeria/ poza paczką (D-0059)
   strony/          ← strony testowe, folder na host, np. pl.wikipedia.test/; nowy folder to nowy host w Firefoksie
   lint-fixtures/   ← fragmenty negatywne reguł ESLinta pod ścieżkami, które udają (TE-13); tabela błędów w eslint.config.test.ts
 tools/repo-guard/  ← strażnik repo w Ruście
 tools/eslint-rules/ ← własne reguły ESLinta i generator bloków zakazów z tabeli BANS w eslint.config.js (D-0041)
+tools/build/       ← pomocnicy budowania: autorzy z AUTORZY.md do „O dodatku” i licencje.txt (D-0060)
 .githooks/         ← hak przed commitem
 scripts/           ← skrypty projektu w .mjs, w tym ogranicznik obciążenia i stoper
 .cache/            ← tylko lokalnie, poza gitem: profile testowe, źródło słownika, logi bramek, zrzuty
@@ -176,7 +178,7 @@ Listę utrzymuje etap, który komendę dodaje. **Opis komendy mówi, co robi ter
 | `npm run format` / `format:check` | Oxfmt: formatuje albo tylko sprawdza kod i konfigurację; pomija `.md`, `docs/`, `tests/fixtures/`, `tokens.css` i tablicę nazw liczb | `P01-K01` |
 | `npm run knip` | martwe pliki, eksporty i zależności; punkty wejścia dodatku z `ENTRIES` w `vite.config.ts`, skrypty z `scripts/` | `P01-K01` |
 | `npm run test` / `test:related -- <pliki>` | Vitest jednorazowo, projekt `unit`: wszystkie testy logiki albo tylko te, które zależą od podanych plików (TE-03); `-t "nazwa"` wybiera test | `P01-K01` |
-| `npm run test:pages` | pierwszy poziom TE-10: świeży build, strony dodatku z `dist/` i złożona strona na Pages w Firefoksie Playwrighta z atrapą `browser.*`, axe-core i pomiarem symetrii `data-os`; `--last-failed` powtarza porażki | `P01-K01` |
+| `npm run test:pages` | pierwszy poziom TE-10: świeży build, strony dodatku z `dist/`, galeria komponentów i złożona strona na Pages w Firefoksie Playwrighta z atrapą `browser.*`, axe-core i pomiarem symetrii `data-os`; `--last-failed` powtarza porażki | `P01-K01` |
 | `npm run test:firefox` | drugi poziom TE-10: świeży build, Firefox Beta bez okna z dodatkiem wczytanym tymczasowo, sterowany przez WebDriver BiDi (D-0039); `YOINK_HEADED=1` pokazuje okno, `FIREFOX_BIN` wskazuje inny Firefox | `P01-K01` |
 | `node scripts/stoper.mjs start` / `stop "temat commita"` | stoper czasu produkcji: pierwsza i ostatnia akcja sesji; `--zamyka` przy etapie zamykającym kategorię (PA-07) | `P01-K01` |
 | `node scripts/stoper.mjs status` / `pauza PXX-KYY-EZZ` / `wznow` | czas pracy od startu oraz pauza i wznowienie w punkcie kontrolnym (PA-09) | `P01-K01` |

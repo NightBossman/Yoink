@@ -1,6 +1,6 @@
 # Autorzy
 
-Yoink korzysta z pracy innych ludzi. Każdy zasób z zewnątrz ma tu wpis: kto go zrobił, skąd pochodzi i na jakiej licencji. Licencje CC BY wymagają wskazania autora, a ta lista to właśnie spełnia. Strażnik repo (ST-23) sprawdza, czy każdy plik z zewnątrz i słownik odmian mają wpis. Z tego pliku build generuje listę autorów w sekcji „O dodatku” (WG-13), więc tabele mają stały układ.
+Yoink korzysta z pracy innych ludzi. Każdy zasób z zewnątrz ma tu wpis: kto go zrobił, skąd pochodzi i na jakiej licencji. Licencje CC BY wymagają wskazania autora, a ta lista to właśnie spełnia. Strażnik repo (ST-23) sprawdza, czy każdy plik z zewnątrz i słownik odmian mają wpis. Z tego pliku build generuje listę autorów w sekcji „O dodatku” (WG-13), więc tabele mają stały układ: nazwa w pierwszej kolumnie, a w każdej tabeli kolumny „Autor”, „Źródło” z adresem i „Licencja”. Tabela bez nich albo wiersz bez adresu źródła przerywa budowanie.
 
 ## Teksty licencji w paczce dodatku
 
@@ -33,11 +33,11 @@ Licencje MIT, ISC, BSD i SIL OFL pozwalają rozpowszechniać cudzą pracę pod w
 
 | Font | Autor | Źródło | Licencja |
 |---|---|---|---|
-| Manrope | Mikhail Sharanda; wersja zmienna z Mirko Velimiroviciem | https://github.com/sharanda/manrope, pakiet Fontsource | SIL Open Font License 1.1 |
-| Inter | Rasmus Andersson | https://github.com/rsms/inter, pakiet Fontsource | SIL Open Font License 1.1 |
+| Manrope | Mikhail Sharanda; wersja zmienna z Mirko Velimiroviciem | https://github.com/sharanda/manrope, pakiet `@fontsource-variable/manrope` | SIL Open Font License 1.1 |
+| Inter | Rasmus Andersson | https://github.com/rsms/inter, pakiet `@fontsource-variable/inter` | SIL Open Font License 1.1 |
 
 ## Biblioteki z zasobami graficznymi
 
-| Biblioteka | Licencja | Do czego |
-|---|---|---|
-| Lucide | ISC; ikony przejęte z projektu Feather (Cole Bemis) na licencji MIT | ikony interfejsu |
+| Biblioteka | Autor | Źródło | Licencja | Do czego |
+|---|---|---|---|---|
+| Lucide | Twórcy projektu Lucide; ikony przejęte z projektu Feather: Cole Bemis | https://lucide.dev, pakiet `@lucide/svelte` | ISC; ikony z Feathera na licencji MIT | ikony interfejsu |

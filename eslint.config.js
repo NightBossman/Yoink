@@ -126,6 +126,8 @@ export default defineConfig(
   {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser } },
+    // Nazwy niezadeklarowane sprawdza TypeScript (svelte-check), który zna też `browser` i stałe z `define` (src/build.d.ts).
+    rules: { 'no-undef': 'off' },
   },
   {
     files: ['src/**'],

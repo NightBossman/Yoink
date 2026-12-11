@@ -34,10 +34,10 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[czas]` | HAK-062, HAK-063, HAK-064 |
 | `[dźwięk]` | HAK-011, HAK-012, HAK-071 |
 | `[okienko]` | HAK-014, HAK-067 |
-| `[strony dodatku]` | HAK-070 |
+| `[strony dodatku]` | HAK-070, HAK-079, HAK-080 |
 | `[wygląd]` | HAK-069 |
 | `[ikony]` | HAK-024, HAK-068, HAK-072 |
-| `[czcionki]` | HAK-023, HAK-066 |
+| `[czcionki]` | HAK-023, HAK-066, HAK-081 |
 | `[Svelte]` | HAK-017, HAK-018, HAK-051 |
 | `[CSS]` | HAK-019, HAK-020, HAK-021 |
 | `[przejścia]` | HAK-015, HAK-016 |
@@ -514,3 +514,21 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Przyczyna:** paczka urwała dzień w połowie i następna nadpisała jego podsumowanie samą resztą, albo przebudowa liczyła do osobnego miejsca, a fakty zapisane w tym czasie trafiały i do starego podsumowania, i do nowego.
 - **Rozwiązanie:** paczka bierze zawsze całe dni i w tej samej transakcji zastępuje wszystkie podsumowania w swoim zakresie dni, a stan przebudowy zmienia się w tej transakcji (D-0053). Test przebudowy zapisuje fakty w trakcie, przed miejscem przebudowy i za nim; bez dociągnięcia reszty ostatniego dnia nie przechodzi.
 - **Odkryto:** P01-K02-E04, `src/data/rebuild.ts`.
+
+## HAK-079 [strony dodatku] Dwie karty ustawień zostają otwarte albo zamyka się ta starsza
+- **Objaw:** druga karta ustawień otwarta chwilę po pierwszej nie zamyka się, albo zamyka się pierwsza; zdarza się raz na kilka razy.
+- **Przyczyna:** karta otwarta mniej niż 400 ms temu nie jest jeszcze zadomowiona, a jej ogłoszenie poszło, zanim powstała druga, więc druga go nie słyszała. Rozstrzygnięcie samym porównaniem identyfikatorów działa tylko wtedy, gdy obie karty słyszą siebie nawzajem.
+- **Rozwiązanie:** świeża karta, która usłyszy świeżą o mniejszym identyfikatorze, ogłasza się ponownie, a ta przełącza na siebie (D-0061). Testy jednej karty czekają, aż pierwsza się zadomowi, a osobny test otwiera dwie naraz i sprawdza, że zostaje dokładnie jedna.
+- **Odkryto:** P01-K02-E06, `src/pages/singleTab.ts`.
+
+## HAK-080 [strony dodatku] Adres z sekcją po `#` przewija kartę i chowa nagłówek
+- **Objaw:** karta ustawień otwarta pod adresem z `#o-dodatku` pokazuje się przewinięta w dół, bez tytułu i przełącznika sekcji.
+- **Przyczyna:** przeglądarka przewija do elementu, którego `id` równa się końcówce adresu po `#`, a panel sekcji miał właśnie taki identyfikator.
+- **Rozwiązanie:** końcówka adresu wybiera sekcję, a elementy mają ją tylko z przyrostkiem (`o-dodatku-panel`, `o-dodatku-tab`); zrzut sekcji z adresem z `#` jest osobnym widokiem w `tests/support/views.ts`.
+- **Odkryto:** P01-K02-E06, `src/pages/settings/`.
+
+## HAK-081 [czcionki] Paczka dodatku puchnie od krojów cyrylicy, greki i wietnamskiego
+- **Objaw:** po dołączeniu kroju z Fontsource do paczki trafia kilkanaście plików `.woff2`, choć interfejs jest po polsku.
+- **Przyczyna:** pakiety Fontsource mają jeden plik CSS ze wszystkimi zestawami znaków, a Vite dokłada do paczki każdy plik wskazany w `url()`, bez względu na `unicode-range`.
+- **Rozwiązanie:** własne `@font-face` w `src/styles/fonts.css` tylko dla zestawów łacińskiego i łacińskiego rozszerzonego, z zakresami przepisanymi z pakietu (D-0058); po aktualizacji pakietu porównujesz zakresy.
+- **Odkryto:** P01-K02-E06, `src/styles/fonts.css`.

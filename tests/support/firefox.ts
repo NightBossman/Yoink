@@ -26,7 +26,13 @@ type EvaluateResult = {
   result?: { type: string; value?: unknown };
   exceptionDetails?: { text: string };
 };
-type Tree = { contexts: { context: string }[] };
+type Tree = { contexts: { context: string; url: string }[] };
+
+/** Karta najwyższego poziomu: identyfikator do `open` i `page` oraz adres strony. */
+export interface Tab {
+  context: string;
+  url: string;
+}
 type SessionParts = { child: ChildProcess; bidi: Bidi; profile: string; output: string[]; tab: string; chrome: string };
 
 /** Firefox Beta właściciela na Windowsie, w CI ten z PATH; FIREFOX_BIN wskazuje inny (SR-08). */
@@ -216,11 +222,41 @@ export class FirefoxSession {
     await this.#bidi.send('browsingContext.navigate', { context: tab, url, wait: 'complete' });
   }
 
-  /** Otwiera adres w nowej karcie i zwraca jej identyfikator do `open` i `page`. */
-  async openTab(url: string): Promise<string> {
+  /** Otwiera adres w nowej karcie i zwraca jej identyfikator; `wait: 'none'` nie czeka na wczytanie strony. */
+  async openTab(url: string, wait: 'complete' | 'none' = 'complete'): Promise<string> {
     const { context } = await this.#bidi.send<{ context: string }>('browsingContext.create', { type: 'tab' });
-    await this.open(url, context);
+    await this.#bidi.send('browsingContext.navigate', { context, url, wait });
     return context;
+  }
+
+  /** Karty najwyższego poziomu we wszystkich oknach, z adresami. */
+  async tabs(): Promise<Tab[]> {
+    const tree = await this.#bidi.send<Tree>('browsingContext.getTree', { maxDepth: 0 });
+    return tree.contexts.map(({ context, url }) => ({ context, url }));
+  }
+
+  /** Ustawia obszar strony wybranej karty w pikselach CSS, jak profile ekranu z TE-11, zmieniając rozmiar okna. */
+  async resizeContent(width: number, height: number): Promise<void> {
+    // BiDi nie zmienia obszaru stron dodatku (`setViewport`: „privileged scope”), więc okno dostaje zapas na pasek.
+    await this.chrome(`
+      const content = gBrowser.selectedBrowser;
+      window.resizeTo(${String(width)} + window.outerWidth - content.clientWidth, ${String(height)} + window.outerHeight - content.clientHeight);
+      while (content.clientWidth !== ${String(width)} || content.clientHeight !== ${String(height)})
+        await new Promise((done) => setTimeout(done, 50));
+    `);
+  }
+
+  /** Zrzut widocznej części strony w wybranej karcie jako PNG, rysowany przez Firefoksa w zakresie chrome. */
+  async screenshot(): Promise<Buffer> {
+    const url = await this.chrome<string>(`
+      const bitmap = await gBrowser.selectedBrowser.browsingContext.currentWindowGlobal.drawSnapshot(null, 1, 'white');
+      const canvas = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0);
+      return canvas.toDataURL('image/png');
+    `);
+    return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
   }
 
   /** Wykonuje ciało funkcji asynchronicznej na stronie w karcie (domyślnie pierwszej); wynik wraca przez JSON. */

@@ -1,15 +1,20 @@
-// Budowanie Yoinka (D-0037): Vite składa tło i strony dodatku w dist/, a wtyczka addon zapisuje manifest.json.
-// Manifest powstaje z src/manifest.json, wersji z package.json i tekstów z src/i18n/ (RZ-01, GT-03, PL-01).
-// Punkty wejścia są tylko w ENTRIES (knip czyta je stąd sam); wynik budowania nie zależy od daty ani ścieżek na dysku (RZ-10).
+// Budowanie Yoinka (D-0037): Vite składa tło i strony dodatku w dist/, a wtyczka addon zapisuje manifest.json
+// z src/manifest.json, wersji z package.json i tekstów z src/i18n/ (RZ-01, GT-03, PL-01) oraz licencje.txt (WG-13).
+// Wersję i autorów z AUTORZY.md dostaje sekcja „O dodatku” przez `define`. Punkty wejścia są tylko w ENTRIES (knip
+// czyta je stąd sam); wynik budowania nie zależy od daty ani ścieżek na dysku (RZ-10).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type Rolldown } from 'vite';
 import { APP_NAME } from './src/i18n/appName.ts';
 import { TEXTS } from './src/i18n/texts.ts';
+import { readCredits } from './tools/build/credits.ts';
+import { formatLicenses, packagesIn, readPackage } from './tools/build/licenses.ts';
 
-const SRC = resolve(import.meta.dirname, 'src');
-const DIST = resolve(import.meta.dirname, 'dist');
+const ROOT = import.meta.dirname;
+const SRC = resolve(ROOT, 'src');
+const DIST = resolve(ROOT, 'dist');
+const { version: VERSION } = readJson(resolve(ROOT, 'package.json')) as { version: string };
 
 /** Punkty wejścia dodatku: nazwa wyniku i plik źródłowy względem src/. Tło dostaje stałą nazwę z manifestu. */
 const ENTRIES = {
@@ -33,6 +38,25 @@ type SourceManifest = {
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+/** Treść licencje.txt: licencja kodu Yoinka, potem pakiety npm, z których kod albo pliki trafiły do paczki. */
+function licensesFile(bundle: Rolldown.OutputBundle): string {
+  const sources = Object.values(bundle).flatMap((item) =>
+    item.type === 'chunk'
+      ? Object.entries(item.modules)
+          .filter(([, module]) => module.renderedLength > 0)
+          .map(([id]) => id)
+      : item.originalFileNames.map((file) => resolve(SRC, file)),
+  );
+  const own = {
+    name: APP_NAME,
+    version: VERSION,
+    license: 'MIT',
+    text: readFileSync(resolve(ROOT, 'LICENSE'), 'utf8'),
+  };
+  const packages = packagesIn(sources).map((name) => readPackage(resolve(ROOT, 'node_modules', name)));
+  return formatLicenses(TEXTS.licensesFile, [own, ...packages]);
 }
 
 /** Polecenia z opisami z src/i18n/ (RZ-07); zwraca też błędy: opis w źródle, polecenie bez tekstu, tekst bez polecenia. */
@@ -64,7 +88,6 @@ function addon(): Plugin {
       order: 'post', // strony HTML powstają w tym samym kroku, patrz HAK-073
       handler(_options, bundle) {
         const source = readJson(resolve(SRC, 'manifest.json')) as SourceManifest;
-        const { version } = readJson(resolve(import.meta.dirname, 'package.json')) as { version: string };
         const foreign = BUILD_KEYS.filter((key) => key in source);
         if (foreign.length > 0)
           this.error(`src/manifest.json nie może mieć kluczy, które wpisuje build: ${foreign.join(', ')}`);
@@ -74,7 +97,7 @@ function addon(): Plugin {
         const manifest = {
           manifest_version: source.manifest_version,
           name: APP_NAME,
-          version,
+          version: VERSION,
           description: TEXTS.addonDescription,
           ...source,
           action: { ...source.action, default_title: APP_NAME },
@@ -93,6 +116,8 @@ function addon(): Plugin {
         const missing = [...source.background.scripts, source.options_ui.page].filter((file) => !(file in bundle));
         if (missing.length > 0)
           this.error(`Manifest wskazuje pliki, których build nie wytworzył: ${missing.join(', ')}`);
+
+        this.emitFile({ type: 'asset', fileName: 'licencje.txt', source: licensesFile(bundle) });
       },
     },
   };
@@ -103,11 +128,19 @@ export default defineConfig({
   publicDir: false,
   plugins: [svelte(), addon()],
   resolve: { alias: { '@': SRC } },
+  define: {
+    __YOINK_ABOUT__: JSON.stringify({
+      version: VERSION,
+      credits: readCredits(readFileSync(resolve(ROOT, 'AUTORZY.md'), 'utf8')),
+    }),
+  },
   server: { strictPort: true },
   build: {
     outDir: DIST,
     emptyOutDir: true,
     target: 'firefox140',
+    // Firefox 140 zna modulepreload, więc doklejany przez Vite zamiennik byłby w paczce martwym kodem.
+    modulePreload: { polyfill: false },
     rolldownOptions: {
       input: Object.fromEntries(Object.entries(ENTRIES).map(([name, file]) => [name, resolve(SRC, file)])),
       output: {

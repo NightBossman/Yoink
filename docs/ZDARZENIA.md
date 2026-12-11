@@ -30,12 +30,14 @@ Zasady pochodzą z Grimdark: M42, gdzie ten katalog powstał. Dla Yoinka doszły
 |---|---|---|---|
 | `databaseMigrated` | baza otwarta nowszą wersją Yoinka przeszła migrację, po zatwierdzeniu transakcji zmiany wersji (DN-09); do P01-K03-E01 przez `onMigrated` połączenia (D-0052) | `fromVersion`, `toVersion` | — |
 | `summariesRebuilt` | podsumowania dzienne policzone od nowa z dziennika, po zatwierdzeniu ostatniej paczki przebudowy (DN-05); do P01-K03-E01 jako wynik `continueRebuild` (D-0053) | `reason` (`dayBoundary`, `import`, `mismatch`) | — |
-| `settingChanged` | potwierdzona wartość ustawienia zmieniła się w żywej kopii ustawień części dodatku, z jej nasłuchu `storage.local` (DN-10); każda część dostaje je od storage, bez drogi wiadomości (D-0055) | `key` | — (w planie: menu w tle, czyli pozycje i wstrzymanie; skrypt na stronie, czyli podświetlanie i czas paska; strony dodatku; moduł dźwięku; plakietka) |
+| `settingChanged` | potwierdzona wartość ustawienia zmieniła się w żywej kopii ustawień części dodatku, z jej nasłuchu `storage.local` (DN-10); każda część dostaje je od storage, bez drogi wiadomości (D-0055) | `key` | — (karta ustawień i ruch stron dodatku idą za żywą kopią przez `onUpdate`, więc pokazują także zapis w toku; w planie: menu w tle, czyli pozycje i wstrzymanie; skrypt na stronie, czyli podświetlanie i czas paska; moduł dźwięku; plakietka) |
 
 ## Zdarzenia interfejsu
 
 | Zdarzenie | Kiedy powstaje | Ładunek | Kto nasłuchuje |
 |---|---|---|---|
+| `addonPageOpened` | otworzyła się karta strony dodatku, która może mieć tylko jedną kartę (RZ-09); świeża karta z większym identyfikatorem ogłasza się ponownie, gdy usłyszy inną świeżą (D-0061) | `page` (`settings`), `instance` | starsza karta tej strony: przełącza na siebie (karta i okno) i odpowiada `addonPageFocused`; świeża z mniejszym identyfikatorem robi to samo |
+| `addonPageFocused` | karta strony dodatku przełączyła na siebie w odpowiedzi na `addonPageOpened` (D-0061) | `page`, `instance` (karty, której dotyczy) | karta `instance`: zamyka się sama |
 
 ---
 

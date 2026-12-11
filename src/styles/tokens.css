@@ -27,6 +27,16 @@
   --color-text-2: #3B3760;
   --color-text-fine: #4B4870;
 
+  /* Stany kontrolek: najechanie i wciśnięcie jako nakładka atramentu, linia podziału; tor wyłączonego */
+  /* przełącznika, tor suwaka i krawędź pola mają kontrast 3:1 do bieli, żeby kontrolkę było widać (WG-15) */
+  --color-hover: rgba(30, 27, 58, 0.06);
+  --color-press: rgba(30, 27, 58, 0.12);
+  --color-hover-on-primary: rgba(255, 255, 255, 0.14);
+  --color-primary-wash: rgba(11, 122, 110, 0.12);
+  --color-control: rgba(30, 27, 58, 0.5);
+  --color-divider: rgba(30, 27, 58, 0.1);
+  --color-scrollbar: rgba(30, 27, 58, 0.28) transparent;
+
   /* Tło każdego ciemnego elementu, na którym czyta się tekst; wybór właściciela, zapisany w DECYZJE (D-0004) */
   --color-reading-dark: #1E1E1E;
   --color-reading-dark-text: #E6E6E6;
@@ -55,8 +65,18 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
+  --radius-pill: 999px;
   --shadow-soft: 0 10px 30px -18px rgba(30, 27, 58, 0.35);
   --shadow-lift: 0 30px 60px -26px rgba(30, 27, 58, 0.45);
+  --shadow-primary: 0 8px 18px -10px rgba(11, 122, 110, 0.8);
+  --shadow-control: 0 2px 6px -2px rgba(30, 27, 58, 0.25);
+
+  /* Pierścień fokusu: odstęp od elementu i grubość; promień to promień elementu powiększony o oba */
+  --focus-width: 2px;
+  --focus-inset: -5px;
+  --radius-focus-sm: 15px;
+  --radius-focus-md: 19px;
+  --radius-focus-pill: 999px;
   --glass-blur: 22px;
   --glass-border: 1px solid rgba(255, 255, 255, 0.85);
 
@@ -64,9 +84,22 @@
   --font-display: 'Manrope Variable', Manrope, system-ui, sans-serif;
   --font-body: 'Inter Variable', Inter, system-ui, sans-serif;
 
+  /* Skala pisma z pokazu stylów: najwyżej 4–5 stopni na ekranie, tekst podstawowy co najmniej 15 px (WG-15) */
+  --text-fine: 12.5px;
+  --text-small: 13.5px;
+  --text-body: 15px;
+  --text-heading: 17px;
+  --text-title: 21px;
+  --text-display: 28px;
+  --text-number: 40px;
+  --text-logo: 46px;
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+
   /* Ruch: wejście zwalnia na końcu, wyjście przyspiesza na początku i jest krótsze */
   --dur-in: 220ms;
   --dur-out: 140ms;
+  --delay-busy: 400ms;
   --ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out: cubic-bezier(0.4, 0, 1, 1);
 }

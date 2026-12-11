@@ -18,6 +18,6 @@
     "paths": { "@/*": ["./src/*"] },
     "noEmit": true
   },
-  "include": ["src", "tests", "*.config.ts"],
+  "include": ["src", "tests", "tools/build", "*.config.ts"],
   "exclude": ["tests/fixtures", "tests/lint-fixtures"]
 }

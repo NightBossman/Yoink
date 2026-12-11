@@ -1,6 +1,7 @@
-// Ustawienia w dodatku wczytanym do Firefoksa (TE-10): zmiana na jednej karcie ustawień dociera do drugiej i do tła
-// bez odświeżania, ze zdarzeniem `settingChanged`, „Przywróć domyślne” działa tą samą drogą, a tło obudzone
-// po uśpieniu ma bieżące wartości (DN-10, RZ-03, RZ-09).
+// Ustawienia w dodatku wczytanym do Firefoksa (TE-10): przełącznik na karcie ustawień zmienia ustawienie w tle
+// bez odświeżania, ze zdarzeniem `settingChanged` w obu miejscach, „Przywróć domyślne” z tła wraca na kartę tą samą
+// drogą, a tło obudzone po uśpieniu ma bieżące wartości (DN-10, RZ-03). Karta ustawień jest jedna (RZ-09), więc
+// drugą stroną jest tło (D-0055).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SETTINGS_VERSION } from '@/data/settings/migrations';
 import manifest from '@/manifest.json' with { type: 'json' };
@@ -30,63 +31,61 @@ const COLLECT_EVENTS = `
   live.onSettingChanged((event) => globalThis.backgroundEvents.push(event.key));
 `;
 
-type Seen = { page: number; background: number };
-const SEEN_DAY_START = `
+type Seen = { page: boolean; background: boolean; switchOn: boolean };
+const SEEN_REDUCE_MOTION = `
   ${BACKGROUND_LIVE}
-  return { page: ${LIVE}.confirmed.dayStartHour, background: live.confirmed.dayStartHour };
+  return {
+    page: ${LIVE}.confirmed.reduceMotion,
+    background: live.confirmed.reduceMotion,
+    switchOn: document.querySelector('[role=switch]').getAttribute('aria-checked') === 'true',
+  };
 `;
 
 describe('zmiana ustawienia w dodatku wczytanym do Firefoksa', () => {
   let firefox: FirefoxSession;
-  let first: string;
-  let second: string;
+  let tab: string;
 
   beforeAll(async () => {
     firefox = await FirefoxSession.launch();
-    const settingsUrl = firefox.addonUrl(manifest.options_ui.page);
-    first = await firefox.openTab(settingsUrl);
-    second = await firefox.openTab(settingsUrl);
+    tab = await firefox.openTab(firefox.addonUrl(manifest.options_ui.page));
+    await waitUntil(
+      async () => firefox.page<boolean>(`return document.querySelector('[role=switch]') !== null;`, tab),
+      'sekcja',
+    );
   });
 
   afterAll(async () => {
     await firefox.close();
   });
 
-  it('dociera z jednej karty ustawień do drugiej i do tła bez odświeżania', async () => {
-    await firefox.page(COLLECT_EVENTS, second);
-    const shown = await firefox.page<number>(
-      `const live = ${LIVE};
-      await live.ready;
-      const saving = live.set('dayStartHour', 4);
-      const shown = live.values.dayStartHour;
-      await saving;
-      return shown;`,
-      first,
-    );
-    expect(shown).toBe(4);
+  it('przełącznik na karcie ustawień dociera do tła bez odświeżania', async () => {
+    await firefox.page(COLLECT_EVENTS, tab);
+    await firefox.page(`document.querySelector('[role=switch]').click();`, tab);
 
     const arrived = async (): Promise<boolean> => {
-      const seen = await firefox.page<Seen>(SEEN_DAY_START, second);
-      return seen.page === 4 && seen.background === 4;
+      const seen = await firefox.page<Seen>(SEEN_REDUCE_MOTION, tab);
+      return seen.page && seen.background && seen.switchOn;
     };
-    await waitUntil(arrived, 'zmiana w drugiej karcie i w tle');
-    expect(await firefox.page<string[]>('return globalThis.pageEvents;', second)).toEqual(['dayStartHour']);
-    expect(await firefox.page<string[]>('return globalThis.backgroundEvents;', second)).toEqual(['dayStartHour']);
-    expect(await firefox.page<boolean>(`return ${LIVE}.isPending('dayStartHour');`, first)).toBe(false);
-    expect(await firefox.page<unknown>('return browser.storage.local.get(null);', first)).toEqual({
+    await waitUntil(arrived, 'zmiana na karcie i w tle');
+    expect(await firefox.page<string[]>('return globalThis.pageEvents;', tab)).toEqual(['reduceMotion']);
+    expect(await firefox.page<string[]>('return globalThis.backgroundEvents;', tab)).toEqual(['reduceMotion']);
+    expect(await firefox.page<string>('return document.documentElement.dataset.motion;', tab)).toBe('reduced');
+    expect(await firefox.page<boolean>(`return ${LIVE}.isPending('reduceMotion');`, tab)).toBe(false);
+    expect(await firefox.page<unknown>('return browser.storage.local.get(null);', tab)).toEqual({
       settingsVersion: SETTINGS_VERSION,
-      dayStartHour: 4,
+      reduceMotion: true,
     });
     expect(await firefox.addonErrors()).toEqual([]);
   });
 
-  it('„Przywróć domyślne” z drugiej karty wraca do pierwszej i do tła', async () => {
-    await firefox.page(`await ${LIVE}.resetSection('library');`, second);
+  it('„Przywróć domyślne” z tła wraca na kartę ustawień', async () => {
+    await firefox.page(`${BACKGROUND_LIVE} await live.resetSection('appearanceSound');`, tab);
     const restored = async (): Promise<boolean> => {
-      const seen = await firefox.page<Seen>(SEEN_DAY_START, first);
-      return seen.page === 0 && seen.background === 0;
+      const seen = await firefox.page<Seen>(SEEN_REDUCE_MOTION, tab);
+      return !seen.page && !seen.background && !seen.switchOn;
     };
-    await waitUntil(restored, 'wartość domyślna w pierwszej karcie i w tle');
+    await waitUntil(restored, 'wartość domyślna na karcie i w tle');
+    expect(await firefox.page<string>('return document.documentElement.dataset.motion;', tab)).toBe('full');
     expect(await firefox.addonErrors()).toEqual([]);
   });
 });

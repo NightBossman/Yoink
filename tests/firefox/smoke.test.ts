@@ -52,7 +52,7 @@ describe('dodatek wczytany do Firefoksa', () => {
 
   it('otwiera kartę ustawień spod moz-extension://, z działającym tłem', async () => {
     await firefox.open(firefox.addonUrl(manifest.options_ui.page));
-    expect(await firefox.page<string>(`return document.querySelector('h1')?.textContent;`)).toBe(TEXTS.settingsTitle);
+    expect(await firefox.page<string>(`return document.querySelector('h1')?.textContent;`)).toBe(TEXTS.settings.title);
     expect(await firefox.page<string>(BACKGROUND_READY)).toBe(GENERATED_BACKGROUND);
     expect(await firefox.addonErrors()).toEqual([]);
   });

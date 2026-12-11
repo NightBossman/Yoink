@@ -1,0 +1,88 @@
+/* Styl bazowy każdej strony dodatku: jeden jasny wygląd, kroje z paczki, polska typografia i wspólne wejście. */
+/* `data-motion` na korzeniu ustawia moduł ruchu (src/animation/motion.ts): przy „reduced” przesunięcia */
+/* i powiększenia zamieniają się w przenikanie, a nie znikają (WG-05). */
+@import './fonts.css';
+
+:root {
+  /* Pola formularzy, listy i suwaki przeglądarki zostają jasne także przy ciemnym motywie (HAK-069, D-0003). */
+  color-scheme: light;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar);
+  --enter-shift: var(--space-2);
+}
+
+:root[data-motion='reduced'] {
+  --enter-shift: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text);
+  hyphens: auto;
+  overflow-wrap: break-word;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Tekst tylko dla czytników ekranu, np. dopisek, że odnośnik otwiera nową kartę. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pierścień fokusu kontrolek (src/components/): warstwa nad elementem z fokusem albo nad opakowaniem pola, */
+/* która pojawia się przez przenikanie (WG-05); komponent ustawia `--focus-radius` według swojego promienia. */
+.focus-ring {
+  position: relative;
+}
+
+.focus-ring::after {
+  content: '';
+  position: absolute;
+  inset: var(--focus-inset);
+  border: var(--focus-width) solid var(--color-primary);
+  border-radius: var(--focus-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-out) var(--ease-out);
+}
+
+.focus-ring:focus-visible,
+.focus-ring :focus-visible {
+  outline: none;
+}
+
+.focus-ring:focus-visible::after,
+.focus-ring:has(:focus-visible)::after {
+  opacity: 1;
+  transition-duration: var(--dur-in);
+  transition-timing-function: var(--ease-in);
+}
+
+/* Wejście treści: krótkie przesunięcie z przenikaniem, a przy ograniczonym ruchu samo przenikanie. */
+@keyframes yoink-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-shift));
+  }
+}

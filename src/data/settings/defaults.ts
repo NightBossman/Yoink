@@ -1,6 +1,7 @@
 // Jedyny plik wartości domyślnych ustawień Yoinka: każde ustawienie z sekcją karty, wartością domyślną
 // i dozwolonymi wartościami. Wartości są przepisane z KONCEPCJI („Założenia przyjęte domyślnie” i opisy funkcji),
-// a powody są w D-0008 i D-0009; nigdzie indziej w kodzie wartości domyślnych nie ma (DN-10, AGENTS).
+// a powody są w D-0008 i D-0009; ozdoby bez wartości w KONCEPCJI mają ją z DECYZJI etapu, który je wprowadza.
+// Nigdzie indziej w kodzie wartości domyślnych nie ma (DN-10, AGENTS).
 
 /** Sekcja karty ustawień z KONCEPCJI („Ustawienia”); „Przywróć domyślne” działa zawsze na jedną sekcję (DN-10). */
 export type SettingsSection =
@@ -87,6 +88,8 @@ export const SETTING_DEFINITIONS = {
     default: 'onProblem',
   },
 
+  // Prośba systemu o ograniczony ruch działa niezależnie od tego ustawienia (D-0009, D-0057).
+  reduceMotion: { section: 'appearanceSound', type: 'boolean', default: false },
   soundProfile: {
     section: 'appearanceSound',
     type: 'choice',

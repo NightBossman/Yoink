@@ -1,5 +1,5 @@
-// Pierwszy poziom testów (TE-10): każda strona w Playwrighcie dostaje atrapę browser.* przed własnymi skryptami
-// i zbiera błędy konsoli, które test może sprawdzić przez pageErrors.
+// Pierwszy poziom testów (TE-10): każda strona w Playwrighcie, także otwarta przez test jako druga karta, dostaje
+// atrapę browser.* przed własnymi skryptami; pierwsza zbiera błędy konsoli, które test sprawdza przez pageErrors.
 import { test as base, expect } from '@playwright/test';
 import { installBrowserMock } from './browserMock';
 import { ADDON_ID } from './firefoxPrefs';
@@ -19,9 +19,9 @@ export const test = base.extend<Fixtures>({
     });
     await use(errors);
   },
-  page: async ({ page }, use) => {
-    await page.addInitScript(installBrowserMock, { id: ADDON_ID, baseUrl: ADDON_PAGES_URL });
-    await use(page);
+  context: async ({ context }, use) => {
+    await context.addInitScript(installBrowserMock, { id: ADDON_ID, baseUrl: ADDON_PAGES_URL });
+    await use(context);
   },
 });
 

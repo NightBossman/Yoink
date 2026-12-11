@@ -1235,3 +1235,118 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: każde wywołanie `browser.*` jest sprawdzane przez kompilator, także w testach z atrapą. Koszt: typy idą za wydaniem stabilnym Firefoksa z opóźnieniem, więc API dostępne tylko w Becie wymaga lokalnego uzupełnienia deklaracji z wpisem tutaj.
 
 **Warunki rewizji.** Wrócić, gdy pakiet przestanie nadążać za Firefoksem o więcej niż kilka wersji albo zabraknie w nim API, którego dodatek potrzebuje.
+
+---
+
+## D-0057 · „Ogranicz ruch”: domyślnie wyłączone, ruch strony w atrybucie korzenia
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E06 · **Dotknięte reguły:** WG-05, WG-11, WD-04, DN-10, D-0009
+
+**Kontekst.** Pierwsze przejścia interfejsu przychodzą razem z ozdobą „Przejścia i animacje interfejsu” i jej przełącznikiem (KONCEPCJA, „Ozdoby”). D-0009 zostawiło wartość domyślną kierownikowi i ustaliło, że systemowa prośba o ograniczony ruch działa zawsze. Przejścia żyją w CSS komponentów, a ustawienie w żywej kopii ustawień.
+
+**Decyzja.** „Ogranicz ruch” startuje wyłączone (`reduceMotion: false` w sekcji `appearanceSound`), a `src/animation/motion.ts` ustawia na korzeniu każdej strony dodatku `data-motion="reduced"`, gdy włączone jest ustawienie albo system prosi o ograniczony ruch, i `"full"` w przeciwnym razie, według wartości pokazywanej (`values`), więc zmiana działa od razu.
+
+- Komponenty animują tylko `transform` i `opacity` z czasami z tokenów; przy `reduced` przesunięcie i powiększenie zamieniają się w przenikanie (gałka przełącznika przenika z końca na koniec, wciśnięty przycisk się nie zmniejsza, wejście treści traci przesunięcie przez `--enter-shift`).
+- Kolor tła, nakładki najechania i pierścień fokusu to warstwy, którym zmienia się przezroczystość, bo kolor nie jest `transform` ani `opacity` (WD-04).
+- Przejścia Svelte biorą czasy z tokenów przez `durationMs`; nowe ustawienie nie zmienia wersji ustawień, bo brak klucza znaczy wartość domyślną (D-0055).
+
+**Rozważane alternatywy.**
+- Domyślnie włączone: odrzucone, bo „Wizja autora” to wszystkie przejścia, a kto ich nie chce, ma prośbę systemu, która działa i bez opcji.
+- `@media (prefers-reduced-motion)` w każdym komponencie: odrzucone, bo ustawienie właściciela i system to jedna decyzja; dwa źródła w CSS rozjechałyby się.
+- Wyłączanie przejść przy ograniczonym ruchu: odrzucone przez WG-05 („wciąż nie 0/1”).
+
+**Konsekwencje.** Łatwiej: każdy nowy komponent ma jedną regułę `:global([data-motion='reduced'])`, a pasek na stronach (K03) dostanie ten sam atrybut na swoim korzeniu w shadow DOM. Koszt: animacje stanów wymagają dodatkowych warstw (pseudoelementów), a test wartości domyślnych bierze źródło także z DECYZJI, nie tylko z KONCEPCJI.
+
+**Warunki rewizji.** Wrócić, gdy presety charakteru (P01-K09-E02) zaczną ustawiać „Ogranicz ruch” albo gdy Firefox da stronom dodatku własną preferencję ruchu.
+
+---
+
+## D-0058 · Kroje, ikony i tokeny kontrolek: Fontsource, Lucide, skala pisma
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E06 · **Dotknięte reguły:** WG-01, WG-02, WG-09, WG-15, PL-11, HAK-023, AGENTS („Zależności”)
+
+**Kontekst.** Karta ustawień i wspólne komponenty potrzebują krojów z paczki (WG-02), ikon Lucide (WG-09) i stałych wymiarów pisma i stanów kontrolek. Pakiety Fontsource mają jeden plik CSS ze wszystkimi zestawami znaków, a tokeny z paczki startowej nie miały skali pisma.
+
+**Decyzja.** Zależności dodatku: `@fontsource-variable/manrope` (^5.3.2) i `@fontsource-variable/inter` (^5.3.1), oba SIL OFL 1.1, oraz `@lucide/svelte` (^1.89.0, ISC), ikony importowane pojedynczo.
+
+- `src/styles/fonts.css` deklaruje `@font-face` tylko dla zestawów łacińskiego i łacińskiego rozszerzonego, z plikami wskazanymi w pakietach i `font-display: block`; jest jawnym wyjątkiem kontroli tokenów, bo nadaje krojom nazwy, a knip ignoruje oba pakiety, bo widzi je tylko w `url()`.
+- Tokeny dostają skalę pisma z pokazu stylów (`--text-fine` 12,5 px do `--text-logo` 46 px, tekst podstawowy 15 px), stany kontrolek (nakładki najechania i wciśnięcia, `--color-control` z kontrastem 3:1 do bieli), pierścień fokusu i `--delay-busy`; Stylelint pilnuje `font-size` w `src/`, a strona na Pages zostaje przy swoich rozmiarach.
+- `src/styles/base.css` (na każdej stronie dodatku przez `src/pages/startPage.ts`): `color-scheme: light` (HAK-069), krój i rozmiar tekstu, `hyphens: auto` (PL-09), cienki suwak z tokenu, wspólny pierścień fokusu i wejście treści.
+
+**Rozważane alternatywy.**
+- `wght.css` z pakietów: odrzucone, bo do paczki trafiłyby zestawy cyrylicy, greki i wietnamski, których Yoink nie wyświetla.
+- Kroje statyczne (`@fontsource/…`): odrzucone, bo tokeny nazywają kroje zmienne, a jeden plik zmienny na zestaw zastępuje kilka grubości.
+- Własna strzałka listy wyboru i ikony przycisków w SVG: odrzucone przez WG-09.
+
+**Konsekwencje.** Łatwiej: każdy komponent bierze rozmiar pisma i stany z tokenów, a kroje ładują się z paczki bez mignięcia. Koszt: około 170 KB krojów w paczce; zakresy `unicode-range` są przepisane z pakietu, więc nowa wersja pakietu ze zmienionymi plikami wymaga sprawdzenia `fonts.css`.
+
+**Warunki rewizji.** Wrócić, gdy Fontsource wyda pliki CSS na pojedynczy zestaw znaków albo gdy Yoink zacznie wyświetlać pismo spoza łacinki w interfejsie.
+
+---
+
+## D-0059 · Karta ustawień: sekcja na ekran, wspólne komponenty i galeria w testach
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E06 · **Dotknięte reguły:** WG-01, WG-06, WG-15, WG-16, RZ-09, TE-10, D-0048
+
+**Kontekst.** Karta ustawień dostaje sekcje z KONCEPCJI, ale sekcja pojawia się dopiero z funkcją, którą ustawia, a widoki mają mieścić się w oknie (WG-16). Już dwie sekcje („Wygląd i dźwięk” i „O dodatku”) przewijały się przy 1080p. Komponenty z WG-01 powstają w tym etapie, a część z nich (lista wyboru, suwak, pole tekstowe) nie ma jeszcze ustawienia, w którym by wystąpiła.
+
+**Decyzja.** Karta pokazuje jedną sekcję naraz, wybieraną przełącznikiem widoków na osi strony (jak „Worek, Strony, Dni” we wzorcu), z przenikaniem między sekcjami i identyfikatorem sekcji w adresie po `#`.
+
+- Wspólne komponenty w `src/components/`: `Button` (główny, drugorzędny, cichy; dwie wielkości; `href` daje odnośnik), `Switch`, `Select`, `Slider`, `TextField` i `ViewSwitcher`. Pokazują wartość, którą dostają, i zgłaszają zmianę, więc wartością rządzi żywa kopia ustawień.
+- Wiersz opcji (`SettingRow`) ma etykietę, jedno zdanie opisu, wartość słowami i kontrolkę; „Zapisywanie…” pojawia się po `--delay-busy`, a nieudany zapis zastępuje opis komunikatem, oba przez przenikanie w tym samym miejscu. W E06 widać tylko „Ogranicz ruch” i „O dodatku”; pozostałe ustawienia z D-0055 dochodzą z funkcjami.
+- Każda strona dodatku startuje przez `startPage` (tokeny, styl bazowy, żywa kopia, ruch, jedna karta). Galeria komponentów w `tests/galeria/` budowana przez przygotowanie testów stron do `.cache/galeria/`, poza paczką, jest widokiem testów dostępności, symetrii i zrzutów.
+
+**Rozważane alternatywy.**
+- Jedna kolumna przewijana: odrzucone przez WG-16, a przy dziewięciu sekcjach byłaby długim zwojem.
+- Boczna lista sekcji jak w ustawieniach Firefoksa: odłożone do chwili, gdy sekcji będzie tyle, że przełącznik przestanie się mieścić.
+- Komponenty bez użycia, sprawdzane dopiero przy pierwszej funkcji: odrzucone, bo WG-15 każe obejrzeć to, co powstało, a knip zgłosiłby martwe pliki.
+
+**Konsekwencje.** Łatwiej: każda funkcja dopisuje wiersz do swojej sekcji, a wskaźnik stanu (K09) otworzy kartę na sekcji przez `#`. Koszt: zawartości dwóch sekcji nie widać naraz; galeria to druga budowa w przygotowaniu testów (około 2 s), a typy właściwości komponentów `.svelte` zna svelte-check, ale nie ESLint, więc parametry wywołań w szablonach mają typy wpisane jawnie.
+
+**Warunki rewizji.** Wrócić, gdy przełącznik sekcji przestanie mieścić się w połowie ekranu 1080p (wtedy boczna lista) albo gdy sekcja z opcjami przestanie mieścić się w oknie 720p. „O dodatku” jest tekstem do czytania, więc przy 720p może się przewijać, jak „Co nowego” (WG-16).
+
+---
+
+## D-0060 · „O dodatku” i `licencje.txt` z jednego źródła przy budowaniu
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E06 · **Dotknięte reguły:** WG-13, WG-10, RZ-10, ST-23, AGENTS („Jedno źródło prawdy”)
+
+**Kontekst.** „O dodatku” pokazuje wersję i autorów zasobów z zewnątrz, generowanych z tego samego źródła co `AUTORZY.md`, a paczka ma mieć `licencje.txt` z tekstami licencji wszystkiego, co w niej jest. Tabele `AUTORZY.md` miały różne kolumny, a tabela bibliotek nie miała autora ani źródła.
+
+**Decyzja.** Build czyta `AUTORZY.md` i `package.json` i wpisuje je do stron przez `define` jako `__YOINK_ABOUT__` (typ w `src/build.d.ts`), a `licencje.txt` składa z bundla: licencja Yoinka z `LICENSE` i każdy pakiet npm, z którego kod (moduł z niezerową długością w wyniku) albo plik zasobu trafił do paczki.
+
+- Pomocnicy budowania w `tools/build/` (`credits.ts`, `licenses.ts`), testy w `tests/tools/build/`. Każda tabela `AUTORZY.md` ma kolumny „Autor”, „Źródło” z adresem i „Licencja”; tabela bez nich, wiersz bez adresu albo pakiet bez pliku licencji przerywa budowanie.
+- „O dodatku” pokazuje wszystkie wiersze `AUTORZY.md`, każdy z odnośnikiem do źródła w nowej karcie, i odnośnik do `licencje.txt`. Plik zaczyna się znakiem BOM, żeby Firefox czytał go jako UTF-8.
+- Zamiennik `modulepreload` od Vite jest wyłączony, bo Firefox 140 go nie potrzebuje, a byłby w paczce cudzym kodem bez pakietu.
+
+**Rozważane alternatywy.**
+- Wtyczka licencji z npm (np. `rollup-plugin-license`): odrzucone, bo potrzebny jest kilkunastoliniowy odczyt modułów, który już daje bundler, a wtyczka nie zna zasobów z CSS.
+- Wiersze „O dodatku” tylko dla zasobów już w paczce: odrzucone na razie, bo trzeba by drugiej listy powiązań wierszy z plikami; dlatego słownik PoliMorf, opisany w `AUTORZY.md` od planowania, ma wpis w „O dodatku” przed P01-K07.
+
+**Konsekwencje.** Łatwiej: nowy zasób to wiersz w `AUTORZY.md`, a nowa biblioteka trafia do `licencje.txt` sama. Koszt: zasób spoza npm (słownik w P01-K07, grafika) nie trafi do `licencje.txt` sam, więc etap, który go dodaje, dopisuje jego licencję do budowania; „O dodatku” wymienia PoliMorf kilka wersji wcześniej, niż słownik jest w paczce.
+
+**Warunki rewizji.** Wrócić przy pierwszym zasobie spoza npm w paczce (P01-K07-E01) albo gdy lista autorów urośnie tak, że „O dodatku” przestanie mieścić się w oknie.
+
+---
+
+## D-0061 · Jedna karta strony dodatku przez BroadcastChannel
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E06 · **Dotknięte reguły:** RZ-09, RZ-02, ZDARZENIA
+
+**Kontekst.** RZ-09 wymaga jednej karty ustawień bez uprawnienia `tabs`. Firefox sam przełącza na kartę o identycznym adresie, gdy „Ustawienia” otwiera się z panelu dodatków (`switchToTabHavingURI`), ale nie wtedy, gdy adres różni się sekcją po `#` albo kartę otworzy coś innego.
+
+**Decyzja.** `src/pages/singleTab.ts` (`keepSingleTab`, wołane przez `startPage`) ogłasza nową kartę zdarzeniem interfejsu `addonPageOpened` na kanale `yoink-pages`; karta zadomowiona (po 400 ms) przełącza na siebie (`tabs.update`, `windows.update`) i odpowiada `addonPageFocused`, a nowa zamyka się przez `tabs.remove` na własnej karcie. Dwie świeże karty rozstrzyga mniejszy identyfikator, a świeża z większym ogłasza się ponownie, bo druga mogła jej ogłoszenia nie słyszeć.
+
+**Rozważane alternatywy.**
+- Uprawnienie `tabs` i szukanie karty po adresie: odrzucone, bo to uprawnienie spoza KONCEPCJI (sprawa właściciela).
+- Tło jako pośrednik: odrzucone, bo budziłoby tło dla sprawy dwóch kart, a BroadcastChannel łączy strony dodatku bez niego.
+- Kolejność według czasu otwarcia: odrzucone, bo zegar poza modułem czasu jest zakazany, a identyfikator jednorazowy wystarcza.
+
+**Konsekwencje.** Łatwiej: magazyn i „Co nowego” dostaną jedną kartę jednym parametrem `startPage`. Koszt: druga karta pokazuje się na ułamek sekundy, zanim się zamknie; ogłoszenie idzie kanałem stron, a nie drogą wiadomości z P01-K03-E01, więc ten etap decyduje, czy je tam przenieść.
+
+**Warunki rewizji.** Wrócić przy P01-K03-E01 (jedna droga wiadomości) albo gdy Firefox zacznie przełączać na kartę dodatku niezależnie od `#`.

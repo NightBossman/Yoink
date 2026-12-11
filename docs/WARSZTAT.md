@@ -375,8 +375,8 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Mylący trop:** preferencja ma złą nazwę albo wartość i wystarczy inna.
 - **Przyczyna:** nieznana; prawdopodobnie Firefox bez okna bierze skalę pisma z własnego, stałego „systemu”, a nie z preferencji.
 - **Nie działa:** obie preferencje w Firefoksie Playwrighta 1.65 (Firefox 159) bez okna.
-- **Do sprawdzenia:** te same preferencje w Firefoksie Beta drugiego poziomu (`FirefoxSession.launch` z dodatkowymi ustawieniami) albo powiększenie samego tekstu (`browser.zoom.full: false`); przegląd przy piśmie 150% (TE-11) czeka na to sprawdzenie.
-- **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Playwright 1.65
+- **Rozwiązanie:** pismo 150% sprawdza drugi poziom: w zakresie chrome `gBrowser.selectedBrowser.textZoom = 1.5` (powiększenie samego tekstu, jak skala pisma Windows), potem pomiar i zrzut według WAR-063 (`tests/firefox/settingsTab.test.ts`); rozmiar pisma na stronie rośnie wtedy z 15 do 22,5 px.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Playwright 1.65; obejście P01-K02-E06
 
 ## WAR-054 [Firefox, BiDi] Start Firefoksa w drugim poziomie raz zawisł
 - **Objaw:** `beforeAll` z `FirefoxSession.launch` przekroczył 120 s (`HookTimeoutError`), już po wypisaniu adresu WebDriver BiDi, raz na około 20 startów; bez osieroconego procesu.
@@ -439,3 +439,44 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Rozwiązanie:** test czeka na coś, co na pewno przychodzi po zatwierdzeniu: odczyt przez `db` zamiast `tx` (osobna transakcja rusza dopiero po zakończeniu tej z zapisem) albo `tx.done` w kroku migracji (`tests/data/`). Liczniki czasu w testach bazy tylko tam, gdzie wynik nie zależy od kolejności.
 - **Nie działa:** `setImmediate` zamiast `setTimeout(0)`: na Windowsie przechodzi, ale kolejność wobec zadań biblioteki dalej zależy od tego, kiedy padło wywołanie.
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E03, Claude
+
+## WAR-063 [Firefox, BiDi] `setViewport` i `captureScreenshot` odmawiają na stronie dodatku
+- **Komunikat:** `browsingContext.setViewport: unsupported operation The command does not support browsing contexts in privileged scope`.
+- **Mylący trop:** zły identyfikator karty albo brak dostępu systemowego (WAR-048).
+- **Przyczyna:** Firefox traktuje karty `moz-extension://` jako zakres uprzywilejowany, a te polecenia BiDi obsługują tylko zwykłe strony.
+- **Rozwiązanie:** w zakresie chrome: rozmiar obszaru przez `window.resizeTo` z zapasem na pasek przeglądarki, zrzut przez `drawSnapshot` aktualnego `WindowGlobalParent` wybranej karty i płótno; oba w `tests/support/firefox.ts` (`resizeContent`, `screenshot`).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, Firefox Beta 163
+
+## WAR-064 [ESLint, Svelte] Parametry w szablonie Svelte mają typ `any`
+- **Komunikat:** `Unsafe assignment of an any value`, `Unsafe member access .label on an any value` przy `onchange={(checked) => …}` albo parametrze fragmentu `{#snippet control(ids)}`, choć `svelte-check` nie zgłasza nic.
+- **Mylący trop:** komponent ma złe typy właściwości.
+- **Przyczyna:** ESLint z `typescript-eslint` widzi import pliku `.svelte` przez ogólną deklarację modułu, bez typów właściwości komponentu; zna je tylko `svelte-check`. Z tej samej przyczyny `no-undef` nie zna `browser` ani stałych z `define`.
+- **Rozwiązanie:** typ parametru wpisany jawnie (`(checked: boolean) => …`, `{#snippet control({ labelId }: { labelId: string })}`), a `no-undef` wyłączone dla plików `.svelte`, bo nazwy sprawdza TypeScript (`eslint.config.js`). Rzutowanie `as Value` w komponencie z `generics` zastępuje wyszukanie wartości w liście.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, eslint-plugin-svelte 3.24
+
+## WAR-065 [Stylelint] `inherit` w `border-radius` albo `calc()` z tokenem odrzucone przez kontrolę tokenów
+- **Komunikat:** `Wartość „inherit” właściwości border-radius spoza tokenów` albo to samo dla `calc(var(--space-2) * -1)` w `margin`.
+- **Mylący trop:** wartości ogólne (`inherit`, `0`) są dozwolone wszędzie, a `calc` z tokenem to wciąż token.
+- **Przyczyna:** w `stylelint-declaration-strict-value` lista wyjątków przypisana do właściwości zastępuje listę ogólną zamiast ją uzupełniać, a funkcje są sprawdzane jako całość, więc `calc` z tokenem nie przechodzi.
+- **Rozwiązanie:** lista właściwości powtarza listę ogólną (`PLAIN` w `stylelint.config.js`); ujemnego odstępu nie ma, układ obywa się marginesem z tokenu (`AboutSection.svelte`).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, stylelint-declaration-strict-value 1.13
+
+## WAR-066 [Playwright] Druga karta otwarta w teście nie ma atrapy `browser.*`
+- **Komunikat:** `page.evaluate: browser is not defined` na stronie z `context.newPage()`.
+- **Mylący trop:** strona dodatku nie zdążyła się wczytać.
+- **Przyczyna:** `addInitScript` wołane na `page` działa tylko w tej jednej karcie.
+- **Rozwiązanie:** wspólne przygotowanie testów (`tests/support/fixtures.ts`) wstawia atrapę przez `context.addInitScript`, więc dostaje ją każda karta kontekstu.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, Playwright 1.65
+
+## WAR-067 [Firefox, testy] `switchToTabHavingURI` otwiera stronę w pustej karcie zamiast w nowej
+- **Objaw:** po otwarciu ustawień tak jak panel dodatków przeglądarka ma jedną kartę, a nie dwie; test liczący karty myli się co do tego, która jest która.
+- **Przyczyna:** funkcja okna przeglądarki, której używa panel dodatków przy `open_in_tab`, wczytuje adres w wybranej karcie, gdy ta jest pusta (`about:blank`).
+- **Rozwiązanie:** test otwiera najpierw zwykłą kartę i porównuje karty po identyfikatorach z `browsingContext.getTree` (`tests/firefox/settingsTab.test.ts`).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, Firefox Beta 163
+
+## WAR-068 [Playwright, npm] Ścieżka pliku po `npm run test:pages --` uznana za nazwę projektu
+- **Komunikat:** `Project(s) "tests/pages/singleTab.spec.ts" not found. Available projects: "strony", "zrzuty"`.
+- **Mylący trop:** zła ścieżka pliku.
+- **Przyczyna:** skrypt kończy się `--project strony`, a ta opcja przyjmuje kilka wartości, więc doklejona ścieżka staje się drugim projektem.
+- **Rozwiązanie:** wybór testów przez `npm run test:pages -- --grep "<fragment tytułu>"`, jak w `npm run shots`.
+- **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, Playwright 1.65

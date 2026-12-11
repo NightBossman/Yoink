@@ -38,6 +38,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Zadanie poboczne | gałąź `poboczne/…` | Samodzielne usprawnienie spoza planu dodatku, proponowane właścicielowi do akceptacji (PA-06). |
 | Ogranicznik obciążenia | `scripts/load-limiter.mjs` | Skrypt, przez który idzie każde ciężkie polecenie: niższy priorytet i część rdzeni, żeby właściciel mógł pracować obok (SR-13). |
 | Generator danych testowych | `generateLibrary` (`tests/support/generator/`) | Narzędzie testów, które z ziarna tworzy zawsze te same wycinki i fakty, aż po skalę testową. (P01-K02-E04) |
+| Galeria komponentów | `tests/galeria/` | Strona testów ze wszystkimi wspólnymi komponentami w ich wariantach, budowana poza paczką dodatku do testów dostępności i zrzutów. (P01-K02-E06) |
 
 ## Wycinki i katalog
 
@@ -113,6 +114,10 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Wartości domyślne | `DEFAULT_SETTINGS` | Wartości, z którymi startuje każde ustawienie, zapisane w jednym pliku `src/data/settings/defaults.ts`. (P01-K02-E05) |
 | Wersja ustawień | `SETTINGS_VERSION` (`settingsVersion` w storage i w kopii) | Numer kształtu ustawień, równy liczbie kroków migracji ustawień plus jeden. (P01-K02-E05) |
 | Żywa kopia ustawień | `LiveSettings` | Bieżące ustawienia jednej części dodatku, odświeżane przy każdej zmianie, z zapisami czekającymi na potwierdzenie. (P01-K02-E05) |
+| Ogranicz ruch | `reduceMotion` | Ustawienie ozdoby „Przejścia i animacje interfejsu”: przesunięcia i powiększenia zamieniają się w przenikanie. (P01-K02-E06) |
+| Przełącznik widoków | `ViewSwitcher` | Rząd zakładek, z których jedna jest wybrana, np. sekcje karty ustawień albo Worek, Strony i Dni. (P01-K02-E06) |
+| O dodatku | `AboutSection` | Sekcja ustawień z wersją, autorami zasobów z zewnątrz i tekstami licencji. (P01-K02-E06) |
+| Teksty licencji | `licencje.txt` | Plik w paczce dodatku z notami o prawach autorskich i pełnymi tekstami licencji wszystkiego, co w niej jest. (P01-K02-E06) |
 
 ## Eksport, kopie i dane
 

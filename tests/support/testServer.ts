@@ -1,15 +1,20 @@
-// Serwer testowy obu poziomów testów w Firefoksie (TE-10): strony z tests/strony/ pod nazwami hostów z nazw folderów
-// i zbudowane strony dodatku z dist/ pod 127.0.0.1. Port z YOINK_TEST_PORT, domyślnie 5174, nigdy 5173 ani 4173 (SR-07).
+// Serwer testowy obu poziomów testów w Firefoksie (TE-10): strony z tests/strony/ pod nazwami hostów z nazw folderów,
+// zbudowane strony dodatku z dist/ pod 127.0.0.1 i galeria komponentów pod 127.0.0.1/galeria/. Port z YOINK_TEST_PORT,
+// domyślnie 5174, nigdy 5173 ani 4173 (SR-07).
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { build } from 'vite';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const PAGES_DIR = join(ROOT, 'tests', 'strony');
 /** Zbudowany dodatek: ten sam katalog, który przechodzi web-ext lint i który drugi poziom instaluje w Firefoksie. */
 export const DIST_DIR = join(ROOT, 'dist');
+/** Zbudowana galeria komponentów (tests/galeria/), poza paczką dodatku. */
+const GALLERY_DIR = join(ROOT, '.cache', 'galeria');
+const GALLERY_PATH = '/galeria/';
 const OWNER_PORTS = [5173, 4173];
 
 function portFromEnv(name: string, fallback: number): number {
@@ -45,18 +50,21 @@ const CONTENT_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
-function rootFor(hostHeader: string | undefined): string | undefined {
+/** Folder, z którego serwer podaje plik, i ścieżka pliku w nim; galeria ma własny przedrostek ścieżki. */
+function locate(hostHeader: string | undefined, path: string): { root: string | undefined; path: string } {
   const host = (hostHeader ?? '').replace(/:\d+$/, '');
-  if (TEST_HOSTS.includes(host)) return join(PAGES_DIR, host);
-  if (host === '127.0.0.1' || host === 'localhost') return DIST_DIR;
-  return undefined;
+  if (TEST_HOSTS.includes(host)) return { root: join(PAGES_DIR, host), path };
+  if (host !== '127.0.0.1' && host !== 'localhost') return { root: undefined, path };
+  if (path.startsWith(GALLERY_PATH)) return { root: GALLERY_DIR, path: path.slice(GALLERY_PATH.length - 1) };
+  return { root: DIST_DIR, path };
 }
 
 async function respond(request: IncomingMessage, response: ServerResponse): Promise<void> {
-  const root = rootFor(request.headers.host);
-  const path = decodeURIComponent(new URL(request.url ?? '/', 'http://serwer').pathname);
+  const requested = decodeURIComponent(new URL(request.url ?? '/', 'http://serwer').pathname);
+  const { root, path } = locate(request.headers.host, requested);
   const file = resolve(root ?? ROOT, `.${path.endsWith('/') ? `${path}index.html` : path}`);
   if (root === undefined || !file.startsWith(root + sep) || !(await stat(file).catch(() => null))?.isFile()) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Nie ma takiej strony testowej.');
@@ -69,6 +77,19 @@ async function respond(request: IncomingMessage, response: ServerResponse): Prom
 /** Buduje dodatek do dist/ tak jak npm run build, wypisując tylko ostrzeżenia i błędy. */
 export async function buildAddon(): Promise<void> {
   await build({ configFile: join(ROOT, 'vite.config.ts'), logLevel: 'warn' });
+}
+
+/** Buduje galerię komponentów do .cache/galeria/ tym samym Svelte i aliasem `@` co dodatek, ale poza dist/. */
+export async function buildGallery(): Promise<void> {
+  await build({
+    configFile: false,
+    root: join(ROOT, 'tests', 'galeria'),
+    base: './',
+    logLevel: 'warn',
+    plugins: [svelte()],
+    resolve: { alias: { '@': join(ROOT, 'src') } },
+    build: { outDir: GALLERY_DIR, emptyOutDir: true, target: 'firefox140', modulePreload: { polyfill: false } },
+  });
 }
 
 /** Uruchamia serwer testowy i zwraca funkcję, która go zamyka; bez zbudowanego dodatku przerywa. */
