@@ -70,7 +70,7 @@ Wynik (2026-12-11): Moduł `src/data/settings/` z 25 ustawieniami z KONCEPCJI, w
 **Pułapki:** karta ustawień to ekran do czytania: pełne tło pod tekstem, bez szkła (WG-16). Fonty wyłącznie z paczki dodatku, nigdy z internetu (WG-02). Sekcja pojawia się razem z funkcją, którą ustawia: żadnych pustych sekcji „na później”. Polska typografia i `lang="pl"` (PL-09).
 **Gotowe, gdy:** „Ustawienia” w panelu dodatków otwierają kartę, ponowne otwarcie przełącza na istniejącą, sekcja „O dodatku” pokazuje wersję z `package.json`, a zrzuty w profilach z TE-11 i przy piśmie 150% zostały obejrzane według WG-15.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-11): Karta ustawień z sekcjami „Wygląd i dźwięk” („Ogranicz ruch”) i „O dodatku” (wersja, autorzy z `AUTORZY.md`, `licencje.txt`), jedna sekcja i jedna karta naraz, wspólne komponenty z galerią testów, kroje z paczki; 36 testów stron i 13 w Firefoksie, w tym pismo 150% (D-0057–D-0061).
 
 ---
 
