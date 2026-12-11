@@ -5,20 +5,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SETTINGS_VERSION } from '@/data/settings/migrations';
 import manifest from '@/manifest.json' with { type: 'json' };
-import { FirefoxSession, waitUntil } from '../support/firefox';
+import {
+  BACKGROUND_LIVE_SETTINGS as BACKGROUND_LIVE,
+  FirefoxSession,
+  PAGE_LIVE_SETTINGS as LIVE,
+  waitUntil,
+} from '../support/firefox';
 import { BACKGROUND_IDLE_PREFS } from '../support/firefoxPrefs';
-
-/** Żywa kopia ustawień strony pod stałym kluczem kontekstu JavaScriptu (src/data/settings/live.ts). */
-const LIVE = `globalThis[Symbol.for('yoink.liveSettings')]`;
-
-/** Żywa kopia ustawień tła; budzone tło oddaje okno przed wczytaniem, więc najpierw czeka na „load” (WAR-050). */
-const BACKGROUND_LIVE = `
-  const background = await browser.runtime.getBackgroundPage();
-  if (background.document.readyState !== 'complete')
-    await new Promise((loaded) => background.addEventListener('load', loaded, { once: true }));
-  const live = background[Symbol.for('yoink.liveSettings')];
-  await live.ready;
-`;
 
 /** Zapisuje w karcie nazwy ustawień ze zdarzeń `settingChanged` tej karty i tła. */
 const COLLECT_EVENTS = `

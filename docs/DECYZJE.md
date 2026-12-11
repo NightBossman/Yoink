@@ -1350,3 +1350,29 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: magazyn i „Co nowego” dostaną jedną kartę jednym parametrem `startPage`. Koszt: druga karta pokazuje się na ułamek sekundy, zanim się zamknie; ogłoszenie idzie kanałem stron, a nie drogą wiadomości z P01-K03-E01, więc ten etap decyduje, czy je tam przenieść.
 
 **Warunki rewizji.** Wrócić przy P01-K03-E01 (jedna droga wiadomości) albo gdy Firefox zacznie przełączać na kartę dodatku niezależnie od `#`.
+
+---
+
+## D-0062 · Pomiary w Firefoksie przez paczkę pomiarową, grafiki README z przeglądarki testowej i kroje witryny
+
+**Data:** 2026-12-11 · **Status:** przyjęta
+**Etap:** P01-K02-E07 · **Dotknięte reguły:** WD-09, TE-06, TE-09, WG-02, WG-14, SR-13, D-0046; rewizja D-0054
+
+**Kontekst.** Zamknięcie K02 wymaga pierwszego pomiaru odczytu liczników przy skali testowej (WD-09) na zbudowanym dodatku w Firefoksie Beta, a okienka z liczbami i znacznikami `performance.mark` jeszcze nie ma (P01-K03-E06). Generator żyje w testach (D-0054), a zapis 250 000 faktów po jednym przez warstwę danych trwałby w przeglądarce wiele minut. Do tego WG-14 każe renderować grafiki README z krojami dodatku przeglądarką testową, a jej Firefox nie robi zrzutów z przezroczystym tłem.
+
+**Decyzja.**
+- `npm run measure` (ogranicznik z `--measure`, projekt Vitest `pomiar`, poza bramkami i CI): test w `tests/pomiary/` buduje Vite'em paczkę `browserLoad.ts` z generatorem i warstwą danych i wykonuje ją w karcie ustawień dodatku wczytanego do Firefoksa Beta, więc pracuje na bazie dodatku.
+- Paczka zapisuje wycinki i dziennik z generatora wprost do magazynów, paczkami po 5000, a podsumowania liczy przebudowa z warstwy danych, jak po imporcie; liczniki czyta `readCounters`. Wynik idzie na ekran i do `.cache/pomiary/liczniki.json`.
+- Długie kroki paczki idą w tle strony z odpytywaniem o wynik, bo jedno polecenie BiDi ma limit 30 s; odczyty liczników idą jednym poleceniem, żeby odpytywanie nie zaburzało czasów.
+- `npm run media` (`scripts/media.mjs`): Firefox Playwrighta otwiera źródła z `.github/media/zrodla/` z `file://`, dokleja reguły z `src/styles/fonts.css` z krojami jako `data:` i przerywa, gdy krój się nie wczyta. Zrzut `.plotno` w naturalnym rozmiarze; przezroczyste narożniki emblematu wycina płótno według jego `border-radius`, a ikony sekcji płótno rysuje z SVG w podwójnej gęstości (96 px, w README po 48 px).
+- Witryna na Pages bierze kroje tak samo jak dodatek: `scripts/site.mjs` kopiuje pliki z pakietów Fontsource do `fonts/` i pisze `fonts.css` z reguł `src/styles/fonts.css`, a workflow `pages` instaluje przed tym same zależności dodatku (`npm ci --omit=dev`).
+
+**Rozważane alternatywy.**
+- Zapis faktów przez `capture` i `deleteSnippet`, jak w `replayFacts`: odrzucone dla pomiaru, bo trwałby wielokrotnie dłużej, a pomiar sprawdza odczyt, nie zapis; poprawność zapisu sprawdzają testy logiki.
+- Generator w osobnej, testowej paczce dodatku: odrzucone, bo mierzony byłby inny build niż ten, który przechodzi `web-ext lint`.
+- Ikony 48 px w zwykłej gęstości: odrzucone, bo na ekranach o podwójnej gęstości GitHub pokazałby je rozmyte, a kosztują po 10 KB.
+- Grafiki w WebP: odrzucone na razie, bo obraz podglądu GitHub przyjmuje tylko jako PNG, JPG albo GIF, a baner w PNG ma 200 KB.
+
+**Konsekwencje.** Łatwiej: Ścinanie I dostaje gotową drogę danych w skali testowej do Firefoksa i punkt odniesienia; `npm run media` po każdej zmianie źródeł grafik. Koszt: wypełnienie bazy trwa około 2,5 minuty, a `performance.now()` na stronie dodatku ma dokładność 1 ms, więc odczyt na otwartym połączeniu wychodzi na granicy tej dokładności.
+
+**Warunki rewizji.** Wrócić, gdy okienko dostanie znaczniki `performance.mark` (pomiar od kliknięcia ikony), gdy pomiar będzie potrzebował zapisu przez warstwę danych w skali testowej albo gdy Firefox Playwrighta zacznie robić zrzuty z przezroczystym tłem.

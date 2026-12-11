@@ -26,7 +26,7 @@
     "ST-10": ["tests/lint-fixtures/"],
     "ST-16": [],
     "ST-22": ["docs/ZASADY-STRAZNIK.md"],
-    "ST-23": ["src/icons/", ".github/media/zrodla/", "docs/wzorce/"],
+    "ST-23": ["src/icons/", ".github/media/", "docs/wzorce/"],
     "ST-24": ["docs/szablony/", "docs/ZASADY-STRAZNIK.md"],
     "ST-27": ["tests/lint-fixtures/"]
   },

@@ -315,6 +315,18 @@ export class FirefoxSession {
   }
 }
 
+/** Żywa kopia ustawień strony pod stałym kluczem kontekstu JavaScriptu (src/data/settings/live.ts), do `page`. */
+export const PAGE_LIVE_SETTINGS = `globalThis[Symbol.for('yoink.liveSettings')]`;
+
+/** Ciało `page`, po którym `live` to gotowa żywa kopia ustawień tła; budzone tło najpierw czeka na „load” (WAR-050). */
+export const BACKGROUND_LIVE_SETTINGS = `
+  const background = await browser.runtime.getBackgroundPage();
+  if (background.document.readyState !== 'complete')
+    await new Promise((loaded) => background.addEventListener('load', loaded, { once: true }));
+  const live = background[Symbol.for('yoink.liveSettings')];
+  await live.ready;
+`;
+
 /** Czeka, aż warunek się spełni, sprawdzając go co 100 ms; limit to siatka bezpieczeństwa (TE-05, HAK-010). */
 export async function waitUntil(check: () => Promise<boolean>, what: string, limitMs = 30_000): Promise<void> {
   for (let waited = 0; !(await check()); waited += 100) {

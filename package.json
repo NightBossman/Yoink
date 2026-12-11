@@ -28,6 +28,8 @@
     "test:pages": "node scripts/load-limiter.mjs playwright test --project strony",
     "test:firefox": "node scripts/load-limiter.mjs vitest run --project firefox",
     "shots": "node scripts/load-limiter.mjs playwright test --project zrzuty",
+    "measure": "node scripts/load-limiter.mjs --measure vitest run --project pomiar",
+    "media": "node scripts/load-limiter.mjs node scripts/media.mjs",
     "firefox": "web-ext run",
     "dev": "vite --port 5173 --strictPort"
   },

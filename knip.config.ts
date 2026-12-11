@@ -1,11 +1,11 @@
 // Wyszukiwanie martwego kodu, plików i zależności przez knip (D-0038).
 // Punkty wejścia dodatku knip czyta sam z build.rolldownOptions.input w vite.config.ts, czyli z ENTRIES, a strony HTML
 // śledzi przez ich skrypty; manifest wskazuje wyłącznie pliki z tej listy, czego pilnuje build. Tu są tylko skrypty
-// i galeria komponentów, którą buduje przygotowanie testów stron (tests/support/testServer.ts).
+// galeria komponentów, którą buduje przygotowanie testów stron (tests/support/testServer.ts), i paczka pomiarowa.
 import type { KnipConfig } from 'knip';
 
 export default {
-  entry: ['scripts/*.mjs', 'tests/galeria/main.ts'],
+  entry: ['scripts/*.mjs', 'tests/galeria/main.ts', 'tests/pomiary/browserLoad.ts'],
   project: [
     'src/**/*.{ts,svelte}',
     'tests/**/*.{ts,svelte}',

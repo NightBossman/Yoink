@@ -480,3 +480,9 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** skrypt kończy się `--project strony`, a ta opcja przyjmuje kilka wartości, więc doklejona ścieżka staje się drugim projektem.
 - **Rozwiązanie:** wybór testów przez `npm run test:pages -- --grep "<fragment tytułu>"`, jak w `npm run shots`.
 - **Stan:** obejście · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E06, Claude, Playwright 1.65
+
+## WAR-069 [PowerShell] Argument z polskimi cudzysłowami „…” rozbity na części
+- **Objaw:** wiersz stopera E06 kończy się na „…komponentami,”, a reszta tematu commita zniknęła.
+- **Przyczyna:** PowerShell uznaje „ i ” (a także ‘ i ’) za zwykłe cudzysłowy, więc napis w "…" kończy się na pierwszym „, a dalsze słowa idą jako osobne argumenty bez znaków cudzysłowu.
+- **Rozwiązanie:** `scripts/stoper.mjs` składa temat ze wszystkich argumentów poza `--zamyka`. Tekst z polskimi cudzysłowami podaje się z Git Basha albo w apostrofach PowerShella ('…'), w których „ i ” są zwykłymi znakami; temat commita i tak idzie z pliku (`-F`).
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E07, Claude, PowerShell 5.1

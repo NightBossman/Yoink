@@ -51,7 +51,7 @@ jobs:
               if [ "$state" = success ]; then last=${row#*:}; break; fi
             done
             if [ -n "$last" ] && git fetch --quiet --depth=1 origin "$last" 2>/dev/null \
-              && git diff --quiet "$last" HEAD -- site scripts/site.mjs src/styles/tokens.css src/icons/icon.svg .github/workflows/pages.yml; then
+              && git diff --quiet "$last" HEAD -- site scripts/site.mjs src/styles/tokens.css src/styles/fonts.css src/icons/icon.svg .github/workflows/pages.yml; then
               strona=false
             fi
           fi

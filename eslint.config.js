@@ -139,6 +139,11 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    // Funkcje przekazane do page.evaluate działają w przeglądarce testowej, a nie w Node.
+    files: ['scripts/media.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['tests/**'],
     extends: [vitest.configs.recommended],
     rules: {

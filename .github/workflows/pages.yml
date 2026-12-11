@@ -26,6 +26,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Kroje strony pochodzą z pakietów Fontsource, a narzędzia deweloperskie nie są tu potrzebne.
+      - name: Zależności dodatku
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
       - name: Złożenie strony
         run: node scripts/site.mjs _site
 

@@ -149,7 +149,10 @@ function requireState() {
   return state;
 }
 
-const [command, argument, flag] = process.argv.slice(2);
+// PowerShell traktuje „ i ” jak cudzysłowy i dzieli temat na części, więc temat to wszystkie argumenty poza flagą (WAR-069).
+const [command, ...rest] = process.argv.slice(2);
+const flag = rest.find((part) => part === '--zamyka');
+const argument = rest.filter((part) => part !== flag).join(' ') || undefined;
 const log = readLog();
 
 if (command === 'start') {

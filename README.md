@@ -1,8 +1,8 @@
 <!-- Odznaki dla repo publicznego: wersja, licencja i status CI czytane z repo (WG-14). Spacja jako %20, plus jako %2B, polskie litery zakodowane (ą = %C4%85). Kolory z palety Yoinka (turkus 0B7A6E, koral C2384A), technologie w barwach marek. -->
-<!-- Grafiki z .github/media/ powstają w P01-K02-E07 (npm run media): wtedy odkomentowujesz baner i dokładasz ikony w pierwszej kolumnie tabeli „Co w środku”. Do tego czasu README nie pokazuje pustych obrazków. -->
+<!-- Grafiki z .github/media/ renderuje npm run media ze źródeł w .github/media/zrodla/ (WG-14); po zmianie źródła renderujesz je od nowa. -->
 <div align="center">
 
-<!-- <img src=".github/media/baner.png" alt="Yoink" width="100%"> -->
+<img src=".github/media/baner.png" alt="Yoink" width="100%">
 
 <!-- Odznakę „Pobierz” odkomentowujesz przy wydaniu 1.0.0 (P01-K12-E05), razem ze zmianą statusu na „rozbudowa”. -->
 <!-- [![pobierz](https://img.shields.io/github/v/release/NightBossman/Yoink?label=pobierz&color=C2384A)](https://github.com/NightBossman/Yoink/releases/latest) -->
@@ -21,17 +21,17 @@
 
 ## Co w środku
 
-<!-- Ikony sekcji: .github/media/ikony/<nazwa>.png, 48 px, w stylu Matówki (WG-14). Nazwy: zgarnianie, magazyn, podswietlanie, eksport-kopie, statystyki, wskaznik, dzwieki. Komórka: <img src=".github/media/ikony/zgarnianie.png" width="48" alt=""> **Zgarnianie** -->
+<!-- Ikony sekcji: .github/media/ikony/<nazwa>.png w podwójnej gęstości, pokazywane po 48 px (WG-14). -->
 
 | | |
 |---|---|
-| **Zgarnianie** | Zaznaczasz tekst i wybierasz „Zgarnij” w menu pod prawym przyciskiem myszy albo naciskasz skrót. Wycinek zapisuje się z formatowaniem, nazwą strony, datą i linkiem, który prowadzi dokładnie do tego miejsca. Na tekście już zgarniętym menu proponuje „Usuń”, więc pomyłkę cofasz tym samym ruchem. |
-| **Magazyn** | Trzy widoki: Worek (wszystko jedno pod drugim), Strony i Dni. Wyszukiwanie rozumie polską odmianę i nie wymaga polskich znaków: „zrodlo” znajdzie „źródło”. |
-| **Podświetlanie** | Na stronach, z których coś zgarnąłeś, wycinki świecą jak zakreślacz, także w innej formie słowa: „jezioro” złapie „jeziorze”. |
-| **Eksport i kopie** | Eksport do TXT, Markdowna i JSON do czytania i przenoszenia, a do tego dwie kopie do przywracania, robione ręcznie albo automatycznie co tydzień. |
-| **Statystyki** | Dziesięć działów: kalendarz, serie, kamienie milowe, ulubione źródła, języki, porównania okresów i inne. |
-| **Wskaźnik stanu** | Kropka nad „i” w nazwie Yoink zmienia kolor i kształt, gdy coś wymaga uwagi, a Diagnostyka mówi prostym językiem, co się stało i co zrobić. |
-| **Dźwięki** | Cztery krótkie dźwięki w trzech charakterach do wyboru, domyślnie ciche, z możliwością całkowitego wyciszenia. |
+| <img src=".github/media/ikony/zgarnianie.png" width="48" alt=""> **Zgarnianie** | Zaznaczasz tekst i wybierasz „Zgarnij” w menu pod prawym przyciskiem myszy albo naciskasz skrót. Wycinek zapisuje się z formatowaniem, nazwą strony, datą i linkiem, który prowadzi dokładnie do tego miejsca. Na tekście już zgarniętym menu proponuje „Usuń”, więc pomyłkę cofasz tym samym ruchem. |
+| <img src=".github/media/ikony/magazyn.png" width="48" alt=""> **Magazyn** | Trzy widoki: Worek (wszystko jedno pod drugim), Strony i Dni. Wyszukiwanie rozumie polską odmianę i nie wymaga polskich znaków: „zrodlo” znajdzie „źródło”. |
+| <img src=".github/media/ikony/podswietlanie.png" width="48" alt=""> **Podświetlanie** | Na stronach, z których coś zgarnąłeś, wycinki świecą jak zakreślacz, także w innej formie słowa: „jezioro” złapie „jeziorze”. |
+| <img src=".github/media/ikony/eksport-kopie.png" width="48" alt=""> **Eksport i kopie** | Eksport do TXT, Markdowna i JSON do czytania i przenoszenia, a do tego dwie kopie do przywracania, robione ręcznie albo automatycznie co tydzień. |
+| <img src=".github/media/ikony/statystyki.png" width="48" alt=""> **Statystyki** | Dziesięć działów: kalendarz, serie, kamienie milowe, ulubione źródła, języki, porównania okresów i inne. |
+| <img src=".github/media/ikony/wskaznik.png" width="48" alt=""> **Wskaźnik stanu** | Kropka nad „i” w nazwie Yoink zmienia kolor i kształt, gdy coś wymaga uwagi, a Diagnostyka mówi prostym językiem, co się stało i co zrobić. |
+| <img src=".github/media/ikony/dzwieki.png" width="48" alt=""> **Dźwięki** | Cztery krótkie dźwięki w trzech charakterach do wyboru, domyślnie ciche, z możliwością całkowitego wyciszenia. |
 
 <details>
 <summary>Jak to działa</summary>
