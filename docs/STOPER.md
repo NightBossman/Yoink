@@ -28,3 +28,4 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 | 2026-12-10 | 22:16 | 22:53 | 0:37:24 | P01-K02-E03: Dodano warstwę danych ze schematem bazy i migracjami |
 | 2026-12-10 | 22:55 | 23:28 | 0:33:32 | P01-K02-E04: Dodano dziennik faktów, podsumowania dzienne i przebudowę w paczkach |
 | 2026-12-11 | 00:28 | 00:56 | 0:28:14 | P01-K02-E05: Dodano moduł ustawień z wartościami domyślnymi, migracjami i żywą kopią |
+| 2026-12-11 | 06:04 | 07:03 | 0:58:25 | P01-K02-E06: Dodano kartę ustawień ze wspólnymi komponentami, |
