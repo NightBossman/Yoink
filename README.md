@@ -23,35 +23,35 @@
 
 <!-- Ikony sekcji: .github/media/ikony/<nazwa>.png w podwójnej gęstości, pokazywane po 48 px (WG-14). -->
 
-<!-- Tabela w HTML, bo tabela Markdowna zawsze ma wiersz nagłówka, który tu byłby pusty (SKR-002). -->
+<!-- Tabela w HTML, bo tabela Markdowna zawsze ma wiersz nagłówka, który tu byłby pusty; szerokość komórki trzyma ikonę w 48 px (SKR-002). -->
 
 <table>
   <tr>
-    <td align="center"><img src=".github/media/ikony/zgarnianie.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/zgarnianie.png" width="48" alt=""></td>
     <td><b>Zgarnianie</b><br>Zaznaczasz tekst i wybierasz „Zgarnij” w menu pod prawym przyciskiem myszy albo naciskasz skrót. Wycinek zapisuje się z formatowaniem, nazwą strony, datą i linkiem, który prowadzi dokładnie do tego miejsca. Na tekście już zgarniętym menu proponuje „Usuń”, więc pomyłkę cofasz tym samym ruchem.</td>
   </tr>
   <tr>
-    <td align="center"><img src=".github/media/ikony/magazyn.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/magazyn.png" width="48" alt=""></td>
     <td><b>Magazyn</b><br>Trzy widoki: Worek (wszystko jedno pod drugim), Strony i Dni. Wyszukiwanie rozumie polską odmianę i nie wymaga polskich znaków: „zrodlo” znajdzie „źródło”.</td>
   </tr>
   <tr>
-    <td align="center"><img src=".github/media/ikony/podswietlanie.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/podswietlanie.png" width="48" alt=""></td>
     <td><b>Podświetlanie</b><br>Na stronach, z których coś zgarnąłeś, wycinki świecą jak zakreślacz, także w innej formie słowa: „jezioro” złapie „jeziorze”.</td>
   </tr>
   <tr>
-    <td align="center"><img src=".github/media/ikony/eksport-kopie.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/eksport-kopie.png" width="48" alt=""></td>
     <td><b>Eksport i kopie</b><br>Eksport do TXT, Markdowna i JSON do czytania i przenoszenia, a do tego dwie kopie do przywracania, robione ręcznie albo automatycznie co tydzień.</td>
   </tr>
   <tr>
-    <td align="center"><img src=".github/media/ikony/statystyki.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/statystyki.png" width="48" alt=""></td>
     <td><b>Statystyki</b><br>Dziesięć działów: kalendarz, serie, kamienie milowe, ulubione źródła, języki, porównania okresów i inne.</td>
   </tr>
   <tr>
-    <td align="center"><img src=".github/media/ikony/wskaznik.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/wskaznik.png" width="48" alt=""></td>
     <td><b>Wskaźnik stanu</b><br>Kropka nad „i” w nazwie Yoink zmienia kolor i kształt, gdy coś wymaga uwagi, a Diagnostyka mówi prostym językiem, co się stało i co zrobić.</td>
   </tr>
   <tr>
-    <td align="center"><img src=".github/media/ikony/dzwieki.png" width="48" alt=""></td>
+    <td align="center" width="80"><img src=".github/media/ikony/dzwieki.png" width="48" alt=""></td>
     <td><b>Dźwięki</b><br>Cztery krótkie dźwięki w trzech charakterach do wyboru, domyślnie ciche, z możliwością całkowitego wyciszenia.</td>
   </tr>
 </table>
