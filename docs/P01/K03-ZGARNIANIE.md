@@ -13,7 +13,7 @@
 **Pułapki:** słuchacz zarejestrowany po `await` nie złapie zdarzenia, które obudziło tło (RZ-03). Znak „&” w tytule pozycji: test na zaznaczeniu „Tom & Jerry”, wynik do HACZYKÓW (PL-09). Stan wstrzymania leży w ustawieniach, nie w zmiennej tła. Stałe etykiety brzmią dokładnie jak w SLOWNIKU.
 **Gotowe, gdy:** w teście z wczytanym dodatkiem pozycja istnieje tylko przy zaznaczeniu, po restarcie przeglądarki i po aktualizacji jest dokładnie raz, wstrzymanie ją ukrywa, a zaznaczenie „Tom & Jerry” daje w tytule znak „&”.
 
-<!-- Wynik (RRRR-MM-DD): … -->
+Wynik (2026-12-12): Tło z menu „Zgarnij „%s””, dwiema pozycjami w podmenu i wstrzymaniem z menu ikony i z sekcji „Zgarnianie”; droga zdarzeń `src/messages/` z `check:events` w bramce; test w Firefoksie otwiera prawdziwe menu, także po przeładowaniu, włączeniu i aktualizacji (D-0063, D-0064).
 
 ---
 
