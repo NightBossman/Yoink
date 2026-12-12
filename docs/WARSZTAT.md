@@ -487,3 +487,10 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Przyczyna:** PowerShell uznaje „ i ” (a także ‘ i ’) za zwykłe cudzysłowy, więc napis w "…" kończy się na pierwszym „, a dalsze słowa idą jako osobne argumenty bez znaków cudzysłowu.
 - **Rozwiązanie:** `scripts/stoper.mjs` składa temat ze wszystkich argumentów poza `--zamyka`. Tekst z polskimi cudzysłowami podaje się z Git Basha albo w apostrofach PowerShella ('…'), w których „ i ” są zwykłymi znakami; temat commita i tak idzie z pliku (`-F`).
 - **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K02-E07, Claude, PowerShell 5.1
+
+## WAR-070 [GitHub, README] Ikona w komórce tabeli HTML zapada się do kilku pikseli
+- **Objaw:** w tabeli `<table>` w README komórka z samym `<img width="48">` ma na stronie repo kilkanaście pikseli szerokości, a ikona 9 px, zwłaszcza w węższym oknie.
+- **Mylący trop:** atrybut `width` obrazka wystarczy; tabela Markdowna wyglądała dobrze, bo podpis w komórce dawał jej szerokość.
+- **Przyczyna:** GitHub dokleja obrazkom `max-width: 100%`, a komórka bez tekstu nie ma szerokości minimalnej, więc tabela oddaje całe miejsce kolumnie z tekstem.
+- **Rozwiązanie:** szerokość na komórce, np. `<td align="center" width="80">` (GitHub zostawia `width` i `align` na `td`). Wygląd README sprawdzasz **przed pushem**: `gh api markdown -F text=@plik.md -f mode=gfm` pokazuje, co zostaje po oczyszczeniu HTML, a nową tabelę da się podstawić w DOM żywej strony repo w przeglądarce i zmierzyć przy kilku szerokościach okna.
+- **Stan:** rozwiązane · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** SKR-002, 2026-12-12, Claude

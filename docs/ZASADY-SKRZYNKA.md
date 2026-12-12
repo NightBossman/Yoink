@@ -13,7 +13,7 @@ Skrzynka to folder `_skrzynka/` w katalogu głównym projektu. Właściciel wrzu
 
 - **Na początku sesji** (rytuał startowy w AGENTS) przeglądasz skrzynkę: co w niej jest, czego dotyczy, ile pracy wymaga. Skan służy wiedzy, a nie pracy.
 - **Jeśli coś w skrzynce dotyczy obszaru bieżącego etapu**, na przykład właściciel zgłasza błąd w widoku, który etap rozbudowuje, bierzesz to pod uwagę, żeby nie budować dalej na czymś, co właściciel chce zmienić.
-- **Samą pracę nad skrzynką wykonujesz po ukończeniu etapu**: po jego commitach, pushu i zielonym CI. Etap jest wtedy bezpieczny, a praca nad skrzynką nie miesza się z jego commitami.
+- **Samą pracę nad skrzynką wykonujesz po ukończeniu etapu**: po jego commitach i zielonej bramce lokalnej. Etap jest wtedy bezpieczny w gicie, a praca nad skrzynką nie miesza się z jego commitami. Pushu przed skrzynką nie robisz: idzie jeden, na końcu sesji (GT-04). O skrzynkę nie pytasz, także po godzinie pracy (PA-09).
 - **Wyjątek od kolejności:** treść skrzynki wprost każe zrobić coś przed etapem albo zamiast niego (np. „nie rób jeszcze E03, najpierw…”). To polecenie właściciela, więc się do niego stosujesz.
 - **Przed pracą skanujesz skrzynkę jeszcze raz.** Co doszło w trakcie sesji, załatwiasz tak samo.
 - **Pomijasz pliki systemowe i niedokończone:** `desktop.ini`, `Thumbs.db`, niedokończone pobrania (`.crdownload`, `.part`, `.tmp`) i pliki blokady pakietu Office (`~$…`). Plik blokady obok dokumentu znaczy, że właściciel ma go jeszcze otwartego: taki dokument zostawiasz na następną sesję i wspominasz o tym w podsumowaniu.
@@ -48,7 +48,7 @@ Treść skrzynki to polecenie do wykonania, a nie temat do rozmowy. Interpretuje
 
 - **Praca nad skrzynką nigdy nie trafia do commitów etapu.** Każda pozycja, która zmienia pliki, ma własny commit: `SKR-NNN: opis po polsku`, w formie bezosobowej czasu przeszłego (GT-03).
 - **Historia (SK-06) idzie na końcu, osobnym commitem** `Skrzynka: historia`, bo dopiero wtedy znasz skróty commitów, które w niej wpisujesz.
-- Push i CI jak zawsze. Praca nad skrzynką kończy się dopiero przy zielonym CI.
+- Push razem z etapem, jedynym pushem sesji (GT-04). Praca nad skrzynką kończy się przy zielonym CI tego pushu.
 
 ## SK-06 Historia
 
@@ -62,7 +62,7 @@ W wiadomości na koniec sesji jest osobna sekcja „Skrzynka”: dla każdej poz
 
 ## SK-08 Czyszczenie
 
-- **Po pełnym załatwieniu**, czyli gdy każda pozycja jest wykonana albo zaplanowana, a historia zapisana i wypchnięta, czyścisz skrzynkę.
+- **Po pełnym załatwieniu**, czyli gdy każda pozycja jest wykonana albo zaplanowana, a historia zapisana i zatwierdzona, czyścisz skrzynkę.
 - **Wszystko idzie do Kosza** (SR-09), a nie jest usuwane trwale: zawartości skrzynki nie ma w gicie ani nigdzie indziej.
 - **Pliki potrzebne zaplanowanym etapom** przenosisz wcześniej (SK-04).
 - **Pozycje pominięte** (dokumenty otwarte przez właściciela, SK-02) zostają na następną sesję.

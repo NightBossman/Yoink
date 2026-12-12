@@ -111,11 +111,10 @@ Kierownik może powołać **najwyżej dwóch podwykonawców naraz**: subagentów
 
 - **Co się liczy:** od pierwszej do ostatniej akcji w ramach polecenia, które rozpoczęło etap albo zadanie. Pytania i prośby właściciela po zakończeniu pracy się nie liczą. Stoper mierzy rzeczywisty czas pracy, łącznie z rytuałem startowym; około 50 minut na etap to cel planowania, a nie limit wykonania. Pauzy w punktach kontrolnych (PA-09) się nie liczą, a etap przedzielony punktem kontrolnym to nadal jeden wiersz.
 - **Start:** pierwszą akcją sesji, w której zaczynasz etap albo zadanie, jest `node scripts/stoper.mjs start`. W sesji, w której właściciel tylko o coś pyta, stopera nie uruchamiasz.
-- **Stop:** ostatnią akcją etapu, po pushu i zielonym CI, jest `node scripts/stoper.mjs stop "temat commita etapu"`. Skrypt dopisuje wiersz do STOPERA. Ten wiersz zostaje niezatwierdzony i trafia do repo commitem `Stoper: identyfikatory` na początku następnej sesji (GT-05), żeby zapis czasu nie wymagał osobnego pushu i przebiegu CI.
+- **Stop:** po ostatnim commicie etapu i zielonej bramce lokalnej `node scripts/stoper.mjs stop "temat commita etapu"`. Skrypt dopisuje wiersz do STOPERA. Wszystkie wiersze sesji (etap, skrzynka, zadanie poboczne) zatwierdzasz commitem `Stoper: identyfikatory`, ostatnim przed jedynym pushem sesji (GT-04), więc po sesji nic nie zostaje niezatwierdzone. Czekanie na CI się nie liczy; poprawka po czerwonym CI ma własny `start` i `stop`, a jej wiersz idzie w commicie poprawki.
 - **Etap zamykający kategorię** kończysz `stop "temat commita" --zamyka`: skrypt liczy pod tabelą kategorii liczbę etapów, średnią, medianę, najdłuższy i najkrótszy etap oraz etapy dłuższe niż dwukrotność mediany. Tę linię podajesz w podsumowaniu w czacie, a przy każdym etapie ponad dwukrotność mediany dopisujesz jedno zdanie: dlaczego.
 - **Inne zadania mają własne wiersze:** praca nad skrzynką po etapie (osobny `start` i `stop` z tematem ostatniego commita `SKR-NNN`), zadanie poboczne robione w tej samej sesji (temat commita `Poboczne: …`). Trafiają do tabeli bieżącej kategorii, ale do statystyk etapów się nie liczą.
 - **Etap przerwany i dokończony** w kolejnej sesji ma dwa wiersze z tym samym identyfikatorem, a statystyki je sumują. Start bez zatrzymania skrypt sam zapisuje jako wiersz bez czasu.
-- **Sesja, po której nie zostają pliki** (sesja w chmurze, osobna sesja zadania pobocznego na własnej gałęzi), zatrzymuje stoper przed ostatnim commitem, a wiersz idzie razem z nim.
 - **Ręcznie STOPERA nie edytujesz.** Błędny wiersz poprawia się w porządkach, osobnym commitem z wyjaśnieniem.
 
 ## PA-09 Punkt kontrolny
@@ -130,4 +129,4 @@ Zakres zaplanowanego etapu jest nienaruszalny i etap kończysz w całości (PA-0
 - **„Kontynuuj”** (albo każda wiadomość właściciela, która każe pracować dalej): `node scripts/stoper.mjs wznow` i od razu wracasz do pracy w miejscu pauzy.
 - **„Wstrzymaj”:** odpowiadasz jednym zdaniem i nic więcej nie robisz; pauza trwa, dopóki właściciel nie każe kontynuować. Jeśli sesja skończy się w pauzie, następna traktuje zmiany jak przerwaną sesję (GT-05) i dokańcza etap, a stoper zapisze obie części i zsumuje je w statystykach.
 - **Kolejny punkt kontrolny** najwcześniej po następnej godzinie pracy od wznowienia; stoper sam przypomni.
-- **Te same zasady** obowiązują przy pracy nad skrzynką i przy zadaniach pobocznych.
+- **Skrzynki punkt kontrolny nie dotyczy:** jej załatwienie w tej samej sesji jest obowiązkowe (SK-01), więc o nie nie pytasz (D-0065). Przy zadaniu pobocznym obowiązują te same zasady co przy etapie.

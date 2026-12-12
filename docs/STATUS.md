@@ -6,7 +6,7 @@
 **Wersja:** 0.2.0 · **Wersja bazy:** 1 (`SCHEMA_VERSION`, P01-K02-E03) · **Wersja ustawień:** 1 (`SETTINGS_VERSION`, P01-K02-E05)
 **Pętla:** P01 · **Kategoria:** P01-K03 Zgarnianie (K01 Fundament i K02 Dane, czas i teksty zamknięte)
 **Etap w toku:** brak
-**Poprzedni commit:** `P01-K03-E01: Zapisano wynik etapu i dziennik kategorii`
+**Poprzedni commit:** `U-001–U-005: Ustalono jeden push na koniec sesji i CI bez dokumentacji`
 **Aktualizacja:** 2026-12-12
 
 ## Stan bieżący
@@ -15,7 +15,7 @@ Stos: Node 24 LTS (D-0036), Svelte 5.60, TypeScript 6.0, Vite 8.4, `web-ext` 10.
 `npm run build` składa `dist/` z tłem, kartą ustawień, manifestem i `licencje.txt`; `npm run lint:addon`: zero błędów, dwa stałe ostrzeżenia (WAR-039).
 Bramki: etapu `npm run check` (ok. 60–80 s, testy logiki zależne od zmian od `origin/main`) i kategorii `npm run check:category` (ok. 180 s);
 krok `events` (`check:events`) zaraz po strażniku; stop na pierwszym błędzie, `-- --od <krok>`, logi w `.cache/bramka/` (D-0044).
-CI (`ci.yml`, D-0045): bramka kategorii; sama dokumentacja: tylko strażnik, poza KONCEPCJĄ, CHANGELOG i ZDARZENIAMI; witryna `site/` na Pages po zielonym CI (D-0046).
+CI (`ci.yml`, D-0045): bramka kategorii; push samej dokumentacji bez CI (filtr `paths`, poza KONCEPCJĄ, ZDARZENIAMI, CHANGELOG, D-0065); witryna `site/` po zielonym CI.
 Testy w Firefoksie (TE-10): `test:pages` (Playwright, atrapa `browser.*`, axe-core, widoki z `tests/support/views.ts`) i `test:firefox` (BiDi, D-0039); `shots` do `.cache/zrzuty/`.
 Wielkie Testy: `tests/scenariusze/` (K01: twarde reguły; K02: fakty i liczniki), a te z wczytanym dodatkiem w `tests/scenariusze/firefox/`.
 Moduł czasu `src/time/` (D-0050), teksty `src/i18n/` (D-0051), dane `src/data/` z faktami, podsumowaniami i przebudową (D-0052, D-0053), generator `tests/support/generator/` (D-0054).
@@ -45,7 +45,7 @@ Brak.
 
 ## Dla następnej sesji
 
-- `AGENTS.md` ma 13 300 B przy limicie 13 312 B (ST-25): każde dopisanie do AGENTS zatrzyma strażnik, chyba że coś z niego wyjdzie.
+- Koniec sesji (D-0065): stoper stop, skrzynka bez pytania i bez pushu, `Stoper: identyfikatory`, jeden push, CI. `AGENTS.md`: 13 307 z 13 312 B (ST-25).
 - Narzędzia tylko przez skrypty npm z argumentami po `--`, bez `&&` (WAR-045, WAR-051); wybór testów stron przez `--grep`, nie ścieżką (WAR-068).
 - Write i Edit zamieniają sekwencje ucieczki Unicode na sam znak (WAR-059); w skryptach Node podmiana przez `replace(a, () => b)`, bo `$'` w tekście to wzorzec.
 - Czas tylko z `@/time`, dzień przez `dayOf` (HAK-063); liczba z rzeczownikiem przez `formatCount` albo `countParts`; etykiety liczników jeszcze nie w `TEXTS`.

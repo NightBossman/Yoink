@@ -1431,3 +1431,28 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: E04 dokłada tytuł „Usuń” do tego samego `onShown`, tej samej kolejki i tych samych identyfikatorów. Koszt: każde otwarcie menu kontekstowego budzi tło już teraz; prawdziwego restartu przeglądarki nie da się sprawdzić z dodatkiem tymczasowym (WAR-029), więc test sprawdza przeładowanie, wyłączenie i włączenie oraz aktualizację; dwie pozycje zawsze są w podmenu; „Przywróć domyślne” sekcji „Zgarnianie” wznawia też wstrzymanego Yoinka.
 
 **Warunki rewizji.** Wrócić, gdy Firefox przestanie utrwalać pozycje stron zdarzeń albo zacznie je odtwarzać po aktualizacji, gdy pojawi się sposób na test z prawdziwym restartem albo gdy otwarcie bazy przy aktualizacji zacznie trwać dłużej niż kilka sekund (RZ-03).
+
+---
+
+## D-0065 · Koniec sesji: jeden push, stoper zatwierdzony, skrzynka bez pytania i bez CI dla dokumentacji
+
+**Data:** 2026-12-12 · **Status:** przyjęta
+**Etap:** poza etapem, uwagi U-001–U-005 · **Dotknięte reguły:** AGENTS („Sesja pracy”, „Etap ukończony”), PA-07, PA-09, GT-03, GT-04, GT-05, SK-02, SK-05, SK-08, CI-06, CI-07, CI-12; rewizja D-0045
+
+**Kontekst.** Po sesji P01-K03-E01 właściciel zakwestionował jej przebieg (U-001–U-005): zapytanie, czy robić skrzynkę, niezatwierdzony wiersz stopera po każdej sesji, trzy pushe na main zamiast jednego na końcu i przebiegi CI dla samej dokumentacji. Reguły były ze sobą sprzeczne: SK-02 kazało robić skrzynkę po pushu i zielonym CI etapu, CI-07 kazało wypychać skrzynkę razem z etapem; PA-07 zostawiało wiersz stopera do następnej sesji, żeby nie płacić za osobny push; PA-09 obejmowało skrzynkę, którą SK-01 nakazuje załatwić w tej samej sesji. To decyzje właściciela, więc wiążą (AGENTS).
+
+**Decyzja.**
+- Jeden push na main na sesję, na samym końcu: po commitach etapu, skrzynki, zadań „przy okazji” i wierszy stopera. Kolejny push tylko z poprawką po czerwonym CI.
+- Skrzynkę robisz po commitach etapu i jego zielonej bramce lokalnej, bez pushu w środku i bez pytania; punkt kontrolny PA-09 jej nie dotyczy.
+- Stoper zatrzymujesz po ostatnim commicie etapu (i osobno po skrzynce), a wszystkie wiersze sesji zatwierdzasz commitem `Stoper: identyfikatory`, ostatnim przed pushem. Czekanie na CI się nie liczy; poprawka po czerwonym CI ma własny wiersz.
+- Push samej dokumentacji nie uruchamia CI wcale: filtr `paths` w `ci.yml` (dla pushu i pull requestów) pomija `docs/`, pliki `.md` w katalogu głównym, `LICENSE`, szablony zgłoszeń i grafiki README, poza KONCEPCJĄ, ZDARZENIAMI i CHANGELOG. Krok „Strażnik (zmiana samej dokumentacji)” i liczenie zakresu zmian zniknęły z `ci.yml`, bo strażnik sprawdza każdy commit w haku.
+- Uwagi właściciela załatwiane poza etapem mają commity `U-NNN: …` (kilka naraz: `U-NNN–U-MMM: …`).
+
+**Rozważane alternatywy.**
+- `[skip ci]` w treści commitów samej dokumentacji: odrzucone, bo zależy od pamięci przy każdym commicie, a GitHub patrzy tylko na ostatni commit pushu.
+- Commit wiersza stopera bez pushu, wypychany w następnej sesji: odrzucone, bo zostawia drzewo czyste, ale gałąź przed `origin/main`, czyli ten sam problem w innym miejscu.
+- Skrzynka w osobnej sesji: odrzucone, bo SK-01 każe ją załatwić w najbliższej sesji, a osobna sesja to drugi rytuał startowy.
+
+**Konsekwencje.** Łatwiej: jedna sesja to jeden przebieg CI i czyste drzewo po sesji. Koszt: CI sprawdza etap dopiero po skrzynce, więc czerwone CI wykryte na końcu wymaga poprawki i drugiego pushu; zmiana `ci.yml`, która dotknie tylko dokumentacji, nie przejdzie przez CI, dopóki nie zmieni się kod; czas od pushu do zielonego CI nie trafia do stopera.
+
+**Warunki rewizji.** Wrócić, gdy czerwone CI na końcu sesji zacznie się powtarzać (bramka lokalna nie łapie tego, co CI), gdy filtr ścieżek przepuści zmianę, która wymagała CI, albo gdy GitHub zmieni działanie filtrów `paths`.

@@ -47,7 +47,7 @@ Nie zakładaj, że pamiętasz poprzednią sesję. Stan projektu istnieje wyłąc
 
 ## Sesja pracy
 
-- **Jedna sesja to jeden etap.** Commity z identyfikatorem etapu, gdy powstaje spójna, działająca całość. Push na main na końcu etapu. Zaplanowany etap kończysz w całości, bez względu na czas; podzielić go może tylko właściciel (PA-03), a gdy się przedłuża, robisz punkt kontrolny (PA-09).
+- **Jedna sesja to jeden etap.** Commity z identyfikatorem etapu, gdy powstaje spójna, działająca całość. Jeden push na main, na końcu sesji (GT-04). Zaplanowany etap kończysz w całości, bez względu na czas; podzielić go może tylko właściciel (PA-03), a gdy się przedłuża, robisz punkt kontrolny (PA-09).
 - **Testujesz to, co etap dodał lub zmienił, i to, co od tego zależy**; po porażce powtarzasz tylko to, co zawiodło (TE-03).
 - **Co zauważysz przy okazji, załatwiasz**, jeśli to mała zmiana; rzecz większą dopisujesz do planu albo proponujesz jako zadanie poboczne (PA-06).
 - **Lista zadań na bieżąco** w narzędziu środowiska: kroki etapu, bramka, push i CI, raport, skrzynka. Punkt oznaczasz jako rozpoczęty przed pracą, jako zrobiony zaraz po; w toku zawsze jeden.
@@ -57,12 +57,11 @@ Nie zakładaj, że pamiętasz poprzednią sesję. Stan projektu istnieje wyłąc
 ## Etap ukończony
 
 - `npm run check` przechodzi, strażnik repo nie zgłasza naruszeń, kryteria ukończenia z opisu etapu są spełnione,
-- commity wypchnięte na main, CI zielone,
 - `docs/STATUS.md` przepisany, pod etapem w pliku kategorii linia `Wynik (RRRR-MM-DD): …`,
 - wpis w dzienniku kategorii `docs/raporty/PXX-KYY.md` według `docs/szablony/WPISY.md`, z sekcjami „Co nie zadziałało”, „Dla właściciela” i „Miejsca cienkie”,
 - zmienione ekrany obejrzane na zrzutach (WG-15),
 - ślad na dysku sprawdzony, Twoje serwery, procesy i tymczasowe profile Firefoksa zamknięte,
-- ostatnia akcja: zatrzymany stoper (PA-07).
+- na koniec: stoper zatrzymany i zatwierdzony, jeden push i zielone CI (PA-07).
 
 Na koniec piszesz właścicielowi po polsku, krótko: co zrobiłeś, z czym były problemy, co zauważyłeś i naprawiłeś, oraz zwiastun następnego etapu w dwóch wersjach: z dokumentacji, z identyfikatorami, i własnymi słowami. „Sprawy właściciela” przywołujesz tylko przy nowej sprawie albo blokadzie. Każda uwaga i każde pytanie mają być konieczne.
 

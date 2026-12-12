@@ -34,7 +34,7 @@ Ustawienie `concurrency` z `cancel-in-progress: true` dla tej samej gałęzi: gd
 
 ## CI-06 Filtry ścieżek
 
-Commit zmieniający wyłącznie dokumentację uruchamia tylko krok strażnika (bo strażnik sprawdza też dokumentację, np. indeks i pozostałości szablonów), a nie testy i build. Nie czekasz dziesięciu minut na testy, których Twoja zmiana nie mogła dotknąć. Sposób realizacji wybierasz sam.
+Push zmieniający wyłącznie dokumentację **w ogóle nie uruchamia CI**: filtr `paths` w `ci.yml` pomija `docs/`, pliki `.md` w katalogu głównym, `LICENSE`, szablony zgłoszeń i grafiki README. Dokumentację sprawdza strażnik w haku przed każdym commitem, więc przebieg z samym strażnikiem niczego by nie dodał. Wyjątki, które uruchamiają pełne CI: KONCEPCJA (lista uprawnień strażnika), ZDARZENIA (`check:events`) i CHANGELOG (wersje, ST-21) (D-0065).
 
 ## CI-07 Czekanie na wynik
 
@@ -42,7 +42,7 @@ Commit zmieniający wyłącznie dokumentację uruchamia tylko krok strażnika (b
 - **Czas czekania wykorzystujesz na pisanie raportu etapu** i zwiastuna. Kilka minut przestaje być martwym czasem.
 - Gdy coś padnie: `gh run view <id> --log-failed` pokazuje logi tylko z kroków, które padły. Naprawiasz, commitujesz z identyfikatorem etapu i pushujesz ponownie.
 - Etap nie jest ukończony, dopóki CI nie jest zielone. Jedyny wyjątek to wyczerpana pula minut (CI-14).
-- **Jeden push na koniec etapu**, a nie kilka w trakcie: każdy push to przebieg i minuty z puli. Commity skrzynki i zadania „przy okazji” wypychasz razem, jednym pushem.
+- **Jeden push na sesję, na samym końcu** (GT-04), a nie kilka w trakcie: każdy push to przebieg i minuty z puli. Commity etapu, skrzynki, zadań „przy okazji” i wierszy stopera idą razem, jednym pushem.
 
 ## CI-08 Wydanie i podpis
 
@@ -81,7 +81,7 @@ Runnery CI są współdzielone, a ich czasy skaczą z przebiegu na przebieg. Pom
 - **Budżet projektu: 1000 minut miesięcznie**, czyli połowa puli. Właściciel ma wiele prywatnych projektów, ale intensywnie pracuje naraz nad jednym, najwyżej dwoma. Budżet to bezpiecznik, a nie cel: oszczędzasz zawsze, także daleko poniżej niego (WD-11). Liczby w skrypcie `scripts/ci-minutes.mjs` muszą się zgadzać z tymi.
 - **Pomiar:** `npm run ci:minutes` sumuje zadania z bieżącego miesiąca dokładnie tak, jak liczy GitHub, i podaje prognozę na cały miesiąc oraz przebiegi dłuższe niż 8 minut. Uruchamiasz go przy zamknięciu kategorii i na każdym przystanku wydajności.
 - **Prognoza powyżej budżetu** to pozycja twarda w `docs/DLUG.md` (obszar CI), spłacana na najbliższym przystanku: mniej zadań, lepsze filtry ścieżek i cache, mniej pushy z poprawkami. Prognoza powyżej całej puli konta: naprawiasz od razu, w bieżącym etapie, i zostawiasz jedną linię informacji w „Sprawach właściciela”.
-- **Na co dzień:** bramka lokalna przed pushem (żeby CI nie padało na rzeczach, które da się złapać lokalnie), jeden push na etap (CI-07), commity samej dokumentacji tylko ze strażnikiem (CI-06). PR-y pomocników też zużywają pulę.
+- **Na co dzień:** bramka lokalna przed pushem (żeby CI nie padało na rzeczach, które da się złapać lokalnie), jeden push na sesję (CI-07), push samej dokumentacji bez CI (CI-06). PR-y pomocników też zużywają pulę.
 
 ## CI-13 Artefakty
 

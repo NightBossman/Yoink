@@ -32,6 +32,7 @@ To prywatny adres zastępczy, który GitHub daje każdemu kontu: commity są prz
 - **Jeden etap może mieć kilka commitów**, gdy powstają kolejne spójne, działające całości. Wszystkie mają identyfikator etapu.
 - **Plan nowej pętli** zatwierdzasz osobnym commitem `Plan pętli N`, przed pierwszym etapem tej pętli.
 - **Praca nad skrzynką właściciela** ma własne commity, nigdy wspólne z etapem: `SKR-NNN: opis po polsku` dla każdej pozycji, a na końcu `Skrzynka: historia` (SK-05).
+- **Uwagi właściciela załatwiane poza etapem** (UW-03, „poprawka teraz” bez etapu w toku) mają commity `U-NNN: opis po polsku`, a kilka uwag naraz `U-NNN–U-MMM: …`.
 - **Zadanie poboczne** (PA-06) robione w bieżącej sesji ma commity `Poboczne: opis po polsku`; w osobnej sesji pracuje na gałęzi `poboczne/<nazwa>` i kończy pull requestem.
 - **Commity pomocników** kończą się linią `Wykonawca: <rodzina>` (np. `Wykonawca: gpt`). Przy mergu przez squash kierownik przenosi tę linię do commita na `main`.
 - **Przeniesienia plików osobnym commitem od ich edycji.** Git nie śledzi zmian nazw, tylko wykrywa je po podobieństwie zawartości (domyślnie co najmniej w połowie). Plik przeniesiony i mocno zmieniony w jednym commicie git może uznać za dwa różne pliki, a historia zmian urwie się w miejscu przeniesienia.
@@ -40,7 +41,7 @@ To prywatny adres zastępczy, który GitHub daje każdemu kontu: commity są prz
 
 ## GT-04 Push
 
-- Na `main` pushujesz na końcu etapu, a potem czekasz na wynik CI (`docs/ZASADY-CI.md`).
+- Na `main` pushujesz **raz, na samym końcu sesji**: po commitach etapu, skrzynki i wierszy stopera, a potem czekasz na wynik CI (`docs/ZASADY-CI.md`, D-0065). Kolejny push tylko z poprawką po czerwonym CI.
 - **Nigdy nie robisz wymuszonego pusha na `main`.** To sprawa zastrzeżona dla właściciela.
 - Brak dostępu do GitHuba nie blokuje pracy lokalnej (SR-11).
 
@@ -49,7 +50,7 @@ To prywatny adres zastępczy, który GitHub daje każdemu kontu: commity są prz
 Na początku sesji `git status`. Niezatwierdzone zmiany to jeden z trzech przypadków:
 
 - **Nowy plan od właściciela:** zmiany wyłącznie w dokumentacji planu, a STATUS wskazuje nową pętlę. Zatwierdzasz je commitem „Plan pętli N”.
-- **Wiersze stopera z poprzedniej sesji:** zmiana wyłącznie w `docs/STOPER.md`. Zatwierdzasz ją commitem `Stoper: identyfikatory` i wypychasz razem z etapem (PA-07).
+- **Wiersze stopera z przerwanej sesji:** zmiana wyłącznie w `docs/STOPER.md` (sesja skończyła się po zatrzymaniu stopera, a przed commitem). Zatwierdzasz ją commitem `Stoper: identyfikatory` i wypychasz w jedynym pushu tej sesji (PA-07).
 - **Przerwana sesja:** zmiany należące do bieżącego etapu. Oceniasz je i kontynuujesz, a jeśli nie da się ich ocenić, odkładasz przez `git stash push -m "przerwana sesja"`.
 
 ## GT-06 `.gitignore` od pierwszego commita
