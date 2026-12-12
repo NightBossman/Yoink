@@ -32,3 +32,10 @@ Plik prowadzi wyłącznie skrypt `scripts/stoper.mjs`; ręcznie go nie edytujesz
 | 2026-12-11 | 22:56 | 23:46 | 0:49:58 | P01-K02-E07: Dodano Wielkie Testy kategorii, pomiar liczników, grafiki README i kroje witryny |
 
 **Podsumowanie:** etapy: 7 · średnia: 0:35:02 · mediana: 0:33:32 · najdłuższy: P01-K02-E06 (0:58:25) · najkrótszy: P01-K02-E01 (0:15:38) · całość z innymi zadaniami: 4:07:01
+
+## P01-K03
+
+| Data | Start | Koniec | Czas | Commit |
+|---|---|---|---|---|
+| 2026-12-11 | 23:59 | 03:25 | 1:19:53 (pauzy: 1) | P01-K03-E01: Dodano tło z menu kontekstowym, wstrzymaniem i jedną drogą zdarzeń |
+| 2026-12-12 | 03:35 | 03:41 | 0:06:10 | U-001–U-005: Ustalono jeden push na koniec sesji i CI bez dokumentacji |
