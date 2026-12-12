@@ -10,3 +10,10 @@ Historia tego, co właściciel wrzucił do skrzynki (`_skrzynka/`), i tego, co z
 **Co zrobiono:** stopka zmieniona dosłownie według notatki; notatka trafiła do Kosza (SK-08).
 **Dlaczego tak:** treść jednoznaczna; żadna zasada ani decyzja nie ustala brzmienia stopki, więc zmiana nie wymagała wpisu w DECYZJACH.
 **Commit:** 764b27f · **Pliki:** `README.md` · **Po etapie:** P01-K02-E01
+
+## SKR-002 · 2026-12-12 · błąd
+
+**Co było:** notatka i zrzut tabeli „Co w środku” z README na GitHubie: pusty wiersz na samej górze tabeli i podpisy przy ikonach, które nie mieszczą się w kolumnie ikon (np. „Eksport i kopie” łamie się w trzech miejscach); prośba o przeniesienie podpisów do kolumny opisów i wyśrodkowanie ikon.
+**Co zrobiono:** tabela Markdowna zamieniona na tabelę HTML bez wiersza nagłówka; ikony wyśrodkowane w swojej kolumnie, a nazwa każdej funkcji pogrubiona na początku opisu, nad tekstem. Wynik sprawdzony rendererem GitHuba (`gh api markdown`): bez nagłówka, z wyrównaniem do środka.
+**Dlaczego tak:** pusty wiersz to nagłówek, który składnia tabeli Markdowna wymaga zawsze, więc da się go usunąć tylko tabelą w HTML; podpisy w kolumnie opisów to wprost prośba z notatki.
+**Commit:** 3373517 · **Pliki:** `README.md` · **Po etapie:** P01-K03-E01
