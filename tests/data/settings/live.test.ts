@@ -3,9 +3,11 @@
 // cofa wartość na ekranie (DN-10, ZDARZENIA). Dwie kopie w jednym teście udają dwie strony dodatku.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '@/data/settings/defaults';
-import { LiveSettings, liveSettings, type SettingChangedEvent } from '@/data/settings/live';
+import { LiveSettings, liveSettings } from '@/data/settings/live';
 import { DataError } from '@/data/problems';
+import type { SettingChangedEvent } from '@/messages/events';
 import { storageChangesDelivered, useBrowserMock } from '../../support/browser';
+import type { BrowserMockReads } from '../../support/browserMock';
 import { installFakeClock, restoreSystemClock } from '../../support/clock';
 
 useBrowserMock();
@@ -63,6 +65,23 @@ describe('wczytanie', () => {
     releaseRead();
     await live.ready;
     expect(live.confirmed.dayStartHour).toBe(6);
+  });
+});
+
+describe('zmiana przed końcem wczytania', () => {
+  it('daje zdarzenie także wtedy, gdy nowa wartość równa się domyślnej, bo poprzednia nie jest jeszcze znana', async () => {
+    await browser.storage.local.set({ settingsVersion: 1, paused: true });
+    await storageChangesDelivered();
+    const reads = globalThis as typeof globalThis & BrowserMockReads;
+    reads.browserMockHoldReads = true;
+    const woken = open();
+    const received = events(woken);
+    await browser.storage.local.set({ paused: false });
+    await storageChangesDelivered();
+    reads.browserMockReleaseReads?.();
+    await woken.ready;
+    expect(received.map((event) => event.key)).toEqual(['paused']);
+    expect(woken.confirmed.paused).toBe(false);
   });
 });
 

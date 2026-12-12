@@ -382,6 +382,7 @@ Wpisy WAR-001 do WAR-037 są znane z góry. Wpisy do WAR-021 to pułapki z poprz
 - **Objaw:** `beforeAll` z `FirefoxSession.launch` przekroczył 120 s (`HookTimeoutError`), już po wypisaniu adresu WebDriver BiDi, raz na około 20 startów; bez osieroconego procesu.
 - **Przyczyna:** nieznana; polecenia BiDi i połączenie nie miały wtedy limitu, więc nie wiadomo, które nie dostało odpowiedzi.
 - **Obejście:** każde polecenie BiDi i połączenie mają limit 30 s, a błąd startu podaje nazwę polecenia i końcówkę wyjścia Firefoksa. Po tej zmianie 65 startów pod rząd bez zawieszenia. Gdy wróci, błąd wskaże polecenie: wtedy diagnoza, a nie ponawianie testu (TE-06).
+- **Wróciło:** P01-K03-E01, raz na około 40 startów: `session.new: brak odpowiedzi Firefoksa w 30 s` zaraz po „Perform WebSocket upgrade”, przy drugim starcie w jednym pliku testów (`settingsTab.test.ts`). W wyjściu Firefoksa wcześniej `RenderCompositorSWGL failed mapping default framebuffer, no dt` (t=0,8 s), a przy zamknięciu `VideoBridgeParent receives IPC close with reason=AbnormalShutdown`. Trop: okno bez okna (`-headless`) nie dostało pierwszej klatki z programowego kompozytora, a `session.new` czeka na gotowe okno. Do sprawdzenia przy następnym powrocie: czy błąd SWGL występuje też przy udanych startach (porównać wyjścia) i czy pomaga ustawienie profilu wyłączające programowy WebRender.
 - **Stan:** otwarte · **Dotyczy:** wszystkich agentów · **Ogólne:** tak · **Odkryto:** P01-K01-E04, Claude, Firefox Beta 163
 
 ## WAR-055 [ESLint] Wyjątek dla jednego modułu wyłącza w nim wszystkie zakazy tej reguły

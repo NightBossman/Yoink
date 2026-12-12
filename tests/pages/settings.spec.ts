@@ -1,7 +1,8 @@
 // Karta ustawień jako strona z atrapą browser.* (TE-10): sekcje po jednej na ekranie, wybierane przełącznikiem,
-// myszą, klawiaturą i adresem; „O dodatku” pokazuje wersję z package.json i autorów z AUTORZY.md, a licencje.txt
-// leży w paczce (WG-13); „Ogranicz ruch” zapisuje ustawienie i od razu zmienia ruch strony, prośba systemu działa
-// przy wyłączonym przełączniku, a „Przywróć domyślne” jest aktywne tylko po zmianie.
+// myszą, klawiaturą i adresem; „Zgarnianie” wstrzymuje i wznawia Yoinka i wybiera liczbę pozycji w menu; „O dodatku”
+// pokazuje wersję z package.json i autorów z AUTORZY.md, a licencje.txt leży w paczce (WG-13); „Ogranicz ruch”
+// zapisuje ustawienie i od razu zmienia ruch strony, prośba systemu działa przy wyłączonym przełączniku, a
+// „Przywróć domyślne” jest aktywne tylko po zmianie.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
@@ -26,12 +27,17 @@ function stored(page: Page): Promise<Record<string, unknown>> {
 
 test('sekcje są po jednej na ekranie i wybiera się je kliknięciem, strzałkami i adresem', async ({ page }) => {
   await openSettings(page);
+  const capture = page.getByRole('tab', { name: T.sections.capture });
   const appearance = page.getByRole('tab', { name: T.sections.appearanceSound });
   const about = page.getByRole('tab', { name: T.sections.about });
-  await expect(appearance).toHaveAttribute('aria-selected', 'true');
+  await expect(capture).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toHaveCount(1);
-  await expect(page.getByRole('tabpanel')).toContainText(T.options.reduceMotion.label);
+  await expect(page.getByRole('tabpanel')).toContainText(T.options.paused.label);
 
+  await appearance.click();
+  await expect(page.getByRole('tabpanel', { name: T.sections.appearanceSound })).toContainText(
+    T.options.reduceMotion.label,
+  );
   await about.click();
   await expect(about).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel', { name: T.sections.about })).toContainText(T.about.credits);
@@ -71,8 +77,40 @@ test('licencje.txt z paczki ma licencję Yoinka i każdego pakietu, z którego c
   expect(text).toContain('SIL OPEN FONT LICENSE');
 });
 
-test('„Ogranicz ruch” zapisuje ustawienie i od razu ogranicza ruch strony', async ({ page }) => {
+test('„Wstrzymaj Yoinka” i „Wznów Yoinka” zmieniają stan i zapisują ustawienie `paused`', async ({ page }) => {
   await openSettings(page);
+  const row = page.getByRole('tabpanel', { name: T.sections.capture });
+  const restore = row.getByRole('button', { name: T.restoreDefaults });
+  await expect(row).toContainText(TEXTS.status.ok);
+  await expect(restore).toBeDisabled();
+
+  await row.getByRole('button', { name: TEXTS.menus.pause }).click();
+  await expect(row.getByRole('button', { name: TEXTS.menus.resume })).toBeVisible();
+  await expect(row).toContainText(TEXTS.status.paused);
+  await expect.poll(() => stored(page)).toMatchObject({ paused: true });
+  await expect(restore).toBeEnabled();
+
+  await row.getByRole('button', { name: TEXTS.menus.resume }).click();
+  await expect(row.getByRole('button', { name: TEXTS.menus.pause })).toBeVisible();
+  await expect.poll(() => stored(page)).toMatchObject({ paused: false });
+});
+
+test('„Pozycje w menu” zapisują jedną albo dwie pozycje, a „Przywróć domyślne” wraca do jednej', async ({ page }) => {
+  await openSettings(page);
+  const items = page.getByRole('combobox', { name: T.options.menuItems.label });
+  await expect(items).toHaveValue('single');
+
+  await items.selectOption({ label: T.options.menuItems.split });
+  await expect.poll(() => stored(page)).toMatchObject({ menuItems: 'split' });
+  await expect(items).toHaveValue('split');
+
+  await page.getByRole('button', { name: T.restoreDefaults }).click();
+  await expect(items).toHaveValue('single');
+  await expect.poll(() => stored(page)).toMatchObject({ menuItems: 'single', paused: false });
+});
+
+test('„Ogranicz ruch” zapisuje ustawienie i od razu ogranicza ruch strony', async ({ page }) => {
+  await openSettings(page, '#wyglad-i-dzwiek');
   const motion = page.getByRole('switch', { name: T.options.reduceMotion.label });
   const restore = page.getByRole('button', { name: T.restoreDefaults });
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
@@ -94,7 +132,7 @@ test('„Ogranicz ruch” zapisuje ustawienie i od razu ogranicza ruch strony', 
 
 test('prośba systemu o ograniczony ruch działa przy wyłączonym przełączniku i ma swoją uwagę', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openSettings(page);
+  await openSettings(page, '#wyglad-i-dzwiek');
   await expect(page.getByRole('switch', { name: T.options.reduceMotion.label })).toHaveAttribute(
     'aria-checked',
     'false',

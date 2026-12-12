@@ -1,8 +1,9 @@
-// Jedna karta ustawień (RZ-09) na pierwszym poziomie: druga karta tej samej strony ogłasza się przez BroadcastChannel,
-// zadomowiona pierwsza przełącza na siebie (karta i okno), a druga zamyka się sama; z dwóch kart otwartych naraz
-// zostaje dokładnie jedna (D-0061).
+// Jedna karta ustawień (RZ-09) na pierwszym poziomie: druga karta tej samej strony ogłasza się na drodze zdarzeń
+// (kanał stron), zadomowiona pierwsza przełącza na siebie (karta i okno), a druga zamyka się sama; z dwóch kart
+// otwartych naraz zostaje dokładnie jedna (D-0061, D-0063).
 import type { Page } from '@playwright/test';
 import manifest from '@/manifest.json' with { type: 'json' };
+import type { EventMessage } from '@/messages/bus';
 import type { BrowserMockCall, BrowserMockReads } from '../support/browserMock';
 import { expect, test } from '../support/fixtures';
 
@@ -45,8 +46,8 @@ test('druga karta zamyka się dopiero po pierwszym odczycie ustawień (HAK-082)'
   await second.addInitScript(() => {
     const own = globalThis as typeof globalThis & BrowserMockReads & { focusHeard?: boolean };
     own.browserMockHoldReads = true;
-    new BroadcastChannel('yoink-pages').addEventListener('message', ({ data }: MessageEvent<{ kind?: string }>) => {
-      if (data.kind === 'addonPageFocused') own.focusHeard = true;
+    new BroadcastChannel('yoink-pages').addEventListener('message', ({ data }: MessageEvent<EventMessage>) => {
+      if (data.event.kind === 'addonPageFocused') own.focusHeard = true;
     });
   });
   await second.goto(manifest.options_ui.page);

@@ -7,6 +7,8 @@ import { MIGRATIONS, SCHEMA_VERSION, type MigrationStep } from '@/data/migration
 import type { DataProblem } from '@/data/problems';
 import { DB_NAME, type SnippetRecord } from '@/data/schema';
 import { addTally, emptyTally, summarize } from '@/data/summaries';
+import { subscribe } from '@/messages/bus';
+import { useBrowserMock } from '../support/browser';
 import { installFakeClock, restoreSystemClock } from '../support/clock';
 import {
   dumpDatabase,
@@ -19,6 +21,7 @@ import {
 } from '../support/database';
 
 useFreshIndexedDb();
+useBrowserMock();
 
 const opened: Connection[] = [];
 
@@ -75,7 +78,8 @@ async function seedVersion1(): Promise<DatabaseDump> {
 describe('schemat bazy', () => {
   it('otwiera bazę od zera z magazynami i indeksami z DN-02', async () => {
     const migrated = vi.fn();
-    const db = await connect({ onMigrated: migrated }).open();
+    subscribe('databaseMigrated', migrated);
+    const db = await connect().open();
 
     expect(db.name).toBe('yoink');
     expect(db.version).toBe(SCHEMA_VERSION);
@@ -140,8 +144,9 @@ describe('migracje', () => {
     const before = await seedVersion1();
     installFakeClock('2026-12-10T12:00:00+01:00', 'Europe/Warsaw');
     const migrated = vi.fn();
+    subscribe('databaseMigrated', migrated);
 
-    const db = await connect({ migrations: [...MIGRATIONS, addLengthBucket], onMigrated: migrated }).open();
+    const db = await connect({ migrations: [...MIGRATIONS, addLengthBucket] }).open();
 
     expect(db.version).toBe(2);
     expect(migrated).toHaveBeenCalledExactlyOnceWith({

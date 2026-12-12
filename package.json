@@ -10,6 +10,7 @@
     "check": "node scripts/load-limiter.mjs node scripts/check.mjs",
     "check:category": "node scripts/load-limiter.mjs node scripts/check.mjs --kategoria",
     "guard": "node scripts/repo-guard.mjs",
+    "check:events": "node scripts/check-events.mjs",
     "guard:test": "node scripts/load-limiter.mjs cargo test --release --quiet --manifest-path tools/repo-guard/Cargo.toml",
     "guard:lint": "node scripts/load-limiter.mjs cargo clippy --release --quiet --all-targets --manifest-path tools/repo-guard/Cargo.toml -- -D warnings",
     "guard:format": "node scripts/load-limiter.mjs cargo fmt --check --manifest-path tools/repo-guard/Cargo.toml",

@@ -1,18 +1,24 @@
 // Testy przebudowy na danych z generatora: przebudowa od zera daje podsumowania identyczne z przyrostowymi i z liczonymi
 // wprost z dziennika, po zmianie granicy na 4:00 wpisy z 1:30 przechodzą do poprzedniego dnia, przerwana przebudowa
-// rusza dalej, a fakty zapisane w trakcie nie gubią się ani nie liczą podwójnie (DN-05, DN-11, TE-02, TE-06).
+// rusza dalej, fakty zapisane w trakcie nie gubią się ani nie liczą podwójnie, a koniec przebudowy idzie drogą
+// zdarzeń do słuchaczy i innych części dodatku (DN-05, DN-11, TE-02, TE-06, ZDARZENIA).
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createConnection, type Connection, type YoinkDatabase } from '@/data/connection';
 import { changeDayStartHour, continueRebuild, requestSummariesRebuild, type RebuildProgress } from '@/data/rebuild';
 import type { JournalEntryRecord, Tally } from '@/data/schema';
 import { capture, toSnippet } from '@/data/snippets';
+import { subscribe } from '@/messages/bus';
+import type { SummariesRebuiltEvent } from '@/messages/events';
 import { dayOf } from '@/time';
+import type { BrowserMockCall } from '../support/browserMock';
+import { useBrowserMock } from '../support/browser';
 import { installFakeClock, restoreSystemClock } from '../support/clock';
 import { dumpDatabase, resetIndexedDb, sampleSnippet, useFreshIndexedDb } from '../support/database';
 import { generateLibrary, type GeneratedLibrary } from '../support/generator';
 import { replayFacts } from '../support/generator/replay';
 
 useFreshIndexedDb();
+useBrowserMock();
 
 const SEED = 4_242;
 const SCALE = { snippets: 240, journalEntries: 900 };
@@ -81,10 +87,15 @@ describe('continueRebuild', () => {
     await db.put('meta', { captures: -1, deletes: -1, restores: -1, chars: -1 }, 'allTime');
     await requestSummariesRebuild(db, 'mismatch');
     const progress: RebuildProgress[] = [];
+    const heard: SummariesRebuiltEvent[] = [];
+    subscribe('summariesRebuilt', (rebuilt) => heard.push(rebuilt));
 
     const event = await continueRebuild(db, { batchSize: 37, onProgress: (step) => progress.push(step) });
 
     expect(event).toEqual({ kind: 'summariesRebuilt', at: END_AT, reason: 'mismatch' });
+    expect(heard).toEqual([event]);
+    const calls = (globalThis as typeof globalThis & { browserMockCalls: BrowserMockCall[] }).browserMockCalls;
+    expect(calls).toContainEqual(['runtime.sendMessage', { type: 'event', chain: 1, event }]);
     expect(await dumpDatabase()).toEqual(incremental);
     expect(progress.length).toBeGreaterThan(10);
     expect(progress.every((step, i) => i === 0 || step.done >= (progress[i - 1]?.done ?? 0))).toBe(true);

@@ -1376,3 +1376,58 @@ Wpisy D-0001 do D-0032 powstały w rozmowie planującej, przed pierwszym etapem.
 **Konsekwencje.** Łatwiej: Ścinanie I dostaje gotową drogę danych w skali testowej do Firefoksa i punkt odniesienia; `npm run media` po każdej zmianie źródeł grafik. Koszt: wypełnienie bazy trwa około 2,5 minuty, a `performance.now()` na stronie dodatku ma dokładność 1 ms, więc odczyt na otwartym połączeniu wychodzi na granicy tej dokładności.
 
 **Warunki rewizji.** Wrócić, gdy okienko dostanie znaczniki `performance.mark` (pomiar od kliknięcia ikony), gdy pomiar będzie potrzebował zapisu przez warstwę danych w skali testowej albo gdy Firefox Playwrighta zacznie robić zrzuty z przezroczystym tłem.
+
+---
+
+## D-0063 · Jedna droga zdarzeń: `src/messages/` z zasięgiem każdego zdarzenia
+
+**Data:** 2026-12-12 · **Status:** przyjęta
+**Etap:** P01-K03-E01 · **Dotknięte reguły:** RZ-03, RZ-09, ZDARZENIA, DN-10; rewizja D-0061, domknięcie D-0052 i D-0053
+
+**Kontekst.** ZDARZENIA wymagają jednego modułu typowanych wiadomości i jednej drogi rozsyłania zdarzeń, ze sprawdzeniem katalogu w bramce. Do tego etapu `databaseMigrated` szło przez wywołanie zwrotne połączenia, `summariesRebuilt` było wynikiem funkcji, `settingChanged` miało własnych słuchaczy w żywej kopii ustawień, a jedna karta ustawień ogłaszała się surowym BroadcastChannel (D-0061). Części dodatku różnią się tym, co je łączy: BroadcastChannel łączy strony dodatku, ale nie budzi tła, a `runtime.sendMessage` budzi tło i dociera do stron, ale nie do skryptów na stronach.
+
+**Decyzja.**
+- `src/messages/events.ts` to jedyna lista zdarzeń w kodzie: typ każdego zdarzenia, suma `YoinkEvent` i zasięg w `EVENT_REACH`. `local` zostaje w części, która je opublikowała (`settingChanged`, bo każda część dostaje je od storage, D-0055), `pages` idzie do innych stron dodatku kanałem `yoink-pages` bez budzenia tła (ogłoszenia jednej karty), `addon` idzie przez `runtime.sendMessage` do tła i otwartych stron (`addonInstalled`, `databaseMigrated`, `summariesRebuilt`). Zasięg do kart ze skryptami (`tabs.sendMessage`) dojdzie z pierwszym słuchaczem w skrypcie na stronie.
+- `src/messages/bus.ts`: `publish` doręcza od razu słuchaczom tej części, po kolei i z wyjątkiem słuchacza w `reportError`, a potem wysyła wiadomość `{ type: 'event', chain, event }` według zasięgu; `subscribe` dodaje słuchacza jednego rodzaju; `listenForEvents` rejestruje `runtime.onMessage` (tło na najwyższym poziomie skryptu, strony w `startPage`). `chain` liczy ogniwa reakcji także między częściami, a dziewiąte ogniwo jest przerywane jako cykl. Jedna kopia na kontekst pod `Symbol.for('yoink.eventBus')`, jak żywa kopia ustawień.
+- Warstwa danych publikuje sama: `createConnection` po zatwierdzonej migracji, a `continueRebuild` po ostatniej paczce (dalej też zwraca zdarzenie). Wywołanie zwrotne `onMigrated` zniknęło.
+- Rewizja D-0061: protokół jednej karty zostaje, ale ogłoszenia idą przez `publish` i `subscribe` z zasięgiem `pages`, więc pod spodem nadal BroadcastChannel. Ponieważ droga doręcza zdarzenie także słuchaczom nadawcy, karta pomija zdarzenia z własnym identyfikatorem (HAK-085).
+- `npm run check:events` (`scripts/check-events.mjs`, krok `events` bramki tuż po strażniku) czyta typy kompilatorem TypeScriptu i porównuje z tabelami „Zdarzenia dodatku” i „Zdarzenia interfejsu”: nazwę, rodzaj (pole `at` tylko w zdarzeniach dodatku), pola ładunku, pola tylko do odczytu i bez tablic oraz obiektów, przynależność do `YoinkEvent`. Zmiana samego `docs/ZDARZENIA.md` uruchamia w CI pełną bramkę, jak KONCEPCJA.
+
+**Rozważane alternatywy.**
+- Wszystko przez `runtime.sendMessage`, także ogłoszenia kart: odrzucone, bo każde otwarcie ustawień budziłoby tło, o czym D-0061 już raz zdecydowało.
+- Tło jako pośrednik, który rozsyła dalej: odrzucone, bo strony dodatku słyszą się bez niego, a pośrednik dokłada przebudzenie i opóźnienie.
+- Parsowanie typów wyrażeniami regularnymi zamiast kompilatora: odrzucone, bo kompilator już jest w zależnościach, a typy złożone i sumy łatwo przeoczyć.
+- Lista zdarzeń w każdym module osobno (stan do K02): odrzucona, bo `check:events` musiałby szukać typów po całym `src/`, a dwie definicje tego samego zdarzenia byłyby możliwe.
+
+**Konsekwencje.** Łatwiej: kolejne zdarzenie to typ i zasięg w jednym pliku i wiersz w katalogu, a bramka pilnuje zgodności. Koszt: słuchacz, który odpowiada zdarzeniem tego samego rodzaju, musi pomijać własne; testy logiki z warstwą danych potrzebują atrapy `browser.*`, bo publikacja wysyła wiadomość; komunikat o cyklu trafia tylko do konsoli.
+
+**Warunki rewizji.** Wrócić przy pierwszym słuchaczu w skrypcie na stronie (zasięg do kart), gdy pojawi się wiadomość z odpowiedzią (prośba, a nie zdarzenie) albo gdy cykl zostanie przerwany poza testami.
+
+---
+
+## D-0064 · Menu Yoinka: rejestracja w kolejce, stan z ustawień i baza otwierana przy instalacji
+
+**Data:** 2026-12-12 · **Status:** przyjęta
+**Etap:** P01-K03-E01 · **Dotknięte reguły:** RZ-03, RZ-04, PL-09, DN-09, DN-10, WG-15, WG-16
+
+**Kontekst.** Etap dodaje menu przy zaznaczeniu, wybór jednej albo dwóch pozycji, wstrzymanie z menu ikony i z ustawień oraz nową sekcję ustawień. W Firefoksie 163 pozycje strony zdarzeń są utrwalane na dysku razem z wersją dodatku i odtwarzane przy każdym starcie, a po aktualizacji odrzucane (HAK-028); więcej niż jedna pozycja dodatku trafia do podmenu z jego nazwą (HAK-084); zmiana w `storage.local` budzi uśpione tło.
+
+**Decyzja.**
+- `src/background/menus.ts`: `registerMenus` zmienia potrzebne pozycje na miejscu albo je tworzy i usuwa tylko zbędne, więc nie ma ani duplikatów, ani chwili bez pozycji (HAK-028); woła go `onInstalled` (każdy powód) i `onStartup`. Zmiany menu idą w jednej kolejce, więc rejestracje i aktualizacje się nie przeplatają. Stan menu wynika wyłącznie z ustawień `paused` i `menuItems`; tło idzie za nimi przez `settingChanged` z żywej kopii: `paused` zmienia `visible` pozycji przy zaznaczeniu i tytuł pozycji w menu ikony, `menuItems` rejestruje menu od nowa.
+- `menus.onShown` przy otwarciu menu z zaznaczeniem porównuje pokazane pozycje z `paused` i poprawia otwarte menu, bo zmiana ustawienia w chwili usypiania tła do niego nie dociera (HAK-086); ten sam słuchacz dostanie w E04 przełącznik Zgarnij/Usuń.
+- W menu ikony jest jedna pozycja `pause`, której tytuł przełącza się między „Wstrzymaj Yoinka” a „Wznów Yoinka”; kliknięcie zmienia ustawienie `paused`, a resztę robi zdarzenie. Pozycje zgarnięcia są już klikalne, ale zgarnięcie dochodzi w kolejnych etapach kategorii.
+- Każdy tytuł z `src/i18n/` przechodzi przez `menuTitle`, który podwaja „&” (PL-09); zaznaczenie w `%s` Firefox pokazuje dosłownie (HAK-032).
+- Tło otwiera bazę w `onInstalled`: przy instalacji powstaje schemat, a przy aktualizacji migracja idzie od razu w tle, zamiast w budżecie pierwszego zgarnięcia; `addonInstalled` publikuje tło przy powodzie `install`.
+- Sekcja „Zgarnianie” jest pierwsza na karcie ustawień (kolejność KONCEPCJI) i pokazuje tylko opcje działających funkcji: „Wstrzymanie” z wartością „Działa” albo „Wstrzymany” i przyciskiem z etykietami z menu ikony oraz „Pozycje w menu” jako lista wyboru. Przycisk trzyma oba napisy w jednym miejscu, więc nie zmienia szerokości pod kursorem; wiersz z listą wyboru nie powtarza wartości słowami, bo lista ją pokazuje (`value` w `SettingRow` jest opcjonalne).
+- Żywa kopia ustawień przed pierwszym odczytem uznaje każdą zmianę ze storage za zmianę i daje zdarzenie, bo obudzone tło nie zna jeszcze poprzedniej wartości (HAK-083).
+
+**Rozważane alternatywy.**
+- Usunięcie wszystkich pozycji i tworzenie od nowa (wzorzec z HAK-028): odrzucone, bo zostawia chwilę bez pozycji, a dodatek wyłączony w tej chwili zapisuje puste menu.
+- Rejestracja na każdym starcie tła zamiast w `onInstalled` i `onStartup`: odrzucone, bo tło budzone przez otwarcie menu przebudowywałoby menu, które właśnie się pokazuje.
+- Znacznik „menu zarejestrowane” w `storage.session`: odrzucone, bo Firefox sam odtwarza pozycje po wyłączeniu i włączeniu dodatku, a znacznik dokładałby odczyt do każdego przebudzenia.
+- Dwie pozycje w menu ikony z przełączaną widocznością: odrzucone, bo jedna pozycja ze zmienianym tytułem to mniej stanu do pilnowania.
+- Przełącznik zamiast przycisku w wierszu „Wstrzymanie”: odrzucone, bo stałe etykiety „Wstrzymaj Yoinka” i „Wznów Yoinka” mają brzmieć tak samo w menu ikony i w ustawieniach (SLOWNIK).
+
+**Konsekwencje.** Łatwiej: E04 dokłada tytuł „Usuń” do tego samego `onShown`, tej samej kolejki i tych samych identyfikatorów. Koszt: każde otwarcie menu kontekstowego budzi tło już teraz; prawdziwego restartu przeglądarki nie da się sprawdzić z dodatkiem tymczasowym (WAR-029), więc test sprawdza przeładowanie, wyłączenie i włączenie oraz aktualizację; dwie pozycje zawsze są w podmenu; „Przywróć domyślne” sekcji „Zgarnianie” wznawia też wstrzymanego Yoinka.
+
+**Warunki rewizji.** Wrócić, gdy Firefox przestanie utrwalać pozycje stron zdarzeń albo zacznie je odtwarzać po aktualizacji, gdy pojawi się sposób na test z prawdziwym restartem albo gdy otwarcie bazy przy aktualizacji zacznie trwać dłużej niż kilka sekund (RZ-03).

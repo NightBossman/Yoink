@@ -212,6 +212,11 @@ export class FirefoxSession {
     }
   }
 
+  /** Pierwsza karta treści, ta, w której `open` i `page` działają domyślnie. */
+  get tab(): string {
+    return this.#tab;
+  }
+
   /** Adres pliku dodatku, np. addonUrl('pages/settings/index.html'). */
   addonUrl(path: string): string {
     return `moz-extension://${ADDON_UUID}/${path}`;
@@ -227,6 +232,31 @@ export class FirefoxSession {
     const { context } = await this.#bidi.send<{ context: string }>('browsingContext.create', { type: 'tab' });
     await this.#bidi.send('browsingContext.navigate', { context, url, wait });
     return context;
+  }
+
+  /** Prawe kliknięcie w punkcie strony wybranej karty (piksele CSS od lewego górnego rogu), jak myszą właściciela. */
+  async rightClick(x: number, y: number, tab = this.#tab): Promise<void> {
+    const pointer = [
+      { type: 'pointerMove', x: Math.round(x), y: Math.round(y), origin: 'viewport' },
+      { type: 'pointerDown', button: 2 },
+      { type: 'pointerUp', button: 2 },
+    ];
+    const actions = [{ type: 'pointer', id: 'mysz', parameters: { pointerType: 'mouse' }, actions: pointer }];
+    await this.#bidi.send('input.performActions', { context: tab, actions });
+    await this.#bidi.send('input.releaseActions', { context: tab });
+  }
+
+  /** Instaluje tymczasowo dodatek z folderu, np. nowszą wersję w miejsce wczytanej, jak aktualizacja (RZ-11). */
+  async installAddon(path: string): Promise<void> {
+    const installed = await this.#bidi.send<{ extension: string }>('webExtension.install', {
+      extensionData: { type: 'path', path },
+    });
+    if (installed.extension !== ADDON_ID) throw new Error(`Wczytano obcy dodatek: ${installed.extension}`);
+  }
+
+  /** Zamyka kartę, np. stronę dodatku, której test już nie potrzebuje. */
+  async closeTab(tab: string): Promise<void> {
+    await this.#bidi.send('browsingContext.close', { context: tab });
   }
 
   /** Karty najwyższego poziomu we wszystkich oknach, z adresami. */

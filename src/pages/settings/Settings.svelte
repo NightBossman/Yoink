@@ -3,6 +3,8 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { fade } from 'svelte/transition';
   import { durationMs } from '@/animation/motion';
+  import Button from '@/components/Button.svelte';
+  import Select from '@/components/Select.svelte';
   import Switch from '@/components/Switch.svelte';
   import ViewSwitcher from '@/components/ViewSwitcher.svelte';
   import {
@@ -61,8 +63,12 @@
   const changed = (section: SectionName): boolean =>
     sectionKeys(section).some((key) => !Object.is(values[key], DEFAULT_SETTINGS[key]));
 
+  /** Pozycje listy „Pozycje w menu” w kolejności wartości ustawienia. */
+  const MENU_ITEMS = (['single', 'split'] as const).map((value) => ({ value, label: T.options.menuItems[value] }));
+
   /** Sekcje karty w kolejności z KONCEPCJI; identyfikator stoi w adresie po `#`. */
   const VIEWS = [
+    { id: 'zgarnianie', label: T.sections.capture },
     { id: 'wyglad-i-dzwiek', label: T.sections.appearanceSound },
     { id: 'o-dodatku', label: T.sections.about },
   ] as const;
@@ -106,7 +112,9 @@
             in:fade={{ duration: durationMs('--dur-in') }}
             out:fade={{ duration: durationMs('--dur-out') }}
           >
-            {#if current === 'wyglad-i-dzwiek'}
+            {#if current === 'zgarnianie'}
+              {@render capture()}
+            {:else if current === 'wyglad-i-dzwiek'}
               {@render appearance()}
             {:else}
               <AboutSection />
@@ -119,6 +127,60 @@
     <p class="problem" role="alert">{T.readFailed}</p>
   {/if}
 </main>
+
+{#snippet capture()}
+  <SettingsSection
+    id="zgarnianie"
+    title={T.sections.capture}
+    changed={changed('capture')}
+    onreset={() => {
+      reset('capture');
+    }}
+  >
+    <SettingRow
+      id="paused"
+      label={T.options.paused.label}
+      description={T.options.paused.description}
+      value={values.paused ? TEXTS.status.paused : TEXTS.status.ok}
+      pending={pending.includes('paused')}
+      failed={failed.includes('paused')}
+    >
+      {#snippet control({ descriptionId }: { descriptionId: string })}
+        <Button
+          aria-describedby={descriptionId}
+          onclick={() => {
+            change('paused', !values.paused);
+          }}
+        >
+          <!-- Oba napisy leżą w jednym miejscu, więc przycisk ma stałą szerokość i nie ucieka spod kursora. -->
+          <span class="swap">
+            <span class={{ shown: !values.paused }} aria-hidden={values.paused}>{TEXTS.menus.pause}</span>
+            <span class={{ shown: values.paused }} aria-hidden={!values.paused}>{TEXTS.menus.resume}</span>
+          </span>
+        </Button>
+      {/snippet}
+    </SettingRow>
+    <SettingRow
+      id="menuItems"
+      label={T.options.menuItems.label}
+      description={T.options.menuItems.description}
+      pending={pending.includes('menuItems')}
+      failed={failed.includes('menuItems')}
+    >
+      {#snippet control({ labelId, descriptionId }: { labelId: string; descriptionId: string })}
+        <Select
+          value={values.menuItems}
+          options={MENU_ITEMS}
+          aria-labelledby={labelId}
+          aria-describedby={descriptionId}
+          onchange={(value: Settings['menuItems']) => {
+            change('menuItems', value);
+          }}
+        />
+      {/snippet}
+    </SettingRow>
+  </SettingsSection>
+{/snippet}
 
 {#snippet appearance()}
   <SettingsSection
@@ -206,6 +268,21 @@
 
   .view {
     grid-area: 1 / 1;
+  }
+
+  .swap {
+    display: inline-grid;
+  }
+
+  .swap > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity var(--dur-out) var(--ease-out);
+  }
+
+  .swap > .shown {
+    opacity: 1;
+    transition-duration: var(--dur-in);
   }
 
   .problem {

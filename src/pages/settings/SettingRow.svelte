@@ -1,4 +1,4 @@
-<!-- @component Wiersz opcji na karcie ustawień (WG-16): etykieta, jedno zdanie opisu, aktualna wartość słowami i kontrolka. Zapis trwający dłużej niż chwilę pokazuje „Zapisywanie…”, a nieudany zastępuje opis komunikatem; oba przez przenikanie, bez przesuwania układu. -->
+<!-- @component Wiersz opcji na karcie ustawień (WG-16): etykieta, jedno zdanie opisu, aktualna wartość słowami (chyba że pokazuje ją sama kontrolka, jak lista wyboru) i kontrolka. Zapis trwający dłużej niż chwilę pokazuje „Zapisywanie…”, a nieudany zastępuje opis komunikatem; oba przez przenikanie, bez przesuwania układu. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { fade } from 'svelte/transition';
@@ -16,8 +16,8 @@
     id: string;
     label: string;
     description: string;
-    /** Aktualna wartość słowami, np. „Włączone”. */
-    value: string;
+    /** Aktualna wartość słowami, np. „Włączone”; bez niej, gdy kontrolka sama ją pokazuje, jak lista wyboru. */
+    value?: string | undefined;
     /** Dodatkowa uwaga drobnym drukiem pod opisem, np. o prośbie systemu. */
     note?: string | undefined;
     /** Zapis czeka na potwierdzenie storage. */
@@ -41,7 +41,7 @@
     <span class="note" transition:fade={{ duration: durationMs('--dur-in') }}>{note}</span>
   {/if}
   <span class="value">
-    <span class="current">{value}</span>
+    <span class="current">{value ?? ''}</span>
     <span class="saving" aria-hidden="true">{TEXTS.settings.saving}</span>
   </span>
   <span class="control">{@render control(ids)}</span>

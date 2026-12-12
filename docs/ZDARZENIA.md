@@ -2,7 +2,7 @@
 
 **Rola:** jawna lista wszystkich zdarzeń Yoinka, z odpowiedzią na pytanie, które z nich nie mają żadnej odpowiedzi wizualnej ani dźwiękowej. Pusta kolumna „Kto nasłuchuje” oznacza miejsce, w którym Yoink coś robi, a właściciel tego nie widzi ani nie słyszy. To mechaniczna lista kandydatów do pętli 2, która ma dodatek dopracować i ożywić.
 
-**Utrzymanie:** etap, który dodaje, zmienia lub usuwa zdarzenie albo słuchacza, aktualizuje ten plik w tym samym commicie (AGENTS). Katalog trzeba prowadzić od pierwszego zdarzenia, bo później nikt go nie odtworzy. Zgodność nazw i pól ładunku z typami zdarzeń w kodzie sprawdza skrypt `npm run check:events`, który wchodzi do bramki razem z modułem typowanych wiadomości (P01-K03-E01). Kolumny „Kiedy powstaje” i „Kto nasłuchuje” prowadzi się ręcznie.
+**Utrzymanie:** etap, który dodaje, zmienia lub usuwa zdarzenie albo słuchacza, aktualizuje ten plik w tym samym commicie (AGENTS). Katalog trzeba prowadzić od pierwszego zdarzenia, bo później nikt go nie odtworzy. Typy wszystkich zdarzeń leżą w jednym pliku, `src/messages/events.ts`, razem z zasięgiem każdego z nich, a zgodność nazw, rodzaju (pole `at`) i pól ładunku z tabelami niżej sprawdza w bramce skrypt `npm run check:events` (P01-K03-E01, D-0063). Kolumny „Kiedy powstaje” i „Kto nasłuchuje” prowadzi się ręcznie.
 
 Zasady pochodzą z Grimdark: M42, gdzie ten katalog powstał. Dla Yoinka doszły doręczanie między częściami dodatku i prywatność ładunku.
 
@@ -16,7 +16,7 @@ Zasady pochodzą z Grimdark: M42, gdzie ten katalog powstał. Dla Yoinka doszły
 - **Zdarzenie jest płaskie**: pola tylko do odczytu z wartościami prostymi (identyfikatory, liczby, klucze tekstowe, wartości logiczne). Bez obiektów i tablic. Szczegóły słuchacz czyta po identyfikatorze, więc zdarzenie nie dzieli żadnego obiektu ze stanem, a słuchacz nie ma przez nie czego zmienić.
 - **Ładunek nie niesie treści.** Żadnego tekstu wycinka, kontekstu, notatki, tytułu ani adresu podstrony: wystarczy identyfikator (DN-12). Zdarzenie wysłane do skryptu na cudzej stronie niesie tylko to, czego ten skrypt potrzebuje, bo żyje w domu obcej strony (HAK-035).
 - **Słuchacz dostaje samo zdarzenie i nie zmienia stanu w reakcji na nie.** Zmiany idą wyłącznie przez funkcje warstwy danych (DN-01).
-- **Doręczanie.** W obrębie jednej części dodatku synchroniczne, w kolejności publikacji; wyjątek w jednym słuchaczu nie zatrzymuje pozostałych. Między częściami (tło, strony dodatku, skrypty na stronach) zdarzenie idzie jedną drogą rozsyłania jako typowana wiadomość (RZ-03, RZ-09), do skryptów na stronach tylko do kart, których dotyczy. Kolejność od jednego nadawcy jest zachowana. Łańcuch reakcji dłuższy niż kilka ogniw jest przerywany jako cykl.
+- **Doręczanie.** W obrębie jednej części dodatku synchroniczne, w kolejności publikacji; wyjątek w jednym słuchaczu nie zatrzymuje pozostałych. Między częściami (tło, strony dodatku, skrypty na stronach) zdarzenie idzie jedną drogą rozsyłania, `publish` i `subscribe` z `src/messages/bus.ts`, jako typowana wiadomość (RZ-03, RZ-09), do skryptów na stronach tylko do kart, których dotyczy. Zasięg zdarzenia w `EVENT_REACH`: `local` zostaje w swojej części, `pages` idzie do innych stron dodatku bez budzenia tła, `addon` do tła i wszystkich otwartych stron. Kolejność od jednego nadawcy jest zachowana. Łańcuch reakcji dłuższy niż 8 ogniw jest przerywany jako cykl.
 - **Zdarzenie nie jest źródłem prawdy.** Część dodatku zamknięta albo uśpiona nie dostaje zdarzeń z przeszłości: po starcie czyta stan z bazy i z ustawień, a zdarzenia służą tylko do odświeżania tego, co już jest otwarte.
 - **Operacje zbiorcze emitują jedno zdarzenie.** Import, przebudowa form albo podsumowań i usunięcie wielu wycinków dają jedno zdarzenie na końcu (i ewentualnie zdarzenia postępu), a nie po jednym na rekord. Słuchacze prezentacji nie grają pasków ani dźwięków za każdy rekord (DZ-07).
 - **Termin budzika to jeszcze nie zdarzenie.** Zdarzeniem jest dopiero skutek, gdy tło się obudzi i zrobi swoje (np. `backupCreated`).
@@ -28,16 +28,17 @@ Zasady pochodzą z Grimdark: M42, gdzie ten katalog powstał. Dla Yoinka doszły
 
 | Zdarzenie | Kiedy powstaje | Ładunek | Kto nasłuchuje |
 |---|---|---|---|
-| `databaseMigrated` | baza otwarta nowszą wersją Yoinka przeszła migrację, po zatwierdzeniu transakcji zmiany wersji (DN-09); do P01-K03-E01 przez `onMigrated` połączenia (D-0052) | `fromVersion`, `toVersion` | — |
-| `summariesRebuilt` | podsumowania dzienne policzone od nowa z dziennika, po zatwierdzeniu ostatniej paczki przebudowy (DN-05); do P01-K03-E01 jako wynik `continueRebuild` (D-0053) | `reason` (`dayBoundary`, `import`, `mismatch`) | — |
-| `settingChanged` | potwierdzona wartość ustawienia zmieniła się w żywej kopii ustawień części dodatku, z jej nasłuchu `storage.local` (DN-10); każda część dostaje je od storage, bez drogi wiadomości (D-0055) | `key` | — (karta ustawień i ruch stron dodatku idą za żywą kopią przez `onUpdate`, więc pokazują także zapis w toku; w planie: menu w tle, czyli pozycje i wstrzymanie; skrypt na stronie, czyli podświetlanie i czas paska; moduł dźwięku; plakietka) |
+| `addonInstalled` | pierwsza instalacja (`runtime.onInstalled` z powodem `install`), publikuje tło; zasięg `addon` | `version` | — |
+| `databaseMigrated` | baza otwarta nowszą wersją Yoinka przeszła migrację, po zatwierdzeniu transakcji zmiany wersji (DN-09); zwykle w tle, które otwiera bazę przy aktualizacji; zasięg `addon` | `fromVersion`, `toVersion` | — |
+| `summariesRebuilt` | podsumowania dzienne policzone od nowa z dziennika, po zatwierdzeniu ostatniej paczki przebudowy (DN-05), publikuje `continueRebuild`; zasięg `addon` | `reason` (`dayBoundary`, `import`, `mismatch`) | — |
+| `settingChanged` | potwierdzona wartość ustawienia zmieniła się w żywej kopii ustawień części dodatku, z jej nasłuchu `storage.local` (DN-10); każda część dostaje je od storage (D-0055), więc zasięg `local`; przed pierwszym odczytem każda zmiana ze storage jest zmianą (HAK-083) | `key` | menu w tle: `paused` chowa pozycje przy zaznaczeniu i zmienia tytuł w menu ikony, `menuItems` wymienia pozycje (karta ustawień i ruch stron dodatku idą za żywą kopią przez `onUpdate`, więc pokazują także zapis w toku; w planie: skrypt na stronie, czyli podświetlanie i czas paska; moduł dźwięku; plakietka) |
 
 ## Zdarzenia interfejsu
 
 | Zdarzenie | Kiedy powstaje | Ładunek | Kto nasłuchuje |
 |---|---|---|---|
-| `addonPageOpened` | otworzyła się karta strony dodatku, która może mieć tylko jedną kartę (RZ-09); świeża karta z większym identyfikatorem ogłasza się ponownie, gdy usłyszy inną świeżą (D-0061) | `page` (`settings`), `instance` | starsza karta tej strony: przełącza na siebie (karta i okno) i odpowiada `addonPageFocused`; świeża z mniejszym identyfikatorem robi to samo |
-| `addonPageFocused` | karta strony dodatku przełączyła na siebie w odpowiedzi na `addonPageOpened` (D-0061) | `page`, `instance` (karty, której dotyczy) | karta `instance`: zamyka się sama |
+| `addonPageOpened` | otworzyła się karta strony dodatku, która może mieć tylko jedną kartę (RZ-09); świeża karta z większym identyfikatorem ogłasza się ponownie, gdy usłyszy inną świeżą (D-0061); zasięg `pages` | `page` (`settings`), `instance` | starsza karta tej strony: przełącza na siebie (karta i okno) i odpowiada `addonPageFocused`; świeża z mniejszym identyfikatorem robi to samo |
+| `addonPageFocused` | karta strony dodatku przełączyła na siebie w odpowiedzi na `addonPageOpened` (D-0061); zasięg `pages` | `page`, `instance` (karty, której dotyczy) | karta `instance`: zamyka się sama |
 
 ---
 
@@ -47,7 +48,6 @@ Zdarzenia, które wynikają z KONCEPCJI i z planu pętli 1, z etapem, który je 
 
 | Zdarzenie | Rodzaj | Kiedy powstaje | Ładunek | Słuchacze w planie | Etap |
 |---|---|---|---|---|---|
-| `addonInstalled` | dodatku | pierwsza instalacja (`runtime.onInstalled` z powodem `install`) | `version` | — | P01-K03-E01 |
 | `snippetCaptured` | dodatku | zgarnięcie z menu albo skrótu zapisane, transakcja zatwierdzona (DN-06) | `snippetId`, `snippetKind`, `site`, `trigger` (`menu`, `shortcut`), `fallback` | pasek po zgarnięciu; dźwięk zgarnięcia; liczniki w otwartym okienku; widoki magazynu i linia „Od ostatniej wizyty”; plakietka w trybie „dzisiejsza liczba”; wskaźnik przy `fallback`; podświetlanie na tej karcie | P01-K03-E04 |
 | `captureFailed` | dodatku | zapis zgarnięcia się nie udał, transakcja cofnięta w całości (DN-06) | `reason` | wskaźnik; dźwięk błędu; komunikat na pasku, jeśli skrypt na stronie żyje | P01-K03-E04 |
 | `snippetDeleted` | dodatku | usunięcie zapisane: z menu, z paska albo w magazynie | `snippetId`, `snippetKind`, `site`, `trigger` (`menu`, `bar`, `library`) | pasek „Usunięto · Cofnij” na stronie albo w magazynie; dźwięk usunięcia; widoki magazynu; podświetlanie | P01-K03-E04, P01-K05-E06 |

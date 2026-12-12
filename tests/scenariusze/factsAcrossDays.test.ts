@@ -12,10 +12,12 @@ import { inMonth, upperFirst } from '@/i18n/calendar';
 import { NOUNS } from '@/i18n/nouns';
 import { countParts } from '@/i18n/numbers';
 import { calendarNow, type Timestamp } from '@/time';
+import { useBrowserMock } from '../support/browser';
 import { installFakeClock, restoreSystemClock } from '../support/clock';
 import { resetIndexedDb, sampleSnippet, useFreshIndexedDb } from '../support/database';
 
 useFreshIndexedDb();
+useBrowserMock();
 
 /** Chwila odczytu liczników: 1 grudnia, 2:30 w nocy, czyli przed granicą 4:00 jeszcze 30 listopada. */
 const NOW = '2026-12-01T02:30:00+01:00';

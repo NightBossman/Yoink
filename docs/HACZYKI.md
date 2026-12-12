@@ -14,8 +14,8 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 
 | Obszar | Wpisy |
 |---|---|
-| `[tło]` | HAK-006, HAK-025, HAK-026, HAK-027 |
-| `[menu]` | HAK-028, HAK-029, HAK-030, HAK-031, HAK-032 |
+| `[tło]` | HAK-006, HAK-025, HAK-026, HAK-027, HAK-083, HAK-086 |
+| `[menu]` | HAK-028, HAK-029, HAK-030, HAK-031, HAK-032, HAK-084 |
 | `[zaznaczenie]` | HAK-039, HAK-040, HAK-041 |
 | `[strony szczególne]` | HAK-042 |
 | `[adresy]` | HAK-043, HAK-044, HAK-045 |
@@ -34,7 +34,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 | `[czas]` | HAK-062, HAK-063, HAK-064 |
 | `[dźwięk]` | HAK-011, HAK-012, HAK-071 |
 | `[okienko]` | HAK-014, HAK-067 |
-| `[strony dodatku]` | HAK-070, HAK-079, HAK-080, HAK-082 |
+| `[strony dodatku]` | HAK-070, HAK-079, HAK-080, HAK-082, HAK-085 |
 | `[wygląd]` | HAK-069 |
 | `[ikony]` | HAK-024, HAK-068, HAK-072 |
 | `[czcionki]` | HAK-023, HAK-066, HAK-081 |
@@ -214,6 +214,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Objaw:** po aktualizacji albo restarcie Firefoksa w menu są dwie pozycje Yoinka, albo w konsoli tła błąd w rodzaju `ID already exists: …`.
 - **Przyczyna:** Firefox pamięta pozycje menu utworzone przez stronę zdarzeń między jej uśpieniami (w nowszych wersjach także między uruchomieniami), więc ponowne `menus.create` z tym samym identyfikatorem trafia na istniejącą pozycję.
 - **Rozwiązanie:** rejestracja idempotentna: najpierw usunięcie własnych pozycji, potem tworzenie, w `onInstalled` i `onStartup` (RZ-04). Zachowanie bieżącej wersji sprawdzasz w P01-K03.
+- **Sprawdzono:** P01-K03-E01, Firefox 163 Beta. Pozycje strony zdarzeń Firefox zapisuje na dysku profilu (`ExtensionMenus.sys.mjs`, magazyn `menus`) razem z numerem wersji dodatku i odtwarza je przy każdym starcie dodatku, także po wyłączeniu i włączeniu, gdy żadne z tych zdarzeń nie przychodzi; po aktualizacji, czyli przy innej wersji, odrzuca je, więc wtedy pozycje tworzy dopiero `onInstalled`. Usunięcie wszystkiego i tworzenie od nowa zostawia chwilę bez pozycji: dodatek wyłączony w tej chwili zapisuje puste menu i po włączeniu nic go nie odtwarza (test łapał to raz na kilka przebiegów). Dlatego `registerMenus` w `src/background/menus.ts` zmienia potrzebne pozycje na miejscu albo je tworzy, usuwa tylko zbędne i idzie w kolejce; test z wczytanym dodatkiem sprawdza dokładnie jedną pozycję po przeładowaniu, wyłączeniu i włączeniu oraz aktualizacji. Prawdziwego restartu przeglądarki z dodatkiem tymczasowym nie da się sprawdzić (WAR-029).
 
 
 ## HAK-029 [menu] Etykieta „Usuń” pojawia się w następnym menu, a nie w tym
@@ -238,6 +239,7 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Objaw:** nazwa wstawiona do pozycji menu przez kod traci „&” albo ma podkreśloną literę po nim.
 - **Przyczyna:** Firefox traktuje „&” w tytule pozycji menu jako znacznik klawisza dostępu, a „&&” wyświetla jako jeden „&”.
 - **Rozwiązanie:** każdy tekst wstawiany do tytułu przez kod ma „&” podwojone. Tekst, który Firefox sam wstawia w miejsce `%s`, według jego własnych testów pokazuje „&” dosłownie; sprawdzasz to na zaznaczeniu „Tom & Jerry” w P01-K03. Zasada: PL-09.
+- **Sprawdzono:** P01-K03-E01, Firefox 163 Beta. Firefox najpierw zdejmuje znaczniki „&” z tytułu z kodu, a dopiero potem wstawia zaznaczenie w miejsce `%s`, więc zaznaczenie „Tom & Jerry” daje w menu „Zgarnij „Tom & Jerry””. Tytuły z `src/i18n/` przechodzą przez `menuTitle` (`src/background/menus.ts`), który podwaja „&”; test z wczytanym dodatkiem czyta etykietę z otwartego menu.
 
 
 ## HAK-033 [podświetlanie] Podświetleń nie ma, choć kod przechodzi bez błędów
@@ -538,3 +540,27 @@ Wpisy HAK-001 do HAK-072 są znane z góry: z poprzednich projektów właścicie
 - **Przyczyna:** druga karta zamyka się sama (HAK-079), zanim skończy się jej pierwszy odczyt `storage.local`; Firefox zgłasza obietnicę API dodatku spełnioną po zamknięciu strony jako błąd.
 - **Rozwiązanie:** `keepSingleTab` czeka przed zamknięciem karty na pracę strony z API dodatku (`beforeClose`, w `startPage` to `live.ready`). Strona, która dokłada własne wywołania API na starcie, dokłada je do tego oczekiwania. Test stron wstrzymuje odczyty atrapy (`browserMockHoldReads`) i sprawdza, że druga karta czeka z zamknięciem.
 - **Odkryto:** P01-K02-E07 (raz już w E06, bez treści), `src/pages/singleTab.ts`.
+
+## HAK-083 [tło] Wznowienie Yoinka w ustawieniach nie wraca do menu, gdy tło spało
+- **Objaw:** po „Wznów Yoinka” na karcie ustawień pozycja „Zgarnij” dalej nie pokazuje się przy zaznaczeniu; wstrzymanie działa, a po chwili albo po ponownej zmianie wszystko wraca do normy.
+- **Przyczyna:** zmiana w `storage.local` budzi uśpione tło, a jego żywa kopia ustawień dostaje ją przed końcem pierwszego odczytu, gdy ma jeszcze wartości domyślne. Nowe `paused: false` równa się domyślnemu, więc porównanie uznawało, że nic się nie zmieniło, i nie dawało `settingChanged`, na które czeka menu.
+- **Rozwiązanie:** przed pierwszym odczytem każda zmiana ze storage jest zmianą i daje zdarzenie, bo poprzednia wartość nie jest jeszcze znana (`src/data/settings/live.ts`). Test logiki wstrzymuje odczyt atrapy, a test w Firefoksie wznawia Yoinka z karty ustawień przy uśpionym tle.
+- **Odkryto:** P01-K03-E01, `src/data/settings/live.ts`.
+
+## HAK-084 [menu] Dwie pozycje Yoinka lądują w podmenu „Yoink”
+- **Objaw:** przy ustawieniu „Dwie pozycje” w menu kontekstowym nie ma „Zgarnij słówko” i „Zgarnij fragment”, tylko pozycja „Yoink” z podmenu.
+- **Przyczyna:** Firefox zbiera w podmenu z nazwą dodatku każde więcej niż jedną pozycję dodatku na najwyższym poziomie menu kontekstowego strony (`buildTopLevelElements` w `ext-menus.js`); dodatek nie ma na to wpływu.
+- **Rozwiązanie:** to zachowanie Firefoksa, a nie błąd: opis opcji mówi o podmenu, a test z wczytanym dodatkiem sprawdza podmenu z dwiema pozycjami. Ukryte pozycje (wstrzymanie) nie liczą się do tego progu.
+- **Odkryto:** P01-K03-E01, `src/background/menus.ts`.
+
+## HAK-085 [strony dodatku] „Przerwano cykl reakcji” po otwarciu karty ustawień
+- **Objaw:** w konsoli strony dodatku błąd „Przerwano cykl reakcji na addonPageOpened po 8 ogniwach”, choć otwarta jest jedna karta.
+- **Przyczyna:** droga zdarzeń doręcza zdarzenie także słuchaczom w części, która je opublikowała, czego BroadcastChannel nie robił. Karta słyszała więc własne ogłoszenie, brała je za ogłoszenie innej świeżej karty i ogłaszała się ponownie, aż bezpiecznik przerwał łańcuch.
+- **Rozwiązanie:** słuchacz, który odpowiada zdarzeniem tego samego rodzaju, pomija zdarzenia z własnym identyfikatorem (`event.instance === instance` w `src/pages/singleTab.ts`). Każde `addonErrors()` w testach z wczytanym dodatkiem łapie taki cykl.
+- **Odkryto:** P01-K03-E01, `src/pages/singleTab.ts`.
+
+## HAK-086 [tło] Zmiana ustawienia w chwili usypiania tła nie dociera do tła
+- **Objaw:** po „Wstrzymaj Yoinka” na karcie ustawień pozycja „Zgarnij” raz na kilka razy zostaje w menu, a tło śpi, jakby nic się nie stało.
+- **Przyczyna:** Firefox 163 przy usypianiu strony zdarzeń najpierw ustawia stan `stopped`, a dopiero potem przygotowuje słuchaczy, którzy mają ją budzić (`setBgStateStopped` i `primeBackground` w `ext-backgroundPage.js`). Zmiana `storage.local` w tej chwili nie budzi tła i przepada.
+- **Rozwiązanie:** tło nie polega wyłącznie na zdarzeniu: `menus.onShown` przy każdym otwarciu menu z zaznaczeniem porównuje pozycje, które Firefox pokazał, z ustawieniem `paused` i w razie rozbieżności poprawia je w otwartym menu (`onMenuShown` w `src/background/menus.ts`). Każda inna praca tła wywoływana zmianą ustawienia, np. przeliczenie dni po zmianie granicy dnia, potrzebuje podobnego sprawdzenia przy najbliższym przebudzeniu.
+- **Odkryto:** P01-K03-E01, `tests/firefox/menus.test.ts` (test wstrzymania przy uśpionym tle).

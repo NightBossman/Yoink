@@ -37,9 +37,9 @@ jobs:
           kod=true
           if [ -n "$BASE" ] && git fetch --quiet --depth=1 origin "$BASE" 2>/dev/null; then
             files=$(git diff --name-only "$BASE" HEAD)
-            # Dokumentacja poza KONCEPCJĄ (lista uprawnień strażnika) i poza CHANGELOG (wersje, ST-21).
+            # Dokumentacja poza KONCEPCJĄ (lista uprawnień strażnika), CHANGELOG (wersje, ST-21) i ZDARZENIAMI (check:events).
             rest=$(printf '%s\n' "$files" | grep -vE '^(docs/.*|[^/]*\.md|LICENSE|\.github/(ISSUE_TEMPLATE|media)/.*)$' || true)
-            special=$(printf '%s\n' "$files" | grep -E '^(docs/KONCEPCJA\.md|CHANGELOG\.md)$' || true)
+            special=$(printf '%s\n' "$files" | grep -E '^(docs/KONCEPCJA\.md|docs/ZDARZENIA\.md|CHANGELOG\.md)$' || true)
             if [ -z "$rest" ] && [ -z "$special" ]; then kod=false; fi
           fi
           strona=false

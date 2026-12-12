@@ -1,31 +1,15 @@
 // Żywa kopia ustawień jednej części dodatku (tło, strona dodatku, skrypt na stronie): wartości ze storage odświeżane
 // przy każdej zmianie z dowolnego miejsca, ze zdarzeniem `settingChanged` po zmianie potwierdzonej (DN-10, ZDARZENIA).
 // Zapis pokazuje nową wartość od razu jako oczekującą, a za potwierdzoną uznaje ją dopiero po odpowiedzi storage.
-import { now, type Timestamp } from '@/time';
+import { deliver } from '@/messages/bus';
+import type { SettingChangedEvent } from '@/messages/events';
+import { now } from '@/time';
 import { DEFAULT_SETTINGS, type SettingKey, type Settings, type SettingsSection } from './defaults';
 import { readSettings, sectionDefaults, watchSettings, writeSettings } from './storage';
-
-/** Zdarzenie dodatku: zmiana ustawienia zapisana w storage dotarła do tej części dodatku (ZDARZENIA). */
-export interface SettingChangedEvent {
-  readonly kind: 'settingChanged';
-  readonly at: Timestamp;
-  readonly key: SettingKey;
-}
 
 /** Zapis w toku: wartość pokazywana od razu, do chwili gdy storage potwierdzi dokładnie ją. */
 interface PendingWrite {
   value: unknown;
-}
-
-/** Woła każdego słuchacza; wyjątek jednego trafia do konsoli i nie zatrzymuje pozostałych (ZDARZENIA). */
-function deliver<Argument>(listeners: ReadonlySet<(argument: Argument) => void>, argument: Argument): void {
-  for (const listener of [...listeners]) {
-    try {
-      listener(argument);
-    } catch (error) {
-      reportError(error);
-    }
-  }
 }
 
 /** Ustawienia jednej części dodatku: potwierdzone ze storage i oczekujące na potwierdzenie zapisu. */
@@ -109,7 +93,8 @@ export class LiveSettings {
     const changed: SettingKey[] = [];
     for (const [key, value] of Object.entries(changes) as [SettingKey, unknown][]) {
       if (!this.#loaded) this.#changedBeforeLoad.add(key);
-      if (!Object.is(this.#confirmed[key], value)) {
+      // Przed pierwszym odczytem poprzednia wartość nie jest znana, więc zmiana ze storage zawsze jest zmianą (HAK-083).
+      if (!this.#loaded || !Object.is(this.#confirmed[key], value)) {
         Object.assign(this.#confirmed, { [key]: value });
         changed.push(key);
       }

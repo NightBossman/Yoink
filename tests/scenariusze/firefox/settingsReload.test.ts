@@ -6,6 +6,7 @@ import manifest from '@/manifest.json' with { type: 'json' };
 import { BACKGROUND_LIVE_SETTINGS, FirefoxSession, PAGE_LIVE_SETTINGS, waitUntil } from '../../support/firefox';
 
 const SETTINGS_URL = manifest.options_ui.page;
+const APPEARANCE = '#wyglad-i-dzwiek';
 
 type Seen = { page: boolean; background: boolean; switchOn: boolean; motion: string | undefined };
 const SEEN = `
@@ -36,7 +37,7 @@ describe('ustawienie z karty ustawień po przeładowaniu dodatku', () => {
   });
 
   async function openSettings(): Promise<string> {
-    const tab = await firefox.openTab(firefox.addonUrl(SETTINGS_URL));
+    const tab = await firefox.openTab(`${firefox.addonUrl(SETTINGS_URL)}${APPEARANCE}`);
     await waitUntil(
       async () => firefox.page<boolean>(`return document.querySelector('[role=switch]') !== null;`, tab),
       'przełącznik na karcie ustawień',
@@ -56,7 +57,7 @@ describe('ustawienie z karty ustawień po przeładowaniu dodatku', () => {
 
     await firefox.page(`setTimeout(() => browser.runtime.reload(), 0);`, tab);
     const settingsOpen = async (): Promise<boolean> =>
-      (await firefox.tabs()).some(({ url }) => url === firefox.addonUrl(SETTINGS_URL));
+      (await firefox.tabs()).some(({ url }) => url.startsWith(firefox.addonUrl(SETTINGS_URL)));
     await waitUntil(async () => !(await settingsOpen()), 'zamknięcie karty ustawień przez przeładowanie');
 
     const reopened = await openSettings();

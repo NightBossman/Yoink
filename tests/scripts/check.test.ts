@@ -6,6 +6,6 @@ describe('bramka jakości', () => {
   it('odrzuca nieznany krok wznowienia i podaje listę kroków', () => {
     const result = spawnSync(process.execPath, ['scripts/check.mjs', '--od', 'nieznany'], { encoding: 'utf8' });
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain('Kroki: guard, format, typecheck, lint, lint:css, knip, rust, test');
+    expect(result.stderr).toContain('Kroki: guard, events, format, typecheck, lint, lint:css, knip, rust, test');
   });
 });

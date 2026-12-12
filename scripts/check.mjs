@@ -15,6 +15,7 @@ const SCRIPTS = JSON.parse(readFileSync('package.json', 'utf8')).scripts;
 /** Kroki od najtańszych; `stage` decyduje w bramce etapu, czy krok idzie i z jakimi dodatkowymi argumentami. */
 const STEPS = [
   { name: 'guard', scripts: ['guard'] },
+  { name: 'events', scripts: ['check:events'] },
   { name: 'format', scripts: ['format:check'] },
   { name: 'typecheck', scripts: ['typecheck'] },
   { name: 'lint', scripts: ['lint'] },

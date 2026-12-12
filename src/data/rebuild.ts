@@ -3,19 +3,14 @@
 // a dwie części dodatku nie przerobią tej samej paczki dwa razy. Paczka podsumowań liczy całe dni od nowa w jednej
 // transakcji, więc fakty zapisane w trakcie nie gubią się ani nie liczą podwójnie (D-0053).
 // Zasady: DN-05, DN-07, DN-11, WD-08.
-import { assertDayStartHour, dayOf, now, type DayKey, type Timestamp } from '@/time';
+import { publish } from '@/messages/bus';
+import type { SummariesRebuiltEvent } from '@/messages/events';
+import { assertDayStartHour, dayOf, now, type DayKey } from '@/time';
 import type { YoinkDatabase } from './connection';
 import { deleteMeta, readMeta, writeMeta, type MetaWriter } from './meta';
 import type { RebuildPhase, RebuildReason, RebuildState } from './schema';
 import { addTally, emptyTally, summarize } from './summaries';
 import { inTransaction } from './transaction';
-
-/** Zdarzenie dodatku: podsumowania dzienne policzone od nowa z dziennika (ZDARZENIA). */
-export interface SummariesRebuilt {
-  readonly kind: 'summariesRebuilt';
-  readonly at: Timestamp;
-  readonly reason: RebuildReason;
-}
 
 /** Postęp przebudowy: rekordy przerobione ze wszystkich zaplanowanych, przez wszystkie etapy. */
 export interface RebuildProgress {
@@ -37,7 +32,7 @@ export interface RebuildOptions {
 /** Wynik paczki: postęp i zdarzenie, gdy paczka była ostatnia. */
 interface BatchResult {
   progress: RebuildProgress;
-  event: SummariesRebuilt | null;
+  event: SummariesRebuiltEvent | null;
 }
 
 const DEFAULT_BATCH_SIZE = 500;
@@ -154,7 +149,7 @@ async function rebuildSummaries(db: YoinkDatabase, batchSize: number): Promise<B
     for (const summary of await store.getAll()) addTally(allTime, summary);
     await writeMeta(meta, 'allTime', allTime);
     await deleteMeta(meta, 'rebuild');
-    const event: SummariesRebuilt = { kind: 'summariesRebuilt', at: now().at, reason: state.reason };
+    const event: SummariesRebuiltEvent = { kind: 'summariesRebuilt', at: now().at, reason: state.reason };
     return { progress: { phase: 'summaries', done: updated.total, total: updated.total }, event };
   });
 }
@@ -215,20 +210,23 @@ export async function changeDayStartHour(db: YoinkDatabase, from: number, to: nu
 }
 
 /**
- * Prowadzi zleconą przebudowę paczka po paczce do końca albo do przerwania. Zwraca zdarzenie `summariesRebuilt`, gdy
- * ten przebieg ją skończył, a `null`, gdy nie było czego przebudowywać albo przebieg przerwano.
+ * Prowadzi zleconą przebudowę paczka po paczce do końca albo do przerwania. Gdy ten przebieg ją skończył, publikuje
+ * zdarzenie `summariesRebuilt` i je zwraca, a `null`, gdy nie było czego przebudowywać albo przebieg przerwano.
  */
 export async function continueRebuild(
   db: YoinkDatabase,
   options: RebuildOptions = {},
-): Promise<SummariesRebuilt | null> {
+): Promise<SummariesRebuiltEvent | null> {
   // Zero w getAll znaczy „bez limitu”, patrz HAK-077.
   const batchSize = Math.max(1, Math.floor(options.batchSize ?? DEFAULT_BATCH_SIZE));
   while (options.signal?.aborted !== true) {
     const result = await runBatch(db, batchSize);
     if (result === null) return null;
     options.onProgress?.(result.progress);
-    if (result.event !== null) return result.event;
+    if (result.event !== null) {
+      publish(result.event);
+      return result.event;
+    }
   }
   return null;
 }

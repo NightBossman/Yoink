@@ -33,6 +33,7 @@ export const SITE_DIR = resolve(import.meta.dirname, '..', '..', '.cache', 'stro
 
 export const VIEWS: AddonView[] = [
   { name: 'ustawienia', path: manifest.options_ui.page, kind: 'card' },
+  { name: 'ustawienia-wyglad-i-dzwiek', path: `${manifest.options_ui.page}#wyglad-i-dzwiek`, kind: 'card' },
   { name: 'ustawienia-o-dodatku', path: `${manifest.options_ui.page}#o-dodatku`, kind: 'card' },
   // Galeria komponentów z tests/galeria/, budowana poza paczką dodatku (testServer.ts).
   { name: 'komponenty', path: 'galeria/index.html', kind: 'card' },

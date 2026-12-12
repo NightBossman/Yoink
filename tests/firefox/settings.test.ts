@@ -40,7 +40,7 @@ describe('zmiana ustawienia w dodatku wczytanym do Firefoksa', () => {
 
   beforeAll(async () => {
     firefox = await FirefoxSession.launch();
-    tab = await firefox.openTab(firefox.addonUrl(manifest.options_ui.page));
+    tab = await firefox.openTab(`${firefox.addonUrl(manifest.options_ui.page)}#wyglad-i-dzwiek`);
     await waitUntil(
       async () => firefox.page<boolean>(`return document.querySelector('[role=switch]') !== null;`, tab),
       'sekcja',
@@ -95,7 +95,7 @@ describe('ustawienia a uśpione tło (RZ-12)', () => {
   });
 
   it('tło obudzone po zmianie zrobionej w czasie snu ma bieżącą wartość', async () => {
-    await firefox.open(firefox.addonUrl(manifest.options_ui.page));
+    await firefox.open(`${firefox.addonUrl(manifest.options_ui.page)}#wyglad-i-dzwiek`);
     await waitUntil(async () => (await firefox.backgroundState()) === 'stopped', 'uśpienie tła');
     await firefox.page(`await ${LIVE}.set('soundVolume', 70);`);
     expect(await firefox.page<number>(`${BACKGROUND_LIVE} return live.confirmed.soundVolume;`)).toBe(70);

@@ -92,7 +92,7 @@ describe('karta ustawień w Firefoksie', () => {
     expect(licenses).toContain(`Yoink ${version} · MIT`);
   });
 
-  it.each(['wyglad-i-dzwiek', 'o-dodatku'])(
+  it.each(['zgarnianie', 'wyglad-i-dzwiek', 'o-dodatku'])(
     'sekcja %s przy piśmie 150% nie wypada poza okno w profilach kart (TE-11, WG-07)',
     async (section) => {
       await firefox.chrome(`gBrowser.selectedBrowser.textZoom = 1.5;`);
@@ -106,7 +106,7 @@ describe('karta ustawień w Firefoksie', () => {
         const layout = await firefox.page<{ fontSize: string; scrollWidth: number; width: number; outside: string[] }>(
           `await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         const width = document.documentElement.clientWidth;
-        const outside = [...document.querySelectorAll('button, a, [role=switch], h1, h2, h3, li')]
+        const outside = [...document.querySelectorAll('button, a, select, [role=switch], h1, h2, h3, li')]
           .filter((element) => { const box = element.getBoundingClientRect(); return box.left < 0 || box.right > width; })
           .map((element) => element.textContent.trim().slice(0, 40));
         return { fontSize: getComputedStyle(document.body).fontSize, scrollWidth: document.documentElement.scrollWidth, width, outside };`,

@@ -40,6 +40,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Generator danych testowych | `generateLibrary` (`tests/support/generator/`) | Narzędzie testów, które z ziarna tworzy zawsze te same wycinki i fakty, aż po skalę testową. (P01-K02-E04) |
 | Galeria komponentów | `tests/galeria/` | Strona testów ze wszystkimi wspólnymi komponentami w ich wariantach, budowana poza paczką dodatku do testów dostępności i zrzutów. (P01-K02-E06) |
 | Paczka pomiarowa | `tests/pomiary/browserLoad.ts` | Skrypt pomiarów wykonywany w karcie wczytanego dodatku: wypełnia jego bazę generatorem i mierzy odczyty (WD-09). (P01-K02-E07) |
+| Droga zdarzeń | `publish`, `subscribe` (`src/messages/bus.ts`) | Jedyny sposób rozsyłania zdarzeń w części dodatku i między częściami, według zasięgu zdarzenia z `EVENT_REACH`. (P01-K03-E01) |
 
 ## Wycinki i katalog
 
@@ -79,6 +80,7 @@ Jedno pojęcie to jedna nazwa w interfejsie (po polsku) i jedna nazwa w kodzie (
 | Nie podświetlaj tego | `highlightDisabled` | Wyłączenie podświetlania jednego wycinka. |
 | Słowo | `wordUnit` | Jednostka długości tekstu, w której liczy się próg słówka; nie mylić ze słówkiem (`word`). (P01-K02-E02) |
 | Przywrócić, przywrócenie | `restoreSnippet` | Powrót usuniętego wycinka przez „Cofnij”, z tym samym identyfikatorem; w dzienniku wpis `restore`. (P01-K02-E04) |
+| Pozycje w menu | `menuItems` (`single`, `split`) | Ustawienie: jedna pozycja „Zgarnij „{tekst}”” albo dwie, „Zgarnij słówko” i „Zgarnij fragment”, które Firefox zbiera w podmenu „Yoink”. (P01-K03-E01) |
 
 ## Magazyn
 

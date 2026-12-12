@@ -1,9 +1,11 @@
 // Połączenie części dodatku z bazą Yoinka: otwarcie z migracją krok po kroku od zastanej wersji, zamknięcie, gdy nowsza
 // wersja bazy czeka na otwarcie w innej karcie, i błędy otwarcia zamienione na problemy, zamiast wiszenia (HAK-050).
-// Cała migracja idzie w jednej transakcji zmiany wersji, więc błąd kroku cofa ją w całości (HAK-076).
+// Cała migracja idzie w jednej transakcji zmiany wersji, więc błąd kroku cofa ją w całości (HAK-076), a zatwierdzona
+// daje zdarzenie `databaseMigrated` na drodze zdarzeń.
 // Zasady: DN-01, DN-07, DN-09.
 import { openDB, type IDBPDatabase } from 'idb';
-import { now, type Timestamp } from '@/time';
+import { publish } from '@/messages/bus';
+import { now } from '@/time';
 import { MIGRATIONS, type MigratingDatabase, type MigrationStep, type MigrationTransaction } from './migrations';
 import { DataError, toDataError, type DataProblem } from './problems';
 import { DB_NAME, type YoinkSchema } from './schema';
@@ -12,22 +14,12 @@ import { abortQuietly, PREMATURE_COMMIT } from './transaction';
 /** Otwarta baza Yoinka z typami schematu. */
 export type YoinkDatabase = IDBPDatabase<YoinkSchema>;
 
-/** Zdarzenie dodatku: baza otwarta nowszą wersją Yoinka przeszła migrację (ZDARZENIA). */
-interface DatabaseMigrated {
-  readonly kind: 'databaseMigrated';
-  readonly at: Timestamp;
-  readonly fromVersion: number;
-  readonly toVersion: number;
-}
-
 /** Ustawienia połączenia; wywołania zwrotne zamieniają stany bazy na komunikaty, zamiast zostawiać je w ciszy. */
 export interface ConnectionOptions {
   /** Kroki migracji; dodatek bierze `MIGRATIONS`, a testy dokładają sztuczne wersje schematu. */
   readonly migrations?: readonly MigrationStep[];
   /** Otwarcie czeka, aż starsze połączenie z innej karty zwolni bazę; żądania otwarcia nie da się wycofać, więc czeka dalej. */
   readonly onBlocked?: (problem: DataProblem) => void;
-  /** Baza istniała w starszej wersji i przeszła migrację; wołane po zatwierdzeniu transakcji zmiany wersji. */
-  readonly onMigrated?: (event: DatabaseMigrated) => void;
   /** Połączenie zamknięte, bo nowsza wersja bazy czeka na otwarcie albo przeglądarka je zerwała. */
   readonly onClosed?: () => void;
 }
@@ -115,7 +107,7 @@ async function openDatabase(
     throw new DataError(PREMATURE_COMMIT, { cause: run.error });
   }
   if (run.fromVersion > 0 && run.fromVersion < version) {
-    options.onMigrated?.({ kind: 'databaseMigrated', at: now().at, fromVersion: run.fromVersion, toVersion: version });
+    publish({ kind: 'databaseMigrated', at: now().at, fromVersion: run.fromVersion, toVersion: version });
   }
   return db;
 }

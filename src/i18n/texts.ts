@@ -11,6 +11,19 @@ export const TEXTS = {
     capture: 'Zgarnij zaznaczony tekst',
     _execute_action: `Otwórz okienko ${APP_NAME_FORMS.D}`,
   },
+  /** Pozycje menu kontekstowego i menu ikony (RZ-04); „%s” zastępuje Firefox zaznaczonym tekstem. */
+  menus: {
+    capture: 'Zgarnij „%s”',
+    captureWord: 'Zgarnij słówko',
+    captureFragment: 'Zgarnij fragment',
+    pause: `Wstrzymaj ${APP_NAME_FORMS.B}`,
+    resume: `Wznów ${APP_NAME_FORMS.B}`,
+  },
+  /** Nazwy stanów dodatku (KONCEPCJA, „Wskaźnik stanu”); pozostałe dochodzą ze wskaźnikiem stanu. */
+  status: {
+    ok: 'Działa',
+    paused: 'Wstrzymany',
+  },
   /** Karta ustawień: nagłówek, sekcje z KONCEPCJI („Ustawienia”), opcje z opisem jednym zdaniem i stany zapisu (WG-16). */
   settings: {
     title: 'Ustawienia',
@@ -21,10 +34,21 @@ export const TEXTS = {
     saving: 'Zapisywanie…',
     saveFailed: 'Nie udało się zapisać zmiany. Spróbuj jeszcze raz.',
     sections: {
+      capture: 'Zgarnianie',
       appearanceSound: 'Wygląd i dźwięk',
       about: 'O dodatku',
     },
     options: {
+      paused: {
+        label: 'Wstrzymanie',
+        description: `Wstrzymany ${APP_NAME} nie pokazuje się w menu po zaznaczeniu tekstu. To samo zrobisz w menu pod prawym przyciskiem na jego ikonie.`,
+      },
+      menuItems: {
+        label: 'Pozycje w menu',
+        description: `Jedna pozycja sama rozpozna słówko i fragment. Dwie pozwalają wybrać od razu, a Firefox zbiera je w podmenu „${APP_NAME}”.`,
+        single: 'Jedna pozycja',
+        split: 'Dwie pozycje',
+      },
       reduceMotion: {
         label: 'Ogranicz ruch',
         description: 'Przesunięcia i powiększenia zamieniają się w spokojne przenikanie, a nic nie znika skokowo.',

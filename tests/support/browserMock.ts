@@ -12,8 +12,20 @@ export interface BrowserMockState {
 
 type StorageChanges = Record<string, { oldValue?: unknown; newValue?: unknown }>;
 type ChangeListener = (changes: StorageChanges) => void;
+type MessageListener = (message: unknown) => unknown;
+type MenuClickListener = (info: { menuItemId: string | number }) => void;
 
-/** Wywołanie API kart albo okien zapisane przez atrapę: nazwa metody i argumenty. */
+/** Pozycja menu w atrapie: właściwości z `menus.create` po zmianach z `menus.update`. */
+export type BrowserMockMenuItem = Record<string, unknown> & { id: string };
+
+/** Sterowanie atrapą z testu: wiadomość z innej części dodatku, pozycje menu i kliknięcie pozycji. */
+export interface BrowserMockControls {
+  browserMockReceive: (message: unknown) => void;
+  browserMockMenus: () => BrowserMockMenuItem[];
+  browserMockClickMenu: (menuItemId: string) => void;
+}
+
+/** Wywołanie API dodatku zapisane przez atrapę: nazwa metody i argumenty. */
 export type BrowserMockCall = [method: string, ...args: unknown[]];
 
 /** Sterowanie odczytami storage z testu: przy `browserMockHoldReads` czekają na `browserMockReleaseReads()`. */
@@ -24,7 +36,7 @@ export interface BrowserMockReads {
 
 /**
  * Wstawia atrapę jako globalne browser, zanim wykonają się skrypty strony; każde wywołanie daje pusty storage.
- * Karta strony ma losowy identyfikator, a wywołania kart i okien trafiają do `globalThis.browserMockCalls`.
+ * Karta strony ma losowy identyfikator, a wywołania kart, okien, menu i wiadomości trafiają do `globalThis.browserMockCalls`.
  */
 export function installBrowserMock(state: BrowserMockState): void {
   const calls: BrowserMockCall[] = [];
@@ -85,11 +97,67 @@ export function installBrowserMock(state: BrowserMockState): void {
       hasListener: (listener: ChangeListener): boolean => listeners.has(listener),
     },
   };
-  const browser = {
-    runtime: {
-      id: state.id,
-      getURL: (path: string): string => new URL(path.replace(/^\//, ''), state.baseUrl).href,
+  const messageListeners = new Set<MessageListener>();
+  const menuItems = new Map<string, BrowserMockMenuItem>();
+  const menuClickListeners = new Set<MenuClickListener>();
+  const runtime = {
+    id: state.id,
+    lastError: undefined as { message: string } | undefined,
+    getURL: (path: string): string => new URL(path.replace(/^\//, ''), state.baseUrl).href,
+    getManifest: (): { version: string } => ({ version: '0.0.0' }),
+    // Wiadomość idzie do innych części dodatku, których atrapa nie ma, więc zostaje tylko zapisana.
+    sendMessage: (message: unknown): Promise<undefined> =>
+      record(['runtime.sendMessage', structuredClone(message)], undefined),
+    onMessage: {
+      addListener: (listener: MessageListener): void => void messageListeners.add(listener),
+      removeListener: (listener: MessageListener): void => void messageListeners.delete(listener),
+      hasListener: (listener: MessageListener): boolean => messageListeners.has(listener),
     },
+  };
+  // Jak w Firefoksie: identyfikator już obecny jest błędem w runtime.lastError, a nie wyjątkiem.
+  const menus = {
+    create: (properties: BrowserMockMenuItem, callback?: () => void): string => {
+      calls.push(['menus.create', structuredClone(properties)]);
+      const duplicate = menuItems.has(properties.id);
+      if (!duplicate) menuItems.set(properties.id, structuredClone(properties));
+      setTimeout(() => {
+        runtime.lastError = duplicate ? { message: `ID already exists: ${properties.id}` } : undefined;
+        callback?.();
+        runtime.lastError = undefined;
+      });
+      return properties.id;
+    },
+    update: (id: string, properties: object): Promise<void> => {
+      calls.push(['menus.update', id, structuredClone(properties)]);
+      const item = menuItems.get(id);
+      if (item === undefined) return Promise.reject(new Error(`Could not find any MenuItem with id: ${id}`));
+      Object.assign(item, structuredClone(properties));
+      return Promise.resolve();
+    },
+    refresh: (): Promise<undefined> => record(['menus.refresh'], undefined),
+    remove: (id: string): Promise<void> => {
+      calls.push(['menus.remove', id]);
+      if (!menuItems.delete(id)) return Promise.reject(new Error(`Could not find any MenuItem with id: ${id}`));
+      return Promise.resolve();
+    },
+    onClicked: {
+      addListener: (listener: MenuClickListener): void => void menuClickListeners.add(listener),
+      removeListener: (listener: MenuClickListener): void => void menuClickListeners.delete(listener),
+      hasListener: (listener: MenuClickListener): boolean => menuClickListeners.has(listener),
+    },
+  };
+  const controls: BrowserMockControls = {
+    browserMockReceive: (message) => {
+      for (const listener of [...messageListeners]) listener(structuredClone(message));
+    },
+    browserMockMenus: () => [...menuItems.values()].map((item) => structuredClone(item)),
+    browserMockClickMenu: (menuItemId) => {
+      for (const listener of [...menuClickListeners]) listener({ menuItemId });
+    },
+  };
+  const browser = {
+    runtime,
+    menus,
     storage: { local },
     tabs: {
       getCurrent: (): Promise<{ id: number; windowId: number }> => Promise.resolve({ id: tabId, windowId: 1 }),
@@ -103,6 +171,8 @@ export function installBrowserMock(state: BrowserMockState): void {
   };
   Object.defineProperty(globalThis, 'browser', { value: browser, configurable: true });
   Object.defineProperty(globalThis, 'browserMockCalls', { value: calls, configurable: true });
+  for (const [name, value] of Object.entries(controls))
+    Object.defineProperty(globalThis, name, { value, configurable: true });
   reads.browserMockReleaseReads = () => {
     reads.browserMockHoldReads = false;
     for (const release of heldReads.splice(0)) release();
